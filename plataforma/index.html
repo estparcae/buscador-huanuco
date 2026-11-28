@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Buscador de Huánuco</title>
+<link rel="icon" href="assets/marca/favicon.svg" type="image/svg+xml">
 <meta name="description" content="¿Hay en el corpus Open Quipu quipus del género del quipu de Huánuco de 1549? Explorador 3D, validación y método.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,6 +12,7 @@
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
   .hero { display: grid; gap: 14px; }
+  .hero-emblema { width: 76px; height: 76px; color: var(--accent); display: block; margin-bottom: 2px; }
   .eyebrow { font: 600 12px var(--f-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0; }
   .hero h1 { max-width: 22ch; }
   .answer { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; font-size: 17px; max-width: 66ch; margin: 0; }
@@ -50,6 +52,7 @@
 
 <main class="page">
   <section class="hero">
+    <svg class="hero-emblema" id="hero-emblema" viewBox="0 0 100 100" role="img" aria-label="Emblema del Buscador de Huánuco: una cuerda anudada en cuatro lazos"><title>Buscador de Huánuco</title></svg>
     <p class="eyebrow">Hackatón Global del Quipu 2026 · Binary Warmis</p>
     <h1>¿Hay en el corpus quipus del «género» del quipu de Huánuco de 1549?</h1>
     <p class="lead">Buscamos en las fichas oficiales de Open Quipu estructuras parecidas a la ficha de referencia QU1001, y pusimos cada parecido a prueba contra el azar, contra modelos falsos y contra otros métodos.</p>
@@ -100,6 +103,11 @@
   </section>
 </main>
 
+<script src="assets/marca/tejido.js"></script>
+<script>
+// El emblema se anuda una vez al entrar (con movimiento reducido, se muestra anudado).
+tejer(document.getElementById("hero-emblema"), { loop: false, duracion: 2600 });
+</script>
 <script>
 (function () {
   const host = document.getElementById("qu1001");

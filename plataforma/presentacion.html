@@ -2,625 +2,384 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Presentación</title>
-<meta name="description" content="Láminas del pitch de Binary Warmis: ¿hay en el corpus Open Quipu khipus del género del modelo de Huánuco 1549 (QU1001), y se puede mostrar que no es casualidad?">
+<meta name="description" content="Pitch de Binary Warmis: ¿hay en el corpus Open Quipu khipus del género del modelo de Huánuco 1549 (QU1001), y se puede mostrar que no es casualidad?">
+<link rel="icon" href="assets/marca/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/estilo.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600&display=block">
+<link rel="stylesheet" href="assets/marca/marca.css">
 <style>
-/* Presentación 16:9. Cada lámina mide 1600 × 900 px y se escala al espacio libre (con bandas).
-   Colores: solo los tokens de estilo.css; los colores de cuerda son los códigos Ascher del modelo. */
-html, body { height: 100%; }
-body.deck-body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
-.deck { position: relative; flex: 1 1 auto; min-height: 0; background: var(--scene); touch-action: manipulation; display: flex; flex-direction: column; }
-.viewport { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; cursor: pointer; }
-.bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px max(12px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
-.stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
-.slide { position: absolute; inset: 0; background: var(--bg); color: var(--ink); padding: 64px 80px 72px;
-  display: none; flex-direction: column; gap: 28px; font: 28px/1.4 var(--f-body); box-shadow: 0 1px 0 var(--line), 0 18px 40px -24px rgb(0 0 0 / 0.35); overflow: hidden; }
-.slide.on { display: flex; }
-.slide h2 { font: 800 54px/1.08 var(--f-display); letter-spacing: -0.015em; max-width: 1300px; }
-.box.mid { justify-content: center; gap: 22px; }
-.kick { font: 700 19px var(--f-body); letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); }
-.slide p { margin: 0; }
-.muted { color: var(--muted); }
-.big { font: 800 40px/1.2 var(--f-display); }
-.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
-.foot { margin-top: auto; font-size: 20px; color: var(--muted); display: flex; gap: 10px 32px; flex-wrap: wrap; align-items: baseline; }
-.foot b { color: var(--ink); font-weight: 600; }
-.pageno { position: absolute; right: 36px; bottom: 26px; font: 500 17px var(--f-mono); color: var(--muted); }
-.brandline { position: absolute; left: 80px; bottom: 26px; font: 600 17px var(--f-body); color: var(--muted); }
-.brandline span { color: var(--accent); }
-.cols { display: grid; gap: 36px; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); flex: 1 1 auto; min-height: 0; }
-.box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 26px 30px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-.box h3 { font: 700 18px var(--f-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.box .t { font: 800 34px/1.15 var(--f-display); }
-ul.lst { margin: 0; padding-left: 1.05em; display: grid; gap: 10px; }
-ul.lst li::marker { color: var(--accent); }
-.tag { display: inline-block; font: 700 16px var(--f-body); letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; vertical-align: middle; }
-.tag.ok { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
-.tag.no { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
-.tag.na { background: var(--line); color: var(--muted); }
-.callout { border-left: 6px solid var(--accent); padding: 6px 0 6px 24px; font: 700 34px/1.25 var(--f-display); }
-.svgc text { fill: var(--ink); font-family: var(--f-body); }
-.svgc .mut { fill: var(--muted); }
-.svgc .acc { fill: var(--accent); }
-.svgc .bar-a { fill: var(--accent); }
-.svgc .bar-m { fill: color-mix(in srgb, var(--muted) 55%, transparent); }
-.svgc .ax { stroke: var(--line); stroke-width: 2; }
-.svgc .mono { font-family: var(--f-mono); }
+/* Vista de presentador: escenario de 1920 × 1080 escalado a la ventana, fondo sólido por lámina,
+   una idea por lámina. Flechas, espacio o clic (tercio izquierdo: atrás). N: notas. F: pantalla completa. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: var(--m-negro); color: #fff;
+  font-family: var(--m-f-display); cursor: none; }
+body.cursor { cursor: default; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center; }
+.s { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 160px;
+  opacity: 0; transition: opacity .45s ease; pointer-events: none; overflow: hidden; }
+.s.on { opacity: 1; pointer-events: auto; }
 
-/* 1 · título */
-.s-title { justify-content: center; gap: 30px; }
-.s-title h1 { font: 800 104px/1 var(--f-display); letter-spacing: -0.025em; }
-.s-title h1 span { color: var(--accent); }
-.s-title .q { font: 700 42px/1.25 var(--f-display); max-width: 30ch; }
-.s-title .ans { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px 28px; font-size: 30px; max-width: 46ch; }
-.s-title .ans b { color: var(--accent); }
+.frase { font-size: 150px; font-weight: 800; line-height: 1.02; letter-spacing: -0.035em; max-width: 1600px; text-wrap: balance; }
+.frase.media { font-size: 128px; }
+.grande { font-size: 250px; font-weight: 800; line-height: .9; letter-spacing: -0.05em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.grande.xl { font-size: 340px; }
+.bajo { font-size: 72px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.08; margin-top: 48px; max-width: 1500px; text-wrap: balance; }
+.dato { font: 500 34px/1.35 Inter, system-ui, sans-serif; color: var(--m-tenue); margin-top: 40px; max-width: 1500px; }
+.marca-txt { font-size: 120px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.kicker { font: 600 30px Inter, system-ui, sans-serif; letter-spacing: .02em; color: var(--m-tenue); margin-bottom: 36px; }
+.mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
 
-/* 2 · modelo */
-.model-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; flex: 1 1 auto; min-height: 0; }
-#model-svg svg { width: 100%; height: auto; display: block; }
-.model-wrap .sums { display: grid; gap: 16px; align-content: start; font-size: 24px; }
-.model-wrap .sums .row { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; }
-.model-wrap .sums .row b { display: block; font: 800 22px var(--f-display); letter-spacing: 0.02em; }
-.model-wrap .sums .row .num { font-size: 21px; white-space: nowrap; }
-.swatches { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 500 18px var(--f-mono); color: var(--muted); align-items: center; }
-.sw { display: inline-block; width: 22px; height: 22px; border-radius: 4px; border: 1px solid var(--muted); vertical-align: -5px; margin-right: 6px; }
-.svgc .knot { fill: var(--accent); stroke: var(--bg); stroke-width: 1.5; }
-.svgc .cordo { stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 1.2; }
-.svgc .prim { stroke: var(--ink); stroke-width: 7; stroke-linecap: round; }
-.svgc .est { fill: var(--accent); }
-.svgc .loc { fill: var(--ink); }
-.svgc .oth { fill: var(--muted); }
-.svgc .br-est { stroke: var(--accent); stroke-width: 4; }
-.svgc .br-loc { stroke: var(--ink); stroke-width: 4; }
-.svgc .br-oth { stroke: var(--muted); stroke-width: 4; stroke-dasharray: 6 5; }
+/* 1 y 12 · emblema animado */
+.portada { align-items: center; text-align: center; }
+.portada svg.tejido { width: 470px; height: 470px; margin-bottom: 64px; color: #fff; }
+.portada .pie { position: absolute; bottom: 72px; left: 0; right: 0; font: 500 30px Inter, system-ui, sans-serif; color: var(--m-tenue); }
+.cierre svg.tejido { width: 300px; height: 300px; margin-bottom: 48px; }
+.paginas { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 22px; margin-top: 56px; }
+.paginas a { color: #fff; text-decoration: none; font: 700 38px var(--m-f-display); letter-spacing: -0.01em;
+  border: 3px solid rgb(255 255 255 / .45); border-radius: 999px; padding: 14px 34px; pointer-events: auto; }
+.paginas a:hover { background: #fff; color: var(--m-cochinilla); border-color: #fff; }
 
-/* 3–4 · tarjetas */
-.tiles { display: grid; gap: 22px; grid-template-columns: repeat(5, minmax(0, 1fr)); flex: 1 1 auto; min-height: 0; }
-.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 24px 22px; display: flex; flex-direction: column; gap: 12px; font-size: 23px; line-height: 1.35; }
-.tile .n { font: 800 64px/1 var(--f-display); color: var(--accent); font-variant-numeric: tabular-nums; }
-.tile .h { font: 800 28px/1.15 var(--f-display); }
-.empty-demo { display: flex; gap: 22px; align-items: flex-end; margin-top: 4px; }
-.empty-demo .c { display: grid; justify-items: center; gap: 6px; font: 600 26px var(--f-mono); }
-.empty-demo .c i { display: block; width: 12px; height: 110px; border-radius: 6px; background: color-mix(in srgb, var(--muted) 40%, transparent); }
-.empty-demo .c.q i { background: repeating-linear-gradient(var(--muted) 0 8px, transparent 8px 16px); }
+/* 3 · el modelo */
+#modelo { width: 1600px; }
+#modelo svg { width: 100%; height: auto; display: block; }
+.modelo-pie { display: flex; justify-content: space-between; align-items: baseline; margin-top: 28px; gap: 40px; }
+.modelo-pie .t { white-space: nowrap; font-size: 84px; font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
+.modelo-pie .sumas { white-space: nowrap; font: 600 36px Inter, system-ui, sans-serif; text-align: right; line-height: 1.35; }
+.modelo-pie .sumas .est { color: var(--m-cochinilla); }
+.svgm text { font-family: Inter, system-ui, sans-serif; fill: var(--m-negro); }
+.svgm .mut { fill: rgb(17 17 17 / .5); }
+.svgm .knot { fill: var(--m-cochinilla); stroke: var(--m-algodon); stroke-width: 1.5; }
+.svgm .cordo { stroke: rgb(17 17 17 / .45); stroke-width: 1.2; }
+.svgm .prim { stroke: var(--m-negro); stroke-width: 8; stroke-linecap: round; }
+.svgm .est { fill: var(--m-cochinilla); }
+.svgm .loc { fill: var(--m-negro); }
+.svgm .oth { fill: rgb(17 17 17 / .5); }
+.svgm .br-est { stroke: var(--m-cochinilla); stroke-width: 5; }
+.svgm .br-loc { stroke: var(--m-negro); stroke-width: 5; }
+.svgm .br-oth { stroke: rgb(17 17 17 / .5); stroke-width: 4; stroke-dasharray: 6 5; }
 
-/* 7 · candidatos */
-table.cand { font-size: 22px; line-height: 1.28; }
-table.cand th { font: 600 17px var(--f-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 8px 12px; white-space: normal; }
-table.cand td { padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-table.cand td.kh { font: 700 26px var(--f-mono); white-space: nowrap; }
-table.cand td.weak { color: var(--warn); }
-table.cand tr.sep td { padding: 16px 12px 6px; border-bottom: 2px solid var(--line); font: 700 17px var(--f-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+/* 4 · pruebas */
+.cifras { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 56px; margin-top: 90px; }
+.cifras b { display: block; font-size: 100px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.cifras span { display: block; font: 500 32px/1.25 Inter, system-ui, sans-serif; color: var(--m-tenue); margin-top: 14px; }
 
-/* 8 · consenso */
-table.fam { font-size: 26px; }
-table.fam th { font: 600 18px var(--f-body); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); padding: 10px 14px; text-align: center; white-space: normal; }
-table.fam th:first-child { text-align: left; }
-table.fam td { padding: 14px; text-align: center; border-bottom: 1px solid var(--line); }
-table.fam td:first-child { text-align: left; font: 700 28px var(--f-mono); }
-.dot { display: inline-flex; align-items: center; justify-content: center; min-width: 92px; padding: 6px 12px; border-radius: 999px; font: 600 23px var(--f-mono); }
-.dot.in { background: var(--accent); color: var(--bg); }
-.dot.out { color: var(--muted); }
+/* 8 · candidatos con imágenes */
+.cand { justify-content: flex-start; padding-top: 80px; }
+.cand .frase { font-size: 96px; white-space: nowrap; }
+.shot { display: block; width: 1600px; border-radius: 14px; margin-top: 30px; box-shadow: 0 30px 60px -30px rgb(0 0 0 / .45); }
+.shot.esq { margin-top: 18px; }
+.nombres { display: flex; flex-wrap: wrap; gap: 10px 34px; margin-top: 30px; font: 600 44px "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+.nombres .v31 { color: var(--m-tenue); }
 
-/* 9 · criterios */
-table.crit { font-size: 25px; }
-table.crit th { font: 600 17px var(--f-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 8px 12px; white-space: normal; }
-table.crit td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-table.crit td.n { font-size: 25px; }
-table.crit td .tag { margin-left: 8px; }
+/* anexos: más detalle, mismo sistema */
+.anexo { justify-content: flex-start; padding-top: 96px; }
+.anexo h2 { font-size: 88px; font-weight: 800; letter-spacing: -0.035em; line-height: 1; margin-bottom: 44px; }
+.anexo .par { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.anexo .par { align-items: start; }
+.anexo .par img { max-width: 100%; max-height: 640px; width: auto; height: auto; border-radius: 14px; display: block; }
+.anexo img.ancha { width: 1600px; border-radius: 14px; display: block; }
+.anexo .nota { font: 500 28px Inter, system-ui, sans-serif; color: var(--m-tenue); margin-top: 26px; }
 
-/* 11 · enlaces */
-.links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.links a { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; text-decoration: none; color: var(--ink); font-size: 23px; line-height: 1.3; }
-.links a b { display: block; font: 800 30px var(--f-display); color: var(--accent); margin-bottom: 4px; }
-.links a:hover { border-color: var(--accent); }
+.num-l { position: absolute; right: 64px; bottom: 44px; font: 500 24px Inter, system-ui, sans-serif; color: var(--m-tenue); opacity: 0; transition: opacity .3s; }
+body.cursor .num-l { opacity: 1; }
 
-/* controles */
-.ctrl { display: flex; gap: 6px; align-items: center; margin-left: auto;
-  background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--line); border-radius: 999px; padding: 4px 6px; }
-.ctrl button { font: 600 14px var(--f-body); color: var(--ink); background: transparent; border: 0; border-radius: 999px; padding: 7px 12px; min-height: 36px; cursor: pointer; }
-.ctrl button:hover { background: var(--accent-soft); }
-.ctrl button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-.ctrl .count { font: 500 14px var(--f-mono); color: var(--muted); padding: 0 8px; min-width: 64px; text-align: center; }
-.notes-panel { flex: 0 0 auto; max-height: 34vh; overflow: auto; background: var(--panel); border-top: 1px solid var(--line);
-  padding: 14px max(16px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); font: 17px/1.55 var(--f-body); }
-.notes-panel .in { max-width: 1100px; margin: 0 auto; }
-.notes-panel h3 { margin-bottom: 6px; }
-.notes-panel .cue { color: var(--accent); font-weight: 600; }
-.slide aside.notes { display: none; }
-.hint { margin: 0; font: 13px var(--f-body); color: var(--muted); }
-@media (max-width: 640px) { .hint { display: none; } }
+/* controles que solo aparecen al mover el mouse */
+#prog { position: fixed; left: 0; bottom: 0; height: 4px; background: rgb(255 255 255 / .55); mix-blend-mode: difference; transition: width .3s, opacity .3s; opacity: 0; z-index: 5; }
+body.cursor #prog { opacity: 1; }
+#salir { position: fixed; top: 16px; left: 16px; z-index: 6; font: 600 15px Inter, system-ui, sans-serif; color: #fff; text-decoration: none;
+  background: rgb(0 0 0 / .45); border-radius: 999px; padding: 8px 16px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+body.cursor #salir { opacity: 1; pointer-events: auto; }
+#notas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 7; max-height: 38vh; overflow: auto; background: rgb(17 17 17 / .94); color: #fff;
+  font: 18px/1.55 Inter, system-ui, sans-serif; padding: 18px max(16px, 4vw) 22px; border-top: 1px solid rgb(255 255 255 / .15); cursor: default; }
+#notas h3 { font: 600 13px Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: rgb(255 255 255 / .6); margin-bottom: 6px; }
+#notas .cue { color: #ff8fab; font-weight: 600; }
+#notas .in { max-width: 1100px; margin: 0 auto; }
+aside.notes { display: none; }
 
-/* impresión: una lámina por página, apaisada, en claro */
-@page { size: 1600px 900px; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .s, #prog, #salir, .num-l { transition: none; } }
+
+/* impresión: una lámina por página, apaisada */
+@page { size: 1920px 1080px; margin: 0; }
 @media print {
-  :root, :root:not([data-theme="light"]), :root[data-theme="dark"] {
-    --bg: #eef0ee; --panel: #f8f9f7; --ink: #1d2320; --muted: #5d6762; --line: #d3d8d4;
-    --accent: #a3163b; --accent-soft: #f3dde3; --ok: #2f7a4f; --warn: #a8651a; --scene: #e3e6e3; color-scheme: light;
-  }
-  html, body, body.deck-body { height: auto; overflow: visible; display: block; background: var(--bg); }
+  html, body { width: auto; height: auto; overflow: visible; cursor: auto; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .sitehead, .bar, .notes-panel, body::before { display: none !important; }
-  .deck, .viewport { position: static; overflow: visible; background: none; display: block; }
-  .stage { position: static; transform: none !important; width: auto; height: auto; }
-  .slide { position: relative; display: flex !important; width: 1600px; height: 900px; box-shadow: none; break-after: page; page-break-after: always; }
-  .slide:last-child { break-after: auto; page-break-after: auto; }
+  #stage { position: static; transform: none !important; width: 1920px; height: auto; }
+  .s { position: relative; width: 1920px; height: 1080px; opacity: 1 !important; transition: none; break-after: page; page-break-after: always; }
+  .s:last-child { break-after: auto; page-break-after: auto; }
+  #prog, #salir, #notas, .num-l { display: none !important; }
 }
 </style>
 </head>
-<body class="deck-body" data-pagina="presentacion" data-sin-pie="1">
-<main class="deck" id="deck" aria-roledescription="presentación" aria-label="Presentación de Binary Warmis">
-  <div class="viewport" id="viewport">
-    <div class="stage" id="stage">
+<body>
+<a id="salir" href="index.html">← Salir</a>
+<div id="stage">
 
-<!-- 1 -->
-<section class="slide s-title" aria-label="Lámina 1: título y pregunta">
-  <p class="kick">Binary Warmis · Hackatón Global del Quipu 2026 · Pregunta principal: nivel 2, con evidencia de nivel 3</p>
-  <h1>Buscador de <span>Huánuco</span></h1>
-  <p class="q">¿Hay en el corpus oficial Open Quipu khipus del género del modelo de Huánuco 1549 (QU1001)? ¿Y podemos mostrar que no es casualidad?</p>
-  <p class="ans"><b>Respuesta corta:</b> hay estructura que no es azar, pero no es propia de Huánuco. Damos candidatos condicionales, cada uno con su punto débil.</p>
-  <aside class="notes">Somos Binary Warmis. Nuestra pregunta: ¿hay en el corpus oficial Open Quipu khipus del género del modelo de Huánuco de 1549, y podemos mostrar que no es casualidad? La respuesta corta: hay estructura que no es azar, pero no es propia de Huánuco.</aside>
+<!-- 1 · emblema -->
+<section class="s portada m-cochinilla" aria-label="Buscador de Huánuco">
+  <svg class="tejido" role="img" aria-label="Emblema: una cuerda anudada en cuatro lazos"><title>Buscador de Huánuco</title></svg>
+  <p class="marca-txt">Buscador de Huánuco</p>
+  <p class="pie">Binary Warmis · Hackatón Global del Quipu 2026</p>
+  <aside class="notes">Somos Binary Warmis. <span class="cue">(El emblema: una cuerda anudada en cuatro lazos, uno por cada waranqa de Huánuco.)</span></aside>
 </section>
 
-<!-- 2 -->
-<section class="slide" aria-label="Lámina 2: el modelo QU1001">
-  <p class="kick">El modelo</p>
-  <h2>QU1001, una reconstrucción moderna</h2>
-  <div class="model-wrap">
-    <div>
-      <div id="model-svg" class="svgc" role="img" aria-label="Dibujo de QU1001: 26 colgantes y 2 subsidiarias en 7 grupos, con sus nudos y valores."></div>
-      <p class="muted" style="font-size:20px;margin:0 0 6px"><span id="model-count"></span>espaciado ilustrativo, a escala de la ficha</p>
-      <div class="swatches" id="swatches"></div>
-    </div>
-    <div class="sums" id="model-sums"></div>
+<!-- 2 · pregunta -->
+<section class="s m-indigo" aria-label="La pregunta">
+  <p class="frase">¿Hay quipus del género de Huánuco?</p>
+  <p class="dato">En las 600 fichas del corpus oficial Open Quipu. Y si los hay: ¿es casualidad?</p>
+  <aside class="notes">Nuestra pregunta: ¿hay en el corpus oficial Open Quipu khipus del género del modelo de Huánuco de 1549, y podemos mostrar que no es casualidad? La respuesta corta: hay estructura que no es azar, pero no es propia de Huánuco.</aside>
+</section>
+
+<!-- 3 · el modelo -->
+<section class="s m-algodon" aria-label="El modelo QU1001">
+  <div id="modelo" class="svgm" role="img" aria-label="Dibujo de QU1001: 26 colgantes y 2 subsidiarias en 7 grupos, con sus nudos y valores."></div>
+  <div class="modelo-pie">
+    <p class="t">QU1001 · Huánuco, 1549</p>
+    <p class="sumas"><span class="est">Estatal (800 + 700) + 500 = 2.000</span><br>Local (800 + 580) + 500 = 1.880</p>
   </div>
-  <div class="foot"><span><b>Elecciones del autor:</b> plata, oro y sal</span><span><b>Espaciado:</b> ilustrativo</span><span><b>Colores:</b> de la reconstrucción; el testimonio no registra colores</span></div>
+  <p class="dato" style="margin-top:22px">Reconstrucción moderna de Alejo Rojas: espaciado ilustrativo; los colores son de la reconstrucción, el testimonio no los registra.</p>
   <aside class="notes">En 1549, en la visita de Juan de Mori y Hernando Alonso Malpartida, se anotaron los servicios que los chupaychu de Huánuco daban al Inca. Alejo Rojas lo reconstruyó como la ficha QU1001: veintiséis colgantes y dos subsidiarias en siete grupos; servicios estatales, ochocientos más setecientos, más quinientos, dos mil; locales, ochocientos más quinientos ochenta, más quinientos, mil ochocientos ochenta. No es simétrica, y las bases piden no forzar los datos. Es una reconstrucción moderna: plata, oro y sal son elecciones del autor, el espaciado es ilustrativo y los colores también son elecciones de la reconstrucción, porque el testimonio no registra colores.</aside>
 </section>
 
-<!-- 3 -->
-<section class="slide" aria-label="Lámina 3: qué buscamos">
-  <p class="kick">Qué buscamos · regla fijada antes de mirar</p>
-  <h2>Una firma de dos bloques, sin inventar datos</h2>
-  <div class="cols" style="--n:3">
-    <div class="box">
-      <h3>La firma</h3>
-      <p class="t">Dos bloques</p>
-      <ul class="lst">
-        <li>proporción entre las sumas de sus grupos</li>
-        <li>pares iguales y cierres de una cuerda</li>
-        <li>relaciones de color entre grupos, sin suponer que un color es un servicio</li>
-      </ul>
-    </div>
-    <div class="box">
-      <h3>Datos que faltan</h3>
-      <p class="t">Vacío ≠ cero</p>
-      <div class="empty-demo" aria-hidden="true">
-        <span class="c"><i></i>40</span><span class="c q"><i></i>?</span><span class="c"><i></i>40</span>
-      </div>
-      <p>Un bloque incompleto no se evalúa, o su valor se trata como desconocido. Nunca se suma como cero.</p>
-    </div>
-    <div class="box">
-      <h3>Fuente única</h3>
-      <p class="t">Solo el corpus oficial</p>
-      <ul class="lst">
-        <li>Open Quipu: 600 fichas (Medium); colores Ascher (Large)</li>
-        <li>la ficha QU1001 y los materiales de la organización</li>
-        <li>ningún quipu, transcripción ni etiqueta de fuera</li>
-      </ul>
-    </div>
+<!-- 4 · pruebas -->
+<section class="s m-negro" aria-label="Cómo lo pusimos a prueba">
+  <p class="frase media">Cada parecido, contra lo que podía tumbarlo.</p>
+  <div class="cifras">
+    <div><b>2.000</b><span>mezclas por candidato</span></div>
+    <div><b>179</b><span>modelos falsos</span></div>
+    <div><b>300</b><span>Huánucos plantados</span></div>
+    <div><b>288</b><span>universos de parámetros</span></div>
+    <div><b>5</b><span>criterios escritos antes de correr</span></div>
   </div>
-  <aside class="notes">Fijamos antes de mirar qué contaría como parecido: dos bloques, la proporción de sus sumas, sus pares y cierres, y las relaciones de color, sin suponer que un color es un servicio. Un vacío no es un cero: un bloque incompleto no se evalúa o se trata como desconocido. Y solo usamos el corpus oficial y la ficha QU1001.</aside>
+  <aside class="notes">Fijamos antes de mirar qué contaría como parecido: dos bloques, la proporción de sus sumas, sus pares y cierres, y las relaciones de color, sin suponer que un color es un servicio. Un vacío no es un cero: un bloque incompleto no se evalúa o se trata como desconocido. Y solo usamos el corpus oficial y la ficha QU1001.<br><br>Cada coincidencia pasó por controles que podían tumbarla: mezclas de las cuerdas dentro de cada ficha; ciento setenta y nueve modelos falsos con las mismas sumas en otro orden; trescientos Huánucos dañados plantados en quipus reales; doscientos ochenta y ocho universos de parámetros; y cinco criterios de éxito escritos antes de correr la versión 3.</aside>
 </section>
 
-<!-- 4 -->
-<section class="slide" aria-label="Lámina 4: cómo lo pusimos a prueba">
-  <p class="kick">Cómo lo pusimos a prueba</p>
-  <h2>Cada coincidencia pasó por controles que podían tumbarla</h2>
-  <div class="tiles">
-    <div class="tile"><span class="n">2.000</span><span class="h">Mezclas</span><span>Se mezclan las cuerdas dentro de cada ficha y se aplica la misma regla (2.000 por candidato en la v2; 200 en la v3). ¿Gana el orden real?</span></div>
-    <div class="tile"><span class="n">179</span><span class="h">Modelos falsos</span><span>Las mismas sumas de Huánuco en otro orden. ¿Gana el modelo verdadero?</span></div>
-    <div class="tile"><span class="n">300</span><span class="h">Huánucos plantados</span><span>Dañados con vacíos, ruido, otra escala y grupos fusionados, dentro de quipus reales. ¿Los encontramos?</span></div>
-    <div class="tile"><span class="n">288</span><span class="h">Universos</span><span>Todas las combinaciones razonables de parámetros y variantes del modelo. ¿Se mantiene el top 5?</span></div>
-    <div class="tile"><span class="n">5</span><span class="h">Criterios preregistrados</span><span>Escritos antes de correr la v3. Si uno falla, se informa como resultado.</span></div>
-  </div>
-  <div class="foot"><span>Más 8 ataques por candidato en la v2 (matriz) · 200 quipus sintéticos como nulo · corrección por comparaciones múltiples (Benjamini-Hochberg)</span></div>
-  <aside class="notes">Cada coincidencia pasó por controles que podían tumbarla: mezclas de las cuerdas dentro de cada ficha; ciento setenta y nueve modelos falsos con las mismas sumas en otro orden; trescientos Huánucos dañados plantados en quipus reales; doscientos ochenta y ocho universos de parámetros; y cinco criterios de éxito escritos antes de correr la versión 3.</aside>
-</section>
-
-<!-- 5 -->
-<section class="slide" aria-label="Lámina 5: lo que sí hay">
-  <p class="kick">Lo que sí hay</p>
-  <h2>Hay estructura más allá del azar</h2>
-  <div class="cols">
-    <div class="box mid">
-      <h3>Firma v2 · umbral del 5.º puesto</h3>
-      <div class="svgc" id="ch-mez" role="img" aria-label="Corpus real: 9 coincidencias. Mezclas: 3,8 de media. p 0,004."></div>
-      <p class="muted" style="font-size:22px">500 mezclas dentro de cada ficha · p 0,004 · con un umbral fijo de 0,60: 40 frente a 25,8</p>
-    </div>
-    <div class="box mid">
-      <h3>Firma v3.1 · nulo sintético</h3>
-      <div class="svgc" id="ch-sin" role="img" aria-label="29,6 % de los registros reales quedan por encima del percentil 95 de 200 quipus sintéticos; se esperaría un 5 %."></div>
-      <p class="muted" style="font-size:22px">Registros por encima del percentil 95 de 200 quipus sintéticos generados con el fondo del corpus (97 de 328)</p>
-    </div>
-  </div>
+<!-- 5 · lo que sí hay -->
+<section class="s m-cochinilla" aria-label="Lo que sí hay">
+  <p class="grande">9 frente a 3,8</p>
+  <p class="bajo">Hay estructura que no es azar.</p>
+  <p class="dato">Coincidencias en el corpus frente a la media de sus mezclas · p 0,004. Con la v3.1, el 29,6 % de los registros supera a 200 quipus sintéticos, donde se esperaría un 5 %.</p>
   <aside class="notes">Hay estructura más allá del azar. Con el umbral del quinto puesto, el corpus da nueve coincidencias; sus mezclas, 3,8 de media, p 0,004; con un umbral fijo de 0,60, cuarenta frente a 25,8. Con la versión 3.1, el 29,6 % de los registros queda por encima del percentil 95 de doscientos quipus sintéticos, cuando se esperaría un cinco por ciento.</aside>
 </section>
 
-<!-- 6 -->
-<section class="slide" aria-label="Lámina 6: lo que no hay">
-  <p class="kick">Lo que no hay</p>
-  <h2>Esa estructura no es propia de Huánuco</h2>
-  <div class="cols">
-    <div class="box mid">
-      <h3>Control negativo · 20 modelos falsos</h3>
-      <div class="svgc" id="ch-rank" role="img" aria-label="Huánuco queda 12.º de 21 frente a 20 modelos falsos con las mismas sumas en otro orden."></div>
-      <p class="muted" style="font-size:22px">Las mismas sumas de los grupos en otro orden dan un exceso parecido.</p>
-    </div>
-    <div class="box mid">
-      <h3>Control positivo · quipus administrativos</h3>
-      <div class="svgc" id="ch-pos" role="img" aria-label="Validan 2 de 15 quipus administrativos frente a 11 de 88 del resto. Fisher p 0,60."></div>
-      <p class="muted" style="font-size:22px">Puruchuco, Incahuasi y Santa no puntúan ni validan más que el resto (Fisher p 0,60; puntaje medio 0,572 frente a 0,583).</p>
-    </div>
-  </div>
+<!-- 6 · lo que no hay -->
+<section class="s m-indigo" aria-label="Lo que no hay">
+  <p class="grande xl">12.º de 21</p>
+  <p class="bajo">Huánuco, frente a 20 modelos falsos.</p>
+  <p class="dato">Las mismas sumas en otro orden dan un exceso parecido. Y los quipus administrativos conocidos no puntúan más que el resto (p 0,60).</p>
   <aside class="notes">Pero no es propio de Huánuco. Veinte modelos falsos dan un exceso parecido: Huánuco queda duodécimo de veintiuno. Y el control positivo falla: los quipus administrativos conocidos, de Puruchuco, Incahuasi y Santa, no puntúan ni validan más que el resto, p 0,60.</aside>
 </section>
 
-<!-- 7 -->
-<section class="slide" aria-label="Lámina 7: candidatos condicionales">
-  <p class="kick">Candidatos condicionales · ninguno resiste los 8 ataques; los mejores pasan 6</p>
-  <h2 style="max-width:none">Cada candidato, con su punto débil a la vista</h2>
-  <table class="cand">
-    <thead><tr><th style="width:150px">Khipu</th><th style="width:250px">Procedencia</th><th>A favor</th><th>Punto débil</th></tr></thead>
-    <tbody>
-      <tr class="sep"><td colspan="4">Firma v2 · en orden por robustez</td></tr>
-      <tr><td class="kh">KH0494</td><td>Incahuasi, excavado</td><td>Supera 2.000 mezclas y casi todos los modelos falsos (p_esp 0,033)</td><td class="weak">Sin color deja de ser específico (0,139)</td></tr>
-      <tr><td class="kh">KH0008</td><td>Sin procedencia</td><td>Específico (p_esp 0,017), también sin color</td><td class="weak">Sin color no supera sus mezclas (p 0,535); al revés no valida</td></tr>
-      <tr><td class="kh">KH0480</td><td>Pachacamac (Berlín VA 42607)</td><td>Resiste color grueso y mezcla por grupos</td><td class="weak">Especificidad en el límite (0,050); 577 de 2.000 mezclas evaluables</td></tr>
-      <tr><td class="kh">KH0131</td><td>Lote rotulado «Ica»</td><td>Resiste color grueso; igual sin color</td><td class="weak">Especificidad en el límite (0,050); solo 11 colgantes</td></tr>
-      <tr class="sep"><td colspan="4">Firma v3.1 · los dos primeros</td></tr>
-      <tr><td class="kh">KH0246</td><td>Leymebamba, 157 cuerdas</td><td>p 0,005; top 10 en el 100 % de los universos</td><td class="weak">Modelos falsos puntúan igual (p_esp 0,385); q 0,143</td></tr>
-      <tr><td class="kh">KH0104</td><td>Sin procedencia</td><td>p 0,005; top 10 en el 99 % de los universos</td><td class="weak">p_esp 0,061; cuerdas con dos valores en las notas</td></tr>
-    </tbody>
-  </table>
-  <div class="foot"><span>Quinto en la v2: KH0408 (especificidad 0,29). Matriz completa en «¿Es casualidad?».</span></div>
+<!-- 7 · el mensaje -->
+<section class="s m-negro" aria-label="Estructura sí, Huánuco no">
+  <p class="frase media">Estructura, sí.<br>Propia de Huánuco, no.</p>
+  <aside class="notes">Esa es la conclusión en una frase: en el corpus hay estructura numérica que no se explica por azar, pero no es propia de Huánuco. Por eso no damos un ganador: damos candidatos condicionales.</aside>
+</section>
+
+<!-- 8 · candidatos -->
+<section class="s cand m-algodon" aria-label="Candidatos condicionales">
+  <p class="frase">Candidatos, con su punto débil.</p>
+  <img class="shot" src="assets/img/kh0494-lado-a-lado.jpg" alt="Explorador 3D: KH0494 junto a QU1001, lado a lado, con la cámara compartida y los grupos del modelo coloreados." width="1904" height="420">
+  <img class="shot esq" src="assets/img/kh0494-esquema.jpg" alt="Vista esquemática de KH0494: cuerdas como líneas verticales, nudos por posición decimal y código de color bajo cada cuerda." width="1920" height="400">
+  <p class="nombres"><span>KH0494</span><span>KH0008</span><span>KH0480</span><span>KH0131</span><span class="v31">v3.1: KH0246 · KH0104</span></p>
   <aside class="notes"><span class="cue">Plataforma (opcional, 20 s): explorador.html#KH0494, botón «Lado a lado».</span> Por eso damos candidatos, cada uno con su punto débil. KH0494, excavado en Incahuasi y el único de su lote que valida: supera dos mil mezclas y casi todos los modelos falsos, pero sin color deja de ser específico. KH0008: específico, pero sin color ya no supera a sus mezclas. KH0480, de Pachacamac, y KH0131, de un lote rotulado «Ica»: resisten el color grueso, pero su especificidad queda en el límite, 0,050. En la versión 3.1 suben KH0246, de Leymebamba, y KH0104: superan a sus mezclas, pero muchos modelos falsos puntúan igual.</aside>
 </section>
 
-<!-- 8 -->
-<section class="slide" aria-label="Lámina 8: cuatro métodos, cero consenso">
-  <p class="kick">Cuatro familias de métodos · regla: top 10 en al menos 3 de 4</p>
-  <h2>Cuatro métodos, cero consenso</h2>
-  <div class="cols" style="grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr)">
-    <div>
-      <table class="fam">
-        <thead><tr><th>Khipu</th><th>Loren<br>global</th><th>Loren<br>atributos</th><th>Firma<br>v2</th><th>Firma v3<br>preregistrada</th></tr></thead>
-        <tbody>
-          <tr><td>KH0250</td><td><span class="dot in">8.º</span></td><td><span class="dot in">7.º</span></td><td><span class="dot out">no evaluado</span></td><td><span class="dot out">216.º</span></td></tr>
-          <tr><td>KH0480</td><td><span class="dot out">388.º</span></td><td><span class="dot out">274.º</span></td><td><span class="dot in">5.º</span></td><td><span class="dot in">8.º</span></td></tr>
-          <tr><td>KH0168</td><td><span class="dot out">196.º</span></td><td><span class="dot out">173.º</span></td><td><span class="dot in">6.º</span></td><td><span class="dot in">7.º</span></td></tr>
-        </tbody>
-      </table>
-      <p style="margin-top:22px;font-size:25px"><b>Ninguno en 3 de 4.</b> Con la v3.1, solo KH0250 queda en dos, y no supera ni sus mezclas ni los modelos falsos.</p>
-    </div>
-    <div class="box">
-      <h3>Miden cosas distintas</h3>
-      <div class="svgc" id="ch-cor" role="img" aria-label="Correlación de Spearman con la firma v2: Loren global −0,06; atributos −0,17; posicional −0,11; firma v3 0,38."></div>
-      <p style="font-size:20px" class="muted">Métodos global, atributos y posicional: <b style="color:var(--ink)">Loren</b>, de Binary Warmis (<span class="num">patternMatcher.js</span>, sin cambios). El posicional se informa aparte. Ningún registro con q &lt; 0,10 en los tres.</p>
-    </div>
-  </div>
+<!-- 9 · consenso -->
+<section class="s m-cochinilla" aria-label="Cuatro métodos, cero consenso">
+  <p class="grande xl">0</p>
+  <p class="bajo">consensos entre 4 métodos.</p>
+  <p class="dato">Firma v2, firma v3 y los métodos global y de atributos de Loren, de nuestro equipo. Ningún khipu queda en el top 10 de 3 de los 4.</p>
   <aside class="notes">Comparamos cuatro familias: nuestra firma v2, la v3 y los métodos global y de atributos de Loren, de nuestro equipo. Regla: top diez en tres de las cuatro. Ningún khipu la cumple; con la v3.1 solo KH0250 queda en dos.</aside>
 </section>
 
-<!-- 9 -->
-<section class="slide" aria-label="Lámina 9: v3 preregistrada y v3.1 corregida">
-  <p class="kick">Firma v3 · razón de verosimilitud contra el fondo del corpus, sin pesos</p>
-  <h2>v3 preregistrada: 0 de 5 · v3.1 corregida: 2 de 5</h2>
-  <table class="crit">
-    <thead><tr><th style="width:250px">Criterio</th><th>Umbral fijado antes</th><th style="width:300px">v3 preregistrada</th><th style="width:300px">v3.1 corregida</th></tr></thead>
-    <tbody>
-      <tr><td>Cobertura</td><td>≥ 300 registros evaluables</td><td class="n">242<span class="tag no">no</span></td><td class="n">328<span class="tag ok">sí</span></td></tr>
-      <tr><td>Estabilidad</td><td>top 5 comparte ≥ 4 en ≥ 80 % de los universos</td><td class="n">13,5 %<span class="tag no">no</span></td><td class="n">30,6 %<span class="tag no">no</span></td></tr>
-      <tr><td>Sensibilidad</td><td>≥ 80 % de plantados recuperados</td><td class="n">45,6 %<span class="tag no">no</span></td><td class="n">53,4 %<span class="tag no">no</span></td></tr>
-      <tr><td>Especificidad</td><td>top 5 supera la mediana de los modelos falsos</td><td class="n">4 de 5<span class="tag no">no</span></td><td class="n">4 de 5<span class="tag no">no</span></td></tr>
-      <tr><td>Color</td><td>top 5 sigue en el top 10 sin color</td><td class="n">3 de 5<span class="tag no">no</span></td><td class="n">5 de 5<span class="tag ok">sí</span></td></tr>
-    </tbody>
-  </table>
-  <div class="foot"><span><b>v3.1, declarada después del preregistro:</b> color relativo al fondo del corpus; divisiones de grupos solo si el registro no se puede evaluar.</span><span><b>Resultado oficial:</b> la v3 preregistrada. En ambas, 0 registros con q &lt; 0,10.</span></div>
+<!-- 10 · preregistro -->
+<section class="s m-indigo" aria-label="v3 preregistrada y v3.1">
+  <p class="grande xl">0 de 5</p>
+  <p class="bajo">criterios cumplidos por la v3 preregistrada.</p>
+  <p class="dato">La v3.1, una corrección declarada, cumple 2 de 5: cobertura y color. Falla estabilidad (30,6 %), sensibilidad (53,4 %) y especificidad. El resultado oficial sigue siendo el preregistrado.</p>
   <aside class="notes"><span class="cue">Plataforma (si hay tiempo): validacion.html#v3.</span> La versión 3 se preregistró con cinco criterios y no cumplió ninguno. Encontramos un error en el término de color y lo corregimos después, declarado: la 3.1 cumple cobertura, trescientos veintiocho registros, y color, pero falla estabilidad, 30,6 %; sensibilidad, 53,4 %; y especificidad. El resultado oficial sigue siendo el preregistrado.</aside>
 </section>
 
-<!-- 10 -->
-<section class="slide" aria-label="Lámina 10: qué no afirmamos y límites">
-  <p class="kick">Qué no afirmamos y límites</p>
-  <h2>Una coincidencia es una estructura compatible, no una lectura</h2>
-  <div class="cols">
-    <div class="box">
-      <h3>No afirmamos</h3>
-      <ul class="lst">
-        <li>que algún khipu sea el quipu de Huánuco o una copia</li>
-        <li>que la estructura encontrada sea propia de Huánuco</li>
-        <li>que KH0494 registre impuestos o turnos de trabajo</li>
-        <li>que la v3.1 sea el resultado preregistrado</li>
-      </ul>
-    </div>
-    <div class="box">
-      <h3>Límites</h3>
-      <ul class="lst">
-        <li>sensibilidad del 53 %: no encontrar un Huánuco no muestra que no exista</li>
-        <li>217 registros con menos de 6 grupos siguen sin evaluarse</li>
-        <li>los colores del modelo no tienen fuente documental</li>
-        <li>faltan en el corpus KH0608–KH0630, de Incahuasi</li>
-      </ul>
-    </div>
-  </div>
-  <p class="callout">Lo decidirían: una fuente para los colores, posiciones medidas y los quipus que faltan.</p>
+<!-- 11 · lo que no afirmamos -->
+<section class="s m-negro" aria-label="Lo que no afirmamos">
+  <p class="kicker">Lo que no afirmamos</p>
+  <p class="frase media">Una coincidencia es una estructura compatible, no una lectura.</p>
+  <p class="dato">Ningún khipu es «el quipu de Huánuco». Con una sensibilidad del 53 %, no encontrarlo no muestra que no exista. 256 registros siguen sin evaluarse y faltan en el corpus KH0608–KH0630, de Incahuasi.</p>
   <aside class="notes">No afirmamos que algún khipu sea el quipu de Huánuco ni que diga lo que dice el testimonio: una coincidencia es una estructura compatible, no una lectura. Con una sensibilidad del 53 %, no encontrar un Huánuco no es mostrar que no existe. Doscientos diecisiete registros siguen sin evaluarse porque tienen menos de seis grupos, y faltan en el corpus los quipus de Incahuasi KH0608 a KH0630.</aside>
 </section>
 
-<!-- 11 -->
-<section class="slide" aria-label="Lámina 11: la plataforma y los datos">
-  <p class="kick">La plataforma y los datos</p>
-  <h2>Todo se puede revisar: lo que salió y lo que no</h2>
-  <nav class="links" aria-label="Páginas de la plataforma">
-    <a href="explorador.html#KH0494"><b>Explorador 3D</b>KH0494 junto a QU1001 («Lado a lado»); vacío marcado con «?»</a>
-    <a href="validacion.html#matriz"><b>Matriz de ataques</b>8 ataques por candidato, con su punto débil</a>
-    <a href="validacion.html#v3"><b>v3 y v3.1</b>Criterios, nulo sintético, plantados y top 10</a>
-    <a href="validacion.html#loren"><b>Métodos de Loren</b>Qué mide cada uno y consenso entre familias</a>
-    <a href="metodo.html"><b>Método y datos</b>Firma, filtros y fuente única</a>
-    <a href="procedencia.html"><b>Procedencia y ética</b>De dónde viene cada khipu</a>
+<!-- 12 · cierre -->
+<section class="s portada cierre m-cochinilla" aria-label="La plataforma">
+  <svg class="tejido" role="img" aria-label="Emblema: una cuerda anudada en cuatro lazos"><title>Buscador de Huánuco</title></svg>
+  <p class="frase media" style="max-width:none">Todo se puede revisar.</p>
+  <nav class="paginas" aria-label="Páginas de la plataforma">
+    <a href="explorador.html#KH0494">Explorador 3D</a>
+    <a href="validacion.html">¿Es casualidad?</a>
+    <a href="metodo.html">Método y datos</a>
+    <a href="procedencia.html">Procedencia y ética</a>
+    <a href="glosario.html">Glosario</a>
   </nav>
-  <p class="callout">La regla ya es reproducible: con una fuente para los colores, posiciones medidas y los quipus que faltan, diría si queda algo propio de Huánuco.</p>
-  <div class="foot" style="font-size:22px"><span><b>Código:</b> <span class="num">github.com/estparcae/visor-quipus-emms</span></span><span><b>Datos:</b> solo Open Quipu (OKR 2.1.0, MIT) y la ficha QU1001 de Alejo Rojas</span><span><b>Uso de IA:</b> declarado en el README</span></div>
+  <p class="pie">Datos: solo Open Quipu (OKR 2.1.0, MIT) y la ficha QU1001 · github.com/estparcae/visor-quipus-emms</p>
   <aside class="notes">Todo está en la plataforma: el explorador, la validación con lo que salió y lo que no, y el código. Lo decidirían una fuente para los colores, posiciones medidas y esos quipus que faltan. La regla ya es reproducible: con esos datos diría si queda algo propio de Huánuco.</aside>
 </section>
 
-    </div>
-  </div>
-  <div class="bar">
-  <p class="hint" id="hint">← → o espacio para avanzar · N: notas · toca los lados</p>
-  <div class="ctrl" role="group" aria-label="Controles de la presentación">
-    <button type="button" id="b-prev" aria-label="Lámina anterior">←</button>
-    <span class="count" id="count" aria-live="polite">1 / 11</span>
-    <button type="button" id="b-next" aria-label="Lámina siguiente">→</button>
-    <button type="button" id="b-notes" aria-pressed="false" title="Notas del orador (N)">Notas</button>
-  </div>
-  </div>
-</main>
-<section class="notes-panel" id="notes" hidden aria-label="Notas del orador">
-  <div class="in"><h3 id="notes-h">Notas · lámina 1</h3><div id="notes-t"></div></div>
+<!-- Anexo A · por si preguntan por la matriz -->
+<section class="s anexo m-algodon" aria-label="Anexo: matriz de ataques">
+  <h2>Anexo · Ninguno resiste los 8 ataques.</h2>
+  <img class="ancha" src="assets/img/validacion-matriz.jpg" alt="Matriz de ataques de la plataforma: 8 candidatos de la firma v2, 8 pruebas y el punto débil de cada uno." width="1800" height="1145" style="width:1240px">
+  <aside class="notes"><span class="cue">Pregunta «¿por qué no un top 5?» · plataforma: validacion.html#matriz.</span> Damos cinco en orden por robustez, KH0494, KH0008, KH0480, KH0131 y KH0408, pero como candidatos condicionales: ninguno resiste los ocho ataques; los mejores pasan seis.</aside>
 </section>
 
+<!-- Anexo B · azar y modelos falsos -->
+<section class="s anexo m-algodon" aria-label="Anexo: histograma y modelos falsos">
+  <h2>Anexo · Azar y modelos falsos.</h2>
+  <div class="par">
+    <img src="assets/img/validacion-histograma.jpg" alt="Histograma: las mezclas dan 3,8 coincidencias de media; el corpus real, 9." width="1132" height="880">
+    <img src="assets/img/validacion-modelos-falsos.jpg" alt="Exceso de coincidencias de 20 modelos falsos y de Huánuco, que queda 12.º de 21." width="1132" height="1144">
+  </div>
+  <p class="nota">Capturas de «¿Es casualidad?» (validacion.html, sección 2).</p>
+  <aside class="notes">Si preguntan por el azar: 500 mezclas dentro de cada ficha; en 1 de 500 se llegó a 9 o más, p 0,004. Pero 20 modelos falsos dan un exceso parecido y Huánuco queda 12.º de 21.</aside>
+</section>
+
+</div>
+<div id="prog"></div>
+<section id="notas" hidden aria-label="Notas del orador"><div class="in"><h3 id="notas-h">Notas · lámina 1</h3><div id="notas-t"></div></div></section>
+
+<script src="assets/marca/tejido.js"></script>
 <script>
 (function () {
   "use strict";
-  const NS = "http://www.w3.org/2000/svg";
-  const $ = (s) => document.querySelector(s);
+  var NS = "http://www.w3.org/2000/svg";
   function el(tag, attrs, parent, text) {
-    const e = document.createElementNS(NS, tag);
-    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
     if (text != null) e.textContent = text;
     if (parent) parent.appendChild(e);
     return e;
   }
-  const fmt = (v, d = 0) => {
-    const s = (+v).toFixed(d).replace(".", ",");
-    const [i, f] = s.split(",");
-    const ig = i.length > 4 || (i.length === 4 && d === 0) ? i.replace(/\B(?=(\d{3})+(?!\d))/g, ".") : i;
-    return f ? ig + "," + f : ig;
-  };
+  function fmt(v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
 
-  /* ---------- modelo QU1001 (de quipu/huanuco.py; sin datos del corpus) ---------- */
+  /* ---------- modelo QU1001 (mismos datos que el visor: quipu/huanuco.py) ---------- */
   // (orden, valor, color Ascher, grupo del modelo)
-  const PENDANTS = [
+  var PENDANTS = [
     [1, 400, "W", 1], [2, 400, "W:KB", 1],
     [3, 150, "KB", 2], [4, 150, "KB", 2], [5, 200, "W", 2], [6, 200, "W", 2],
     [7, 120, "AB", 3], [8, 60, "AB", 3], [9, 120, "AB", 3], [10, 60, "AB", 3], [11, 400, "W", 3], [12, 40, "W", 3],
     [13, 240, "AB", 4], [14, 40, "W", 4], [15, 40, "W", 4], [16, 40, "W", 4], [17, 60, "W", 4], [18, 40, "AB", 4], [19, 40, "W", 4], [20, 40, "W", 4], [21, 40, "W", 4],
     [22, 68, "BL", 5], [23, 40, "GG", 5], [24, 40, "GG", 5],
     [25, 500, "W", 6],
-    [26, 500, "W:KB", 7],
+    [26, 500, "W:KB", 7]
   ];
-  const SUBS = [[3, 10, "BL"], [4, 20, "BL"]];            // (cuerda padre, valor, color)
-  const SPACING = { 1: 2, 2: 4, 3: 2, 4: 3, 5: 6, 6: 2, 7: 0 }; // cm, ilustrativo
-  const BLOCK = { 1: "est", 2: "est", 6: "est", 3: "loc", 4: "loc", 7: "loc", 5: "oth" };
-  // Colores Ascher (tabla de colores del OKR, sRGB)
-  const RGB = { W: "#f4f4f4", KB: "#38170c", AB: "#a86540", BL: "#919192", GG: "#575e4e" };
-  const CNAME = { W: "blanco", KB: "marrón oscuro", AB: "marrón claro", BL: "BL", GG: "GG" };
+  var SUBS = [[3, 10, "BL"], [4, 20, "BL"]];
+  var SPACING = { 1: 2, 2: 4, 3: 2, 4: 3, 5: 6, 6: 2, 7: 0 };
+  var BLOCK = { 1: "est", 2: "est", 6: "est", 3: "loc", 4: "loc", 7: "loc", 5: "oth" };
+  var RGB = { W: "#ffffff", KB: "#38170c", AB: "#a86540", BL: "#919192", GG: "#575e4e" };
 
   function drawModel() {
-    const box = $("#model-svg");
-    const STEP = 50, GAP = 15, TOP = 34, BOT = 318;
-    let x = 34, prevG = null;
-    const xs = {};
-    for (const [o, , , g] of PENDANTS) {
-      if (prevG !== null) x += STEP + (g !== prevG ? SPACING[prevG] * GAP : 0);
-      xs[o] = x; prevG = g;
-    }
-    const W = x + 40, H = 470;
-    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" }, box);
-    const defs = el("defs", {}, svg);
-    const pat = el("pattern", { id: "p-wkb", patternUnits: "userSpaceOnUse", width: 12, height: 12, patternTransform: "rotate(35)" }, defs);
+    var box = document.getElementById("modelo");
+    var STEP = 50, GAP = 15, TOP = 34, BOT = 318;
+    var x = 34, prevG = null, xs = {};
+    PENDANTS.forEach(function (p) {
+      if (prevG !== null) x += STEP + (p[3] !== prevG ? SPACING[prevG] * GAP : 0);
+      xs[p[0]] = x; prevG = p[3];
+    });
+    var W = x + 40, H = 470;
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, "aria-hidden": "true" }, box);
+    var defs = el("defs", {}, svg);
+    var pat = el("pattern", { id: "p-wkb", patternUnits: "userSpaceOnUse", width: 12, height: 12, patternTransform: "rotate(35)" }, defs);
     el("rect", { width: 12, height: 12, fill: RGB.W }, pat);
     el("rect", { width: 6, height: 12, fill: RGB.KB }, pat);
-    const fillOf = (c) => (c === "W:KB" ? "url(#p-wkb)" : RGB[c]);
-
-    // guías de los niveles de nudos
-    const TIERS = [[66, "centenas"], [156, "decenas"], [244, "unidades"]];
+    function fillOf(c) { return c === "W:KB" ? "url(#p-wkb)" : RGB[c]; }
+    var TIERS = [66, 156, 244];
     el("line", { x1: 10, x2: W - 10, y1: TOP, y2: TOP, class: "prim" }, svg);
-
-    // subsidiarias (detrás de las colgantes vecinas)
-    for (const [p, v, c] of SUBS) {
-      const x0 = xs[p], xs1 = x0 + 17;
-      el("path", { d: `M${x0} 112 L${xs1} 132 L${xs1} 236`, fill: "none", stroke: RGB[c], "stroke-width": 8, "stroke-linecap": "round" }, svg);
-      const tens = Math.floor(v / 10);
-      for (let k = 0; k < tens; k++) el("circle", { cx: xs1, cy: 160 + k * 12, r: 5, class: "knot" }, svg);
-      el("text", { x: xs1 + 3, y: 264, "text-anchor": "middle", "font-size": 20, class: "mono mut" }, svg, String(v));
-    }
-
-    for (const [o, v, c, g] of PENDANTS) {
-      const cx = xs[o];
-      el("rect", { x: cx - 6.5, y: TOP, width: 13, height: BOT - TOP, rx: 6.5, fill: fillOf(c), class: "cordo" }, svg);
-      const h = Math.floor(v / 100), t = Math.floor((v % 100) / 10), u = v % 10;
-      for (let k = 0; k < h; k++) el("circle", { cx, cy: TIERS[0][0] + k * 12, r: 5.5, class: "knot" }, svg);
-      for (let k = 0; k < t; k++) el("circle", { cx, cy: TIERS[1][0] + k * 12, r: 5.5, class: "knot" }, svg);
-      if (u) {
-        // nudo largo de unidades: una vuelta por unidad
-        el("rect", { x: cx - 6, y: TIERS[2][0] - 4, width: 12, height: 6 + u * 5, rx: 5, class: "knot" }, svg);
-      }
-      el("text", { x: cx, y: BOT + 32, "text-anchor": "middle", "font-size": 23, class: "mono" }, svg, String(v));
-    }
-
-    // corchetes y etiquetas de grupo
-    const groups = {};
-    for (const [o, v, , g] of PENDANTS) {
-      (groups[g] ||= { xs: [], sum: 0 }).xs.push(xs[o]);
-      groups[g].sum += v;
-    }
-    for (const g in groups) {
-      const G = groups[g], a = Math.min(...G.xs) - 12, b = Math.max(...G.xs) + 12, m = (a + b) / 2;
-      const k = BLOCK[g];
+    SUBS.forEach(function (s) {
+      var x0 = xs[s[0]], x1 = x0 + 17;
+      el("path", { d: "M" + x0 + " 112 L" + x1 + " 132 L" + x1 + " 236", fill: "none", stroke: RGB[s[2]], "stroke-width": 8, "stroke-linecap": "round" }, svg);
+      for (var k = 0; k < Math.floor(s[1] / 10); k++) el("circle", { cx: x1, cy: 160 + k * 12, r: 5, class: "knot" }, svg);
+      el("text", { x: x1 + 3, y: 264, "text-anchor": "middle", "font-size": 20, class: "mut" }, svg, String(s[1]));
+    });
+    var groups = {};
+    PENDANTS.forEach(function (p) {
+      var cx = xs[p[0]], v = p[1];
+      el("rect", { x: cx - 6.5, y: TOP, width: 13, height: BOT - TOP, rx: 6.5, fill: fillOf(p[2]), class: "cordo" }, svg);
+      var h = Math.floor(v / 100), t = Math.floor((v % 100) / 10), u = v % 10, k;
+      for (k = 0; k < h; k++) el("circle", { cx: cx, cy: TIERS[0] + k * 12, r: 5.5, class: "knot" }, svg);
+      for (k = 0; k < t; k++) el("circle", { cx: cx, cy: TIERS[1] + k * 12, r: 5.5, class: "knot" }, svg);
+      if (u) el("rect", { x: cx - 6, y: TIERS[2] - 4, width: 12, height: 6 + u * 5, rx: 5, class: "knot" }, svg);
+      el("text", { x: cx, y: BOT + 32, "text-anchor": "middle", "font-size": 22, "font-weight": 500 }, svg, String(v));
+      (groups[p[3]] = groups[p[3]] || { xs: [], sum: 0 }).xs.push(cx);
+      groups[p[3]].sum += v;
+    });
+    Object.keys(groups).forEach(function (g) {
+      var G = groups[g], a = Math.min.apply(null, G.xs) - 12, b = Math.max.apply(null, G.xs) + 12, m = (a + b) / 2, k = BLOCK[g];
       el("line", { x1: a, x2: b, y1: 372, y2: 372, class: "br-" + k }, svg);
-      el("text", { x: m, y: 406, "text-anchor": "middle", "font-size": 25, "font-weight": 700, class: k }, svg, "G" + g);
-      el("text", { x: m, y: 434, "text-anchor": "middle", "font-size": 23, class: "mono " + (k === "oth" ? "mut" : "") }, svg, fmt(G.sum));
-      if (k === "oth") el("text", { x: m, y: 460, "text-anchor": "middle", "font-size": 19, class: "mut" }, svg, "fuera");
-    }
-
-    // sumas por bloque (calculadas de los valores)
-    const s = Object.fromEntries(Object.entries(groups).map(([g, G]) => [g, G.sum]));
-    const est = s[1] + s[2] + s[6], loc = s[3] + s[4] + s[7];
-    $("#model-sums").innerHTML = `
-      <div class="row"><b style="color:var(--accent)">Servicios estatales</b><span class="num">(${fmt(s[1])} + ${fmt(s[2])}) + ${fmt(s[6])} = ${fmt(est)}</span><br><span class="muted" style="font-size:19px">G1 + G2 + G6</span></div>
-      <div class="row"><b>Servicios locales</b><span class="num">(${fmt(s[3])} + ${fmt(s[4])}) + ${fmt(s[7])} = ${fmt(loc)}</span><br><span class="muted" style="font-size:19px">G3 + G4 + G7 · no es simétrica</span></div>
-      <div class="row"><b class="muted">Otros servicios</b><span class="num">G5 = ${fmt(s[5])}</span><br><span class="muted" style="font-size:19px">fuera de las sumas</span></div>
-      `;
-    $("#model-count").textContent = `${PENDANTS.length} colgantes + ${SUBS.length} subsidiarias en ${Object.keys(groups).length} grupos · `;
-
-    $("#swatches").innerHTML = ["W", "W:KB", "KB", "AB", "BL", "GG"].map((c) =>
-      `<span><i class="sw" style="background:${c === "W:KB" ? `repeating-linear-gradient(55deg, ${RGB.KB} 0 4px, ${RGB.W} 4px 8px)` : RGB[c]}"></i>${c}</span>`).join("")
-      + `<span style="font-family:var(--f-body)">códigos Ascher de la reconstrucción · nudos: centenas, decenas y unidades</span>`;
-  }
-
-  /* ---------- gráficos ---------- */
-  function hbars(id, rows, max, unit) {
-    // rows: [etiqueta, valor, clase, texto del valor]
-    const box = $(id), W = 660, rowH = 104, H = rows.length * rowH + 20, L = 0, LW = 300, R = 130;
-    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%" }, box);
-    const scale = (v) => (v / max) * (W - LW - R);
-    rows.forEach(([lab, v, cls, txt], i) => {
-      const y = 10 + i * rowH;
-      el("text", { x: L, y: y + 50, "font-size": 26, "font-weight": 600 }, svg, lab);
-      el("rect", { x: LW, y: y + 14, width: Math.max(2, scale(v)), height: 58, rx: 4, class: cls }, svg);
-      el("text", { x: LW + scale(v) + 12, y: y + 56, "font-size": 40, "font-weight": 800, class: "mono" }, svg, txt);
+      el("text", { x: m, y: 408, "text-anchor": "middle", "font-size": 26, "font-weight": 700, class: k }, svg, "G" + g);
+      el("text", { x: m, y: 438, "text-anchor": "middle", "font-size": 23, class: k === "oth" ? "mut" : "" }, svg, fmt(G.sum));
+      if (k === "oth") el("text", { x: m, y: 464, "text-anchor": "middle", "font-size": 19, class: "mut" }, svg, "fuera");
     });
-    el("line", { x1: LW, x2: LW, y1: 6, y2: H - 6, class: "ax" }, svg);
   }
-
-  function rankStrip() {
-    const box = $("#ch-rank"), W = 640, H = 200, n = 21, pos = 12;
-    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%" }, box);
-    const x = (i) => 24 + (i - 1) * ((W - 48) / (n - 1));
-    el("line", { x1: x(1), x2: x(n), y1: 92, y2: 92, class: "ax" }, svg);
-    for (let i = 1; i <= n; i++) {
-      const me = i === pos;
-      el("circle", { cx: x(i), cy: 92, r: me ? 15 : 9, class: me ? "bar-a" : "bar-m" }, svg);
-    }
-    el("text", { x: x(pos), y: 52, "text-anchor": "middle", "font-size": 30, "font-weight": 800, class: "acc" }, svg, "Huánuco: 12.º de 21");
-    el("text", { x: x(1), y: 140, "text-anchor": "start", "font-size": 20, class: "mut" }, svg, "1.º: más exceso");
-    el("text", { x: x(n), y: 140, "text-anchor": "end", "font-size": 20, class: "mut" }, svg, "21.º");
-    el("text", { x: W / 2, y: 182, "text-anchor": "middle", "font-size": 20, class: "mut" }, svg, "puntos grises: modelos falsos");
-  }
-
-  function corrBars() {
-    const box = $("#ch-cor");
-    const rows = [["Loren global", -0.06], ["Loren atributos", -0.17], ["Loren posicional", -0.11], ["Firma v3", 0.38]];
-    const W = 520, rowH = 58, H = rows.length * rowH + 50, LW = 210, Z = LW + 150, S = 260;
-    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%" }, box);
-    el("text", { x: 0, y: 22, "font-size": 19, class: "mut" }, svg, "Spearman con la firma v2");
-    rows.forEach(([lab, v], i) => {
-      const y = 40 + i * rowH;
-      el("text", { x: 0, y: y + 30, "font-size": 21, "font-weight": 600 }, svg, lab);
-      const w = Math.abs(v) * S;
-      el("rect", { x: v < 0 ? Z - w : Z, y: y + 10, width: w, height: 30, rx: 3, class: v < 0 ? "bar-m" : "bar-a" }, svg);
-      el("text", { x: v < 0 ? Z - w - 8 : Z + w + 8, y: y + 33, "text-anchor": v < 0 ? "end" : "start", "font-size": 21, "font-weight": 700, class: "mono" }, svg, fmt(v, 2).replace("-", "−"));
-    });
-    el("line", { x1: Z, x2: Z, y1: 40, y2: H - 4, class: "ax" }, svg);
-  }
-
   drawModel();
-  hbars("#ch-mez", [["Corpus real", 9, "bar-a", "9"], ["Mezclas (media)", 3.8, "bar-m", "3,8"]], 10);
-  hbars("#ch-sin", [["Registros reales", 29.6, "bar-a", "29,6 %"], ["Si fueran como el fondo", 5, "bar-m", "~5 %"]], 32);
-  hbars("#ch-pos", [["Administrativos", 2 / 15 * 100, "bar-m", "2 de 15"], ["Resto", 11 / 88 * 100, "bar-m", "11 de 88"]], 40);
-  rankStrip();
-  corrBars();
 
   /* ---------- navegación ---------- */
-  const slides = [...document.querySelectorAll(".slide")];
-  const N = slides.length;
-  slides.forEach((s, i) => {
-    const pn = document.createElement("span"); pn.className = "pageno"; pn.textContent = `${i + 1} / ${N}`; s.appendChild(pn);
-    if (i > 0) { const b = document.createElement("span"); b.className = "brandline"; b.innerHTML = "Buscador de <span>Huánuco</span> · Binary Warmis"; s.appendChild(b); }
+  var slides = [].slice.call(document.querySelectorAll(".s"));
+  var stage = document.getElementById("stage"), prog = document.getElementById("prog");
+  var notas = document.getElementById("notas");
+  var i = 0;
+  slides.forEach(function (s, j) {
+    var n = document.createElement("span"); n.className = "num-l"; n.textContent = (j + 1) + " / " + slides.length; s.appendChild(n);
   });
-  let cur = 0;
-  function go(i, push = true) {
-    i = Math.max(0, Math.min(N - 1, i));
-    slides[cur].classList.remove("on");
-    cur = i;
-    slides[cur].classList.add("on");
-    $("#count").textContent = `${cur + 1} / ${N}`;
-    if (push) history.replaceState(null, "", "#" + (cur + 1));
-    const nt = slides[cur].querySelector("aside.notes");
-    $("#notes-h").textContent = `Notas · lámina ${cur + 1}`;
-    $("#notes-t").innerHTML = nt ? nt.innerHTML : "";
-  }
-  function fromHash() {
-    const n = parseInt((location.hash || "").replace("#", ""), 10);
-    return Number.isFinite(n) ? n - 1 : 0;
-  }
-  function toggleNotes() {
-    const p = $("#notes"), on = p.hidden;
-    p.hidden = !on;
-    $("#b-notes").setAttribute("aria-pressed", String(on));
-    fit();
-  }
-
-  const stage = $("#stage"), vp = $("#viewport");
+  // emblemas: anudados de entrada; se vuelven a anudar al mostrar su lámina
+  var tejidos = [].slice.call(document.querySelectorAll("svg.tejido")).map(function (svg) {
+    var c = tejer(svg, { loop: true, duracion: 3500, pausa: 6000 }); c.detener(); return c;
+  });
   function fit() {
-    const w = vp.clientWidth, h = vp.clientHeight;
-    const s = Math.min(w / 1600, h / 900);
-    stage.style.transform = `translate(${(w - 1600 * s) / 2}px, ${(h - 900 * s) / 2}px) scale(${s})`;
+    var k = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = "translate(-50%, -50%) scale(" + k + ")";
   }
-  new ResizeObserver(fit).observe(vp);
-  window.addEventListener("resize", fit);
+  function show(n, keepHash) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, j) { s.classList.toggle("on", j === i); });
+    tejidos.forEach(function (c) { c.detener(); });
+    var svg = slides[i].querySelector("svg.tejido");
+    if (svg && svg._tejido) svg._tejido.reiniciar();
+    prog.style.width = ((i + 1) / slides.length * 100) + "%";
+    if (!keepHash) history.replaceState(null, "", "#" + (i + 1));
+    var nt = slides[i].querySelector("aside.notes");
+    document.getElementById("notas-h").textContent = "Notas · lámina " + (i + 1);
+    document.getElementById("notas-t").innerHTML = nt ? nt.innerHTML : "";
+  }
+  function fromHash() { var n = parseInt(location.hash.slice(1), 10); return Number.isFinite(n) ? n - 1 : 0; }
 
-  document.addEventListener("keydown", (e) => {
+  addEventListener("keydown", function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
-    const k = e.key;
-    if (k === "ArrowRight" || k === "PageDown" || (k === " " && !e.shiftKey) || k === "ArrowDown") { go(cur + 1); e.preventDefault(); }
-    else if (k === "ArrowLeft" || k === "PageUp" || (k === " " && e.shiftKey) || k === "ArrowUp") { go(cur - 1); e.preventDefault(); }
-    else if (k === "Home") { go(0); e.preventDefault(); }
-    else if (k === "End") { go(N - 1); e.preventDefault(); }
-    else if (k === "n" || k === "N") { toggleNotes(); }
+    var k = e.key;
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(k) >= 0) { e.preventDefault(); show(i + 1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(k) >= 0) { e.preventDefault(); show(i - 1); }
+    else if (k === "Home") show(0);
+    else if (k === "End") show(slides.length - 1);
+    else if (k === "n" || k === "N") notas.hidden = !notas.hidden;
+    else if (k === "f" || k === "F") {
+      if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {});
+    }
   });
-  vp.addEventListener("click", (e) => {
-    if (e.target.closest("a, button")) return;
-    const r = vp.getBoundingClientRect();
-    if (e.clientX - r.left < r.width * 0.3) go(cur - 1); else go(cur + 1);
+  addEventListener("click", function (e) {
+    if (e.target.closest("a, button, #notas")) return;
+    show(e.clientX < innerWidth / 3 ? i - 1 : i + 1);
   });
-  $("#b-prev").addEventListener("click", () => go(cur - 1));
-  $("#b-next").addEventListener("click", () => go(cur + 1));
-  $("#b-notes").addEventListener("click", toggleNotes);
-  window.addEventListener("hashchange", () => go(fromHash(), false));
-
-  go(fromHash(), false);
+  var t;
+  addEventListener("mousemove", function () {
+    document.body.classList.add("cursor");
+    clearTimeout(t); t = setTimeout(function () { document.body.classList.remove("cursor"); }, 1500);
+  });
+  addEventListener("hashchange", function () { show(fromHash(), true); });
+  addEventListener("beforeprint", function () { tejidos.forEach(function (c) { c.detener(); }); });
+  addEventListener("resize", fit);
   fit();
+  show(fromHash(), true);
 })();
 </script>
-<script src="assets/comun.js"></script>
 </body>
 </html>
