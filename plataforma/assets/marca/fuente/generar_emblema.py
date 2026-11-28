@@ -1,43 +1,78 @@
-# Genera la geometría del emblema (cuerda de cuatro lazos) y los archivos de marca.
+# Genera la geometría del emblema (un cordón abierto anudado en flor: tres lazos y un tallo) y los archivos de marca.
 import numpy as np, json, os
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 OUT='/home/user/visor-quipus-emms/plataforma/assets/marca'
-A,B,SW,GAP,ROT=1.75,-0.12,10.5,1.5,45
-N=8000
-t=np.linspace(0,2*np.pi,N,endpoint=False)
-z=(np.exp(-1j*t)+A*np.exp(3j*t)+B*np.exp(-5j*t))*np.exp(1j*np.radians(ROT))
-m=SW/2+1.2
-x,y=z.real,-z.imag
-s=(100-2*m)/max(x.max()-x.min(),y.max()-y.min())
-x=(x-(x.max()+x.min())/2)*s+50; y=(y-(y.max()+y.min())/2)*s+50
-P=np.stack([x,y],1); seg=np.roll(P,-1,0)-P; ds=np.hypot(*seg.T)
+SW,GAP=9.5,1.6
+
+# puntos de control en px de un lienzo de trabajo: empieza con el extremo libre dentro del lazo de arriba,
+# baja por el centro, hace el pétalo izquierdo, el derecho y termina en el tallo (la cuerda colgante).
+PTS = [
+    (372, 530), (344, 486), (324, 430), (330, 382), (362, 348), (404, 346),
+    (434, 380), (442, 440), (432, 515), (422, 588), (408, 640), (380, 662),
+    (340, 666), (288, 650), (232, 608), (176, 564), (132, 550), (108, 584),
+    (124, 648), (186, 712), (262, 746), (340, 752), (412, 748), (488, 730),
+    (556, 690), (604, 630), (612, 570), (580, 538), (528, 544), (470, 562),
+    (414, 578), (368, 598), (348, 636), (342, 700), (340, 770), (338, 834),
+]
+
+def catmull(P, n_per=400, alpha=0.5):
+    P = np.array(P, float)
+    P = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]])
+    out = []
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        t0 = 0
+        t1 = t0 + np.linalg.norm(p1 - p0) ** alpha
+        t2 = t1 + np.linalg.norm(p2 - p1) ** alpha
+        t3 = t2 + np.linalg.norm(p3 - p2) ** alpha
+        t = np.linspace(t1, t2, n_per, endpoint=False)[:, None]
+        A1 = (t1 - t) / (t1 - t0) * p0 + (t - t0) / (t1 - t0) * p1
+        A2 = (t2 - t) / (t2 - t1) * p1 + (t - t1) / (t2 - t1) * p2
+        A3 = (t3 - t) / (t3 - t2) * p2 + (t - t2) / (t3 - t2) * p3
+        B1 = (t2 - t) / (t2 - t0) * A1 + (t - t0) / (t2 - t0) * A2
+        B2 = (t3 - t) / (t3 - t1) * A2 + (t - t1) / (t3 - t1) * A3
+        out.append((t2 - t) / (t2 - t1) * B1 + (t - t1) / (t2 - t1) * B2)
+    out.append(P[-2][None])
+    return np.vstack(out)
+
+def curva(margen):
+    C = catmull(PTS)
+    x, y = C[:, 0], C[:, 1]
+    s = (100 - 2 * margen) / max(x.max() - x.min(), y.max() - y.min())
+    x = (x - (x.max() + x.min()) / 2) * s + 50
+    y = (y - (y.max() + y.min()) / 2) * s + 50
+    return np.stack([x, y], 1)
+
+
+P=curva(SW/2+1.5); N=len(P)
+seg=P[1:]-P[:-1]; ds=np.hypot(*seg.T)
 S=np.concatenate([[0],np.cumsum(ds)]); L=S[-1]
 cr=[]
-for i in range(N):
-    p=P[i]; r=seg[i]; end=N-(1 if i==0 else 0)
-    q=P[i+2:end]; sg=seg[i+2:end]; den=r[0]*sg[:,1]-r[1]*sg[:,0]; qp=q-p
+for i in range(N-1):
+    p=P[i]; r=seg[i]
+    q=P[i+2:N-1]; sg=seg[i+2:N-1]; den=r[0]*sg[:,1]-r[1]*sg[:,0]; qp=q-p
     with np.errstate(divide='ignore',invalid='ignore'):
         tt=(qp[:,0]*sg[:,1]-qp[:,1]*sg[:,0])/den; uu=(qp[:,0]*r[1]-qp[:,1]*r[0])/den
     for k in np.where((tt>=0)&(tt<1)&(uu>=0)&(uu<1))[0]:
         j=i+2+k; cr.append([S[i]+tt[k]*ds[i], S[j]+uu[k]*ds[j], p+tt[k]*r])
-assert len(cr)==8, len(cr)
+print('cruces',len(cr)); assert len(cr)>=2
 enc=sorted([(c[0],ci) for ci,c in enumerate(cr)]+[(c[1],ci) for ci,c in enumerate(cr)])
 first={}
 for k,(sv,ci) in enumerate(enc):
     first.setdefault(ci,[]).append((k,sv))
 def interp(sv):
-    sv%=L; i=min(max(np.searchsorted(S,sv,side='right')-1,0),N-1); f=(sv-S[i])/ds[i]; return P[i]+f*seg[i]
+    sv=min(max(sv,0),L); i=min(max(np.searchsorted(S,sv,side='right')-1,0),N-2); f=(sv-S[i])/ds[i]; return P[i]+f*seg[i]
 def tangent(sv):
     v=interp(sv+0.25)-interp(sv-0.25); return v/np.hypot(*v)
 X=[]
 for ci,c in enumerate(cr):
     (k1,s1),(k2,s2)=first[ci]
-    so,su=(s1,s2) if k1%2==0 else (s2,s1)
+    so,su=(s1,s2) if k1%2==1 else (s2,s1)  # abajo, arriba, abajo…: el tallo queda encima del último cruce
     ta,tb=tangent(so),tangent(su); sn=abs(ta[0]*tb[1]-ta[1]*tb[0])
-    half=(SW/2+GAP)/max(sn,0.35)+SW/2
+    half=(SW/2+GAP)/max(sn,0.35)  # corte recto (butt): el hueco es el ancho de la cuerda de arriba más GAP
     X.append(dict(over=so,under=su,half=half,sin=sn,pt=c[2]))
 X.sort(key=lambda c:c['under'])
 def pathd(s0,s1,step=2.2):
@@ -59,29 +94,22 @@ def closedd(step=2.2):
     return d+'Z'
 # piezas visibles (entre huecos) y ventanas (tramos que pasan por debajo)
 wins=[(c['under']-c['half'],c['under']+c['half'],c) for c in X]
-assert all(w[0]>0 and w[1]<L for w in wins), 'una ventana cruza el inicio'
-pieces=[]
-for k in range(len(wins)):
-    a=wins[k-1][1] if k>0 else wins[-1][1]-L
-    b=wins[k][0]
-    pieces.append((a,b))
+wins=[(max(a,0),min(b,L),c) for a,b,c in wins]
+assert all(wins[k][1]<wins[k+1][0] for k in range(len(wins)-1)), 'ventanas encimadas'
+cuts=[0]+[v for w in wins for v in w[:2]]+[L]
+pieces=[(cuts[k],cuts[k+1]) for k in range(0,len(cuts),2) if cuts[k+1]-cuts[k]>0.5]
 static_paths=[pathd(a,b) for a,b in pieces]
-els=[]
-for a,b in pieces:
-    if a<0:
-        els.append(dict(k='p',a=round(a+L,3),b=round(L,3),d=pathd(a+L,L)))
-        els.append(dict(k='p',a=0,b=round(b,3),d=pathd(0,b)))
-    else: els.append(dict(k='p',a=round(a,3),b=round(b,3),d=pathd(a,b)))
+els=[dict(k='p',a=round(a,3),b=round(b,3),d=pathd(a,b)) for a,b in pieces]
 E=SW+GAP+1.5
 for a,b,c in wins:
     els.append(dict(k='w',a=round(a,3),b=round(b,3),d=pathd(a,b,1.5),
-      ba=round(c['over']-E,3),bb=round(c['over']+E,3),bd=pathd(c['over']-E,c['over']+E,1.5)))
-geom=dict(sw=SW,gap=GAP,L=round(float(L),3),bw=round(3*SW+2*GAP+3,2),els=els)
-json.dump(geom,open('geom_final.json','w'))
+      ba=round(max(c['over']-E,0),3),bb=round(min(c['over']+E,L),3),bd=pathd(max(c['over']-E,0),min(c['over']+E,L),1.5)))
+geom=dict(ini=[round(float(P[0][0]),2),round(float(P[0][1]),2)],sw=SW,gap=GAP,L=round(float(L),3),bw=round(3*SW+2*GAP+3,2),els=els)
+json.dump(geom,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'geom_final.json'),'w'))
 print('L',L,'crossings',[(round(c['sin'],2),round(c['half'],1)) for c in X])
 
 def g(color,sw=SW,extra=''):
-    return f'<g fill="none" stroke="{color}" stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round"{extra}>'+''.join(f'<path d="{d}"/>' for d in static_paths)+'</g>'
+    return f'<g fill="none" stroke="{color}" stroke-width="{sw}" stroke-linecap="butt" stroke-linejoin="round"{extra}>'+''.join(f'<path d="{d}"/>' for d in static_paths)+f'<circle cx="{P[0][0]:.2f}" cy="{P[0][1]:.2f}" r="{sw/2:.2f}" fill="{color}" stroke="none"/></g>'
 HEAD='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"'
 open(f'{OUT}/emblema.svg','w').write(f'{HEAD} role="img" aria-label="Emblema del Buscador de Huánuco"><title>Buscador de Huánuco</title>{g("currentColor")}</svg>\n')
 open(f'{OUT}/emblema-blanco.svg','w').write(f'{HEAD} role="img" aria-label="Emblema del Buscador de Huánuco"><title>Buscador de Huánuco</title>{g("#ffffff")}</svg>\n')
