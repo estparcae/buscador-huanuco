@@ -34,6 +34,7 @@ def main():
     args = ap.parse_args()
 
     records, n_quipus = load.load(os.path.join(args.data, "medium/quipus.sqlite"))
+    load_extras(args.data)
     print(f"{n_quipus} fichas de inventario, {len(records)} registros con cuerdas de nivel 1")
 
     # 1. Firma de dos bloques (canal principal)
@@ -284,8 +285,47 @@ def write_top(records, real, p, qv, seq, p_seq, ranked, top, validation, by_prov
         fh.write("\n".join(L) + "\n")
 
 
+EXTRAS = {"tw": {}, "kn": {}}
+
+
+def load_extras(data_dir):
+    """Torsión (S/Z) y nudos aceptados por cuerda, desde la edición Large de Open Quipu."""
+    base = os.path.join(data_dir, "large/csv")
+    for ns in ("okr", "as1_as9"):
+        with open(os.path.join(base, f"{ns}_cord.csv"), encoding="utf-8-sig") as f:
+            for r in csv.DictReader(f):
+                t = (r.get("TWIST") or "").strip().upper()
+                if t in ("S", "Z"):
+                    EXTRAS["tw"][f"{ns}:cord:{r['CORD_ID']}"] = t
+    knots = {}
+    for ns in ("okr", "as1_as9"):
+        with open(os.path.join(base, f"{ns}_knot.csv"), encoding="utf-8-sig") as f:
+            for r in csv.DictReader(f):
+                knots[(ns, r["KNOT_ID"])] = r
+    with open(os.path.join(base, "accepted_knot.csv"), encoding="utf-8-sig") as f:
+        for r in csv.DictReader(f):
+            ns = r["cord_id"].split(":")[0]
+            k = knots.get((ns, r["okr_knot_id"]))
+            if not k:
+                continue
+            try:
+                vt = int(float(k["knot_value_type"] or 0))
+                turns = int(float(k["NUM_TURNS"] or 0))
+                order = float(k["CLUSTER_ORDINAL"] or 0) * 100 + float(k["KNOT_ORDINAL"] or 0)
+            except ValueError:
+                continue
+            EXTRAS["kn"].setdefault(r["cord_id"], []).append(
+                (order, (k["TYPE_CODE"] or "").strip("'"), (k["DIRECTION"] or "").strip().upper(), vt, turns))
+
+
 def compact_cord(c):
-    return {"o": c.get("order"), "v": c.get("value"), "c": colors.components(c.get("color")),
+    kn = EXTRAS["kn"].get(c.get("cord_id"))
+    extra = {}
+    if c.get("cord_id") in EXTRAS["tw"]:
+        extra["tw"] = EXTRAS["tw"][c["cord_id"]]
+    if kn:
+        extra["kn"] = [[t, d, vt, n] for _, t, d, vt, n in sorted(kn)][:40]
+    return {**extra, "o": c.get("order"), "v": c.get("value"), "c": colors.components(c.get("color")),
             "cp": c.get("color"), "g": c.get("group"), "sp": c.get("spacing"), "cl": c.get("classification"),
             "s": [compact_cord(s) for s in c.get("subs", [])]}
 

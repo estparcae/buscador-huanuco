@@ -66,6 +66,7 @@ section.stage { display: flex; flex-direction: column; min-height: 0; min-width:
 .legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
 .hint { position: absolute; right: 10px; top: 8px; font-size: 11px; color: var(--muted); background: color-mix(in srgb, var(--scene) 80%, transparent); padding: 1px 6px; border-radius: 4px; pointer-events: none; text-align: right; }
 .disclaimer { font-style: italic; }
+.hint.side { top: auto; bottom: 64px; }
 #schem { position: absolute; inset: 0; overflow: auto; background: var(--panel); }
 #schem:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 #schem svg text { font: 9px var(--f-mono); fill: var(--muted); }
@@ -99,7 +100,7 @@ aside.detail h2 { font-size: 22px; }
 aside.detail h3 { margin: 0 0 8px; }
 .meta { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
 .kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.kv div { border: 1px solid var(--line); border-radius: 6px; padding: 8px; min-width: 0; }
+.kv > div { border: 1px solid var(--line); border-radius: 6px; padding: 8px; min-width: 0; }
 .kv b { display: block; font: 600 18px var(--f-mono); font-variant-numeric: tabular-nums; }
 .kv small { color: var(--muted); font-size: 11px; }
 .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 4px; }
@@ -359,7 +360,7 @@ function sizeRenderer() {
 function viewports() {
   const host = $("#scene"), w = host.clientWidth, h = host.clientHeight;
   if (mode !== "side" || !B) return [{ which: "A", x: 0, y: 0, w, h, both: mode === "stack" && !!B }];
-  if (w < 600) { const hh = Math.floor(h / 2); return [{ which: "A", x: 0, y: 0, w, h: hh }, { which: "B", x: 0, y: hh, w, h: h - hh }]; }
+  if (w < 760) { const hh = Math.floor(h / 2); return [{ which: "A", x: 0, y: 0, w, h: hh }, { which: "B", x: 0, y: hh, w, h: h - hh }]; }
   const hw = Math.floor(w / 2);
   return [{ which: "A", x: 0, y: 0, w: hw, h }, { which: "B", x: hw, y: 0, w: w - hw, h }];
 }
@@ -590,6 +591,7 @@ function render3d(rec) {
     : "";
   const side = mode === "side" && B;
   $("#tag-a").hidden = $("#tag-b").hidden = $("#divider").hidden = !side;
+  $("#hint").classList.toggle("side", !!side);
   if (side) { $("#tag-a").textContent = rec.kh || rec.qu; $("#tag-b").textContent = "QU1001 · Huánuco 1549"; }
   req();
 }
@@ -610,11 +612,12 @@ function frameCamera(animate = false) {
   x0 = winA0; x1 = winA1;
   let asp = $("#scene").clientWidth / Math.max(1, $("#scene").clientHeight);
   if (B && mode === "side") {
-    const half = B.width / 2 + 1; x0 = Math.min(x0, -half); x1 = Math.max(x1, half);
+    const half = B.width / 2 + 1; x0 = Math.min(x0, -half) - 1.5; x1 = Math.max(x1, half) + 1.5;
     asp = viewports()[0].w / Math.max(1, viewports()[0].h);
   } else if (B) { x1 = Math.max(x1, B.group.position.x + B.width); h = 2 * L + 9; }
   const w = x1 - x0, cx = (x0 + x1) / 2, cy = -h / 2 + 1.5;
-  const fit = Math.max((w / asp) * 1.45, h * 1.45) + 3;
+  const kf = B && mode === "side" ? 1.32 : 1.45;
+  const fit = Math.max((w / asp) * kf, h * kf) + 3;
   const dist = Math.min(fit, 260);
   // Registros enormes: se encuadra el comienzo de la ventana y el resto se ve con flechas o arrastrando.
   const cxx = fit > 260 ? x0 + (260 / 1.45) * asp / 2 : cx;
