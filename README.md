@@ -44,3 +44,34 @@ python3 scripts/export_cords.py --db quipus-small.sqlite
 También puedes pasar la ruta de otra base mediante `--db`.
 
 El script abre SQLite en modo de solo lectura y actualiza `public/quipus.json`. El visor conserva los IDs del catálogo `quipu`, incluidos los que todavía no tienen filas en `cord`. Si vas a compartir el HTML autónomo, vuelve a ejecutar `npm run offline` después de actualizar los datos.
+
+## Análisis: búsqueda del modelo de Huánuco
+
+La carpeta `analysis/` busca en el corpus Open Quipu (edición Medium) la firma del quipu de Huánuco de 1549 (ficha QU1001) y valida cada resultado contra el azar. Usa solo la biblioteca estándar de Python, más numpy para la firma v3.
+
+```sh
+git clone --depth 1 https://github.com/open-quipu/quipus.git analysis/data/open-quipu
+cd analysis && python3 run.py --data data/open-quipu --reps 500   # firma v2, ~2 min
+```
+
+- **Firma v2** (`analysis/run.py`, `analysis/quipu/`): dos bloques de grupos con las proporciones 800 : 700 : 800 : 580 : 500 : 500, patrones y color. Resultados en `results/` (ranking, matriz de 8 ataques y fichas cuerda por cuerda).
+- **Firma v3** (`analysis/v3/`): razón de verosimilitud contra un modelo de fondo del corpus, con 24 variantes documentales del modelo y alineación flexible. Se preregistró en `analysis/v3/PREREGISTRO.md` antes de correrla.
+- **Loop de investigación** (`docs/loop/`): 30 hallazgos con su script en `analysis/explore/`. Resumen en `docs/loop/RESUMEN.md`.
+- **Documentos:** glosario (`docs/GLOSARIO.md`), estado del arte (`docs/estado-del-arte.md`), plan de la firma v3 y formato común para los métodos de comparación (`docs/CONTRATO_METODOS.md`).
+
+### Uso del corpus
+
+- **Fuente:** Open Quipu (github.com/open-quipu/quipus), edición Medium, basada en OKR 2.1.0 (MIT). La tabla de colores Ascher sale de la edición Large. No se usaron datos fuera del corpus oficial.
+- **Unidad:** cada ficha KH. Se toman las colgantes de nivel 1 con sus subsidiarias.
+- **Exclusiones:** cuerdas no colgantes (T, TPA, M, K, PA, X, A–F) y grupo 0.
+- **Valores:** un valor vacío nunca cuenta como cero.
+- **Cobertura:** v2 evalúa 103 de 584 registros; v3, 242 o más.
+- **Redistribución:** `viewer`/`data.json` y los JSON grandes no se suben al repo (bases §8); se generan con los scripts.
+
+### Uso de herramientas de IA
+
+Claude Code (Anthropic) ayudó a investigar la literatura, leer las bases, escribir el código de `analysis/` y redactar los documentos de `docs/`. El equipo revisó la regla, los resultados y los textos, y puede explicar cada módulo.
+
+## Licencia
+
+MIT (ver `LICENSE`).
