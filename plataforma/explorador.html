@@ -386,7 +386,7 @@ function clearScene(s) {
     const o = s.children[i];
     if (o.isLight) continue;
     s.remove(o);
-    o.traverse((n) => { if (n.geometry) n.geometry.dispose(); if (n.material && !n.material.userData.keep) n.material.dispose(); });
+    o.traverse((n) => { if (n.geometry && !n.userData.sharedGeo) n.geometry.dispose(); if (n.material && !n.material.userData.keep) n.material.dispose(); });
   }
 }
 
@@ -833,7 +833,7 @@ function annoListHtml() {
   return `<ol class="annos">${hotspots.map((h) => `<li><button type="button" data-n="${h.n}"><b>${h.n}</b><span>${esc(h.title)}</span></button></li>`).join("")}</ol>`;
 }
 function hsForCord(which, i) {
-  return hotspots.find((h) => h.which === which && i >= h.range[0] && i <= h.range[1] && (h.kind !== "group" || true)) || null;
+  return hotspots.find((h) => h.which === which && i >= h.range[0] && i <= h.range[1] && h.kind !== "group") || null;
 }
 const _p = new THREE.Vector3();
 function placeOverlays(vps) {
@@ -875,9 +875,11 @@ function showArticle(num, title, html, nav) {
   a.hidden = false;
   a.querySelector(".x").onclick = closeArticle;
   a.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => openArticle(((openHs - 1 + Number(b.dataset.go) + hotspots.length) % hotspots.length) + 1)));
+  a.querySelectorAll("[data-open-group]").forEach((b) => (b.onclick = () => { const g = hotspots.find((x) => x.kind !== "missing" && x.range[0] === Q0(b.dataset.openGroup)); if (g) openArticle(g.n); }));
   a.querySelector("h2").setAttribute("tabindex", "-1");
   a.querySelector("h2").focus({ preventScroll: true });
 }
+const Q0 = (role) => (A && A.rec.m && A.rec.m.roles[role] ? A.rec.m.roles[role][0] : -1);
 function closeArticle() {
   $("#article").hidden = true;
   openHs = null;
@@ -896,6 +898,7 @@ function openCordArticle(which, i) {
     <dt>Color</dt><dd>${esc(colorText(c))}</dd><dt>Torsión</dt><dd>${esc(c.tw || "sin dato")}</dd>
     <dt>Grupo del registro</dt><dd>${esc(c.g ?? "—")}</dd><dt>Grupo del modelo</dt><dd>${role ? "G" + role : "—"}</dd>
     <dt>Subsidiarias</dt><dd>${(c.s || []).map((s) => (s.v == null ? "?" : s.v)).join(", ") || "ninguna"}</dd></dl>
+    ${role && which === "A" ? `<button type="button" class="btn" data-open-group="${role}">Artículo del grupo ${role} →</button>` : ""}
     ${kn.length ? `<p class="note"><strong>Nudos registrados:</strong> ${esc(kn.join("; "))}.</p>` : `<p class="note">Sin registro de nudos: el 3D los dibuja desde el valor (dato inferido, no medido).</p>`}`, false);
 }
 
@@ -1123,12 +1126,10 @@ function showTour(i) {
   if (i < 0 || i >= TOUR.length) { box.hidden = true; return; }
   const st = TOUR[i];
   if (st.mode !== mode) { mode = st.mode; document.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === mode)); }
-  if (!current || current.k !== DATA.records.find((r) => r.kh === st.k || r.k === st.k)?.k || true) {
-    const rec = DATA.records.find((r) => r.kh === st.k || r.k === st.k);
-    if (rec) {
-      if (!document.querySelector(`#records li[data-k="${CSS.escape(rec.k)}"]`)) { $("#filtro").value = "todos"; $("#q").value = ""; renderList(); }
-      select(rec.k);
-    }
+  const rec = DATA.records.find((r) => r.kh === st.k || r.k === st.k);
+  if (rec) {
+    if (!document.querySelector(`#records li[data-k="${CSS.escape(rec.k)}"]`)) { $("#filtro").value = "todos"; $("#q").value = ""; renderList(); }
+    select(rec.k);
   }
   box.innerHTML = `<h2 id="tour-h">${esc(st.t)}</h2><p>${esc(st.p)}${st.link ? ` <a href="${st.link[0]}">${esc(st.link[1])} →</a>` : ""}</p><div class="row"><span class="n">${i + 1} / ${TOUR.length}</span>
     <button type="button" id="tour-prev" ${i === 0 ? "disabled" : ""}>Anterior</button>
