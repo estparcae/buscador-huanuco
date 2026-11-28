@@ -57,14 +57,8 @@ function CordDiagram({ cords }) {
 
   return (
     <>
-      {viewport && viewport.scrollWidth > viewport.width && (
-        <CordOverview count={cords.length} viewport={viewport} onNavigate={(left) => {
-          scrollRef.current.scrollLeft = left;
-          syncViewport();
-        }} />
-      )}
       <div className="cord-scroll" ref={scrollRef} onScroll={syncViewport} tabIndex={0} aria-label="Dibujo de las cuerdas">
-        <ol className="cords" ref={listRef} aria-label="Cuerdas en orden registrado">
+        <ol className="cords" ref={listRef} style={{ "--cord-count": cords.length }} aria-label="Cuerdas en orden registrado">
           {cords.map(({ cord_id, recorded_order, total_value, color_pattern }) => (
             <li className="cord" key={cord_id}>
               <span className="position">{recorded_order ?? ""}</span>
@@ -75,6 +69,12 @@ function CordDiagram({ cords }) {
           ))}
         </ol>
       </div>
+      {viewport && viewport.scrollWidth - viewport.width > 1 && (
+        <CordOverview count={cords.length} viewport={viewport} onNavigate={(left) => {
+          scrollRef.current.scrollLeft = left;
+          syncViewport();
+        }} />
+      )}
     </>
   );
 }
