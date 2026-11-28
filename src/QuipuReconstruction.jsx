@@ -1,0 +1,115 @@
+import React, { useMemo } from "react";
+
+const formatSpacing = new Intl.NumberFormat("es", { maximumFractionDigits: 2 });
+const columnWidth = 46;
+const baseline = 132;
+
+function isRoot(cord) {
+  return Math.abs(cord.okr_level) === 1;
+}
+
+function layoutCords(cords) {
+  const children = new Map();
+  const roots = [];
+  for (const cord of cords) {
+    if (isRoot(cord)) {
+      roots.push(cord);
+    } else {
+      const siblings = children.get(cord.parent_cord_id) ?? [];
+      siblings.push(cord);
+      children.set(cord.parent_cord_id, siblings);
+    }
+  }
+
+  const nodes = [];
+  const visited = new Set();
+  const gaps = [];
+  let x = 32;
+
+  function place(cord, parent, direction, index, siblingCount) {
+    if (visited.has(cord.cord_id)) return;
+    visited.add(cord.cord_id);
+    const startY = parent
+      ? parent.startY + (parent.endY - parent.startY) * (0.36 + (index + 1) / (siblingCount + 1) * 0.32)
+      : baseline;
+    const endY = parent ? parent.endY + direction * 50 : baseline + direction * 51;
+    const order = cord.recorded_order ?? "?";
+    const path = parent
+      ? `M${parent.x} ${startY} C${parent.x + 14} ${startY} ${x} ${startY} ${x} ${startY + direction * 15} V${endY}`
+      : `M${x} ${baseline} V${endY}`;
+    const node = { cord, x, startY, endY, direction, path, orderPath: parent ? `${parent.orderPath} › #${order}` : `#${order}` };
+    nodes.push(node);
+    x += columnWidth;
+    const branches = children.get(cord.cord_id) ?? [];
+    branches.forEach((branch, index) => place(branch, node, direction, index, branches.length));
+  }
+
+  let lastGroup = null;
+  roots.forEach((cord) => {
+    if (lastGroup && lastGroup.okr_group_id !== cord.okr_group_id && lastGroup.group_spacing_cm != null) {
+      const spacing = lastGroup.group_spacing_cm;
+      const extra = spacing > 0 ? 36 : 0;
+      gaps.push({ x: x + (extra - columnWidth) / 2, spacing });
+      x += extra;
+    }
+    place(cord, null, cord.okr_level < 0 || cord.okr_classification === "T" ? -1 : 1);
+    lastGroup = cord;
+  });
+
+  const minY = Math.min(0, ...nodes.map((node) => node.endY - 34));
+  const maxY = Math.max(baseline + 32, ...nodes.map((node) => node.endY + 44));
+  const mainEnd = x - 18;
+  const lastSpacing = lastGroup?.group_spacing_cm;
+  const width = mainEnd + (lastSpacing == null ? 10 : 104);
+  return { nodes, gaps, minY, height: maxY - minY, width, mainEnd, lastSpacing };
+}
+
+export default function QuipuReconstruction({ khId, cords }) {
+  const { nodes, gaps, minY, height, width, mainEnd, lastSpacing } = useMemo(() => layoutCords(cords), [cords]);
+  const unplaced = cords.length - nodes.length;
+
+  return (
+    <figure className="reconstruction">
+      <div className="cord-scroll reconstruction-scroll" tabIndex={0} aria-label={`Esquema de ${khId}`}>
+        <svg width={Math.ceil(width * 0.76)} viewBox={`0 ${minY} ${width} ${height}`}
+             role="img" aria-labelledby="reconstruction-title reconstruction-desc">
+          <title id="reconstruction-title">{`Reconstrucción de ${khId}`}</title>
+          <desc id="reconstruction-desc">
+            Cuerda principal horizontal, cuerdas de nivel 1 y ramas subsidiarias. Cada etiqueta indica el orden local, el valor y el código de color.
+          </desc>
+          <path className="reconstruction-main" d={`M10 ${baseline} H${mainEnd}`} />
+          {gaps.map(({ x, spacing }) => (
+            <g key={x}>
+              <text className="reconstruction-gap" x={x} y={baseline - 14}>{formatSpacing.format(spacing)} cm</text>
+              <path className="reconstruction-tick" d={`M${x} ${baseline - 9} v8`} />
+            </g>
+          ))}
+          {lastSpacing != null && (
+            <g className="reconstruction-end">
+              <path className="reconstruction-tick" d={`M${mainEnd} ${baseline - 9} v8`} />
+              <text x={mainEnd + 12} y={baseline - 5}>{formatSpacing.format(lastSpacing)} cm · fin</text>
+            </g>
+          )}
+          {nodes.map(({ cord, endY, x, direction, path, orderPath }) => (
+            <g key={cord.cord_id}>
+              <title>{`${orderPath} · nivel ${cord.okr_level} · valor ${cord.total_value ?? "sin dato"} · color ${cord.color_pattern ?? "sin dato"}`}</title>
+              <path className={isRoot(cord) ? "reconstruction-root" : "reconstruction-branch"} d={path} />
+              <text x={x} y={endY + (direction < 0 ? -20 : 16)}>
+                <tspan className="reconstruction-order">#{cord.recorded_order ?? "?"}</tspan>
+                <tspan className="reconstruction-value"> {cord.total_value ?? "—"}</tspan>
+              </text>
+              <text className="reconstruction-color" x={x} y={endY + (direction < 0 ? -7 : 30)}>
+                {(cord.color_pattern?.length ?? 0) > 7 ? `${cord.color_pattern.slice(0, 6)}…` : cord.color_pattern ?? "—"}
+              </text>
+            </g>
+          ))}
+        </svg>
+      </div>
+      <figcaption className="note">
+        Esquema sin escala. Las etiquetas muestran orden local, valor y código de color.
+        {lastSpacing != null && " La marca de fin indica la separación registrada del último grupo, que cierra la ficha."}
+        {unplaced > 0 && ` Cuerdas sin conexión verificable en esta ficha: ${unplaced}.`}
+      </figcaption>
+    </figure>
+  );
+}
