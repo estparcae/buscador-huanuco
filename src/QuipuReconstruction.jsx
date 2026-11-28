@@ -8,7 +8,7 @@ function isRoot(cord) {
   return Math.abs(cord.okr_level) === 1;
 }
 
-function layoutCords(cords) {
+function layoutCords(cords, modelGroups) {
   const children = new Map();
   const roots = [];
   for (const cord of cords) {
@@ -44,28 +44,34 @@ function layoutCords(cords) {
     branches.forEach((branch, index) => place(branch, node, direction, index, branches.length));
   }
 
-  let lastGroup = null;
+  let previousGroup;
+  let lastSpacing;
   roots.forEach((cord) => {
-    if (lastGroup && lastGroup.okr_group_id !== cord.okr_group_id && lastGroup.group_spacing_cm != null) {
-      const spacing = lastGroup.group_spacing_cm;
-      const extra = spacing > 0 ? 36 : 0;
-      gaps.push({ x: x + (extra - columnWidth) / 2, spacing });
+    const modelGroup = modelGroups?.find(({ first_order, last_order }) =>
+      cord.recorded_order >= first_order && cord.recorded_order <= last_order,
+    );
+    const group = modelGroup?.model_group ?? cord.okr_group_id;
+    if (previousGroup !== group && lastSpacing != null) {
+      const extra = lastSpacing > 0 ? 36 : 0;
+      gaps.push({ x: x + (extra - columnWidth) / 2, spacing: lastSpacing });
       x += extra;
     }
     place(cord, null, cord.okr_level < 0 || cord.okr_classification === "T" ? -1 : 1);
-    lastGroup = cord;
+    previousGroup = group;
+    lastSpacing = modelGroup ? modelGroup.group_spacing_cm : cord.group_spacing_cm;
   });
 
   const minY = Math.min(0, ...nodes.map((node) => node.endY - 34));
   const maxY = Math.max(baseline + 32, ...nodes.map((node) => node.endY + 44));
   const mainEnd = x - 18;
-  const lastSpacing = lastGroup?.group_spacing_cm;
   const width = mainEnd + (lastSpacing == null ? 10 : 104);
   return { nodes, gaps, minY, height: maxY - minY, width, mainEnd, lastSpacing };
 }
 
-export default function QuipuReconstruction({ khId, cords }) {
-  const { nodes, gaps, minY, height, width, mainEnd, lastSpacing } = useMemo(() => layoutCords(cords), [cords]);
+export default function QuipuReconstruction({ khId, cords, modelGroups }) {
+  const { nodes, gaps, minY, height, width, mainEnd, lastSpacing } = useMemo(
+    () => layoutCords(cords, modelGroups), [cords, modelGroups],
+  );
   const unplaced = cords.length - nodes.length;
 
   return (

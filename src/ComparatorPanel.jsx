@@ -347,8 +347,10 @@ export default function ComparatorPanel({
               </table>
 
               <p className="note">
-                Se comparan tamaños de agrupaciones. No se presupone
-                equivalencia entre sus identificadores ni significados.
+                En Huánuco, cada bloque se define por un rango de cuerdas
+                de la referencia. En la ficha KH, el <code>okr_group_id</code>{" "}
+                de Medium identifica cada grupo. Aquí se compara cuántas
+                cuerdas principales hay en cada agrupación.
               </p>
             </>
           ) : (

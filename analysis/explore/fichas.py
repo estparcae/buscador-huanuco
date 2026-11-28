@@ -32,7 +32,7 @@ sys.path.insert(0, ROOT)
 
 from quipu import colors, huanuco, load, signature  # noqa: E402
 
-OUT = os.path.join(ROOT, "results", "fichas")
+OUT = os.path.join(os.path.dirname(ROOT), "results", "fichas")
 CANDIDATES = ["KH0494", "KH0008", "KH0480", "KH0131", "KH0408", "KH0321"]
 ROW_ORDER = [1, 2, 3, 4, "otros", 6, 7]
 STATUS_ES = {"no_knots": "sin nudos", "omitted_knots": "nudos omitidos",
@@ -148,8 +148,10 @@ def group_row(g, model_group, best, total):
 def window_table(best, title_model=False):
     groups = best["groups"]
     total = sum(best["sums"].values())
-    lines = ["| Grupo del modelo | Categoría de servicio | Cuerdas (recorded_order) | Valores | Colores | Suma | Proporción / modelo | Coincide (±5 pts) |",
-             "|---|---|---|---|---|---|---|---|"]
+    corpus_column = "" if title_model else " `okr_group_id` en Medium |"
+    corpus_divider = "" if title_model else "---|"
+    lines = [f"| Grupo del modelo |{corpus_column} Categoría de servicio | Cuerdas (recorded_order) | Valores | Colores | Suma | Proporción / modelo | Coincide (±5 pts) |",
+             f"|---|{corpus_divider}---|---|---|---|---|---|---|"]
     order = ROW_ORDER if best["layout"] == "modelo" else [1, 2, 6, 3, 4, 7, "otros"]
     for r in order:
         if r == "otros":
@@ -157,16 +159,19 @@ def window_table(best, title_model=False):
                 for gi in best["others"]:
                     g = groups[gi]
                     cords, vals, cols, suma, prop, coin = group_row(g, 5, best, total)
-                    lines.append(f"| (otros) | {huanuco.GROUPS[5][1]} | {cords} | {vals} | {cols} | {suma} | fuera de las sumas | — |")
+                    corpus_id = "" if title_model else f" {g['gid'] if g['gid'] is not None else 'sin dato'} |"
+                    lines.append(f"| (otros) |{corpus_id} {huanuco.GROUPS[5][1]} | {cords} | {vals} | {cols} | {suma} | fuera de las sumas | — |")
             else:
                 why = "disposición contigua [1 2 6][3 4 7]: no hay hueco" if best["layout"] == "contigua" \
                     else "ningún grupo entre el 4 y el 6 en esta ventana"
-                lines.append(f"| (otros) | {huanuco.GROUPS[5][1]} | — | — | — | — | {why} | — |")
+                corpus_id = "" if title_model else " — |"
+                lines.append(f"| (otros) |{corpus_id} {huanuco.GROUPS[5][1]} | — | — | — | — | {why} | — |")
             continue
         g = groups[best["assign"][r]]
         cords, vals, cols, suma, prop, coin = group_row(g, r, best, total)
         bloque = huanuco.GROUPS[r][0]
-        lines.append(f"| {r} ({bloque}) | {huanuco.GROUPS[r][1]} | {cords} | {vals} | {cols} | {suma} | {prop} | {coin} |")
+        corpus_id = "" if title_model else f" {g['gid'] if g['gid'] is not None else 'sin dato'} |"
+        lines.append(f"| {r} ({bloque}) |{corpus_id} {huanuco.GROUPS[r][1]} | {cords} | {vals} | {cols} | {suma} | {prop} | {coin} |")
     return "\n".join(lines)
 
 
@@ -330,6 +335,10 @@ def sheet(kh, rec, full_rec):
           f"{inc} con vacíos (no se puntúan). Bloque estatal (1+2+6) = {fmt_num(int(best['estatal']))}, "
           f"local (3+4+7) = {fmt_num(int(best['local']))} (modelo 2.000 y 1.880). "
           f"Coinciden {n_matches(best)} de 6 categorías.", "",
+          "**Criterio de agrupación.** En Huánuco (QU1001), los grupos se toman de los rangos de cuerdas "
+          "de la tabla `model_group_spacing` de la ficha de referencia. En esta ficha arqueológica, "
+          "las cuerdas consecutivas con el mismo `okr_group_id` de Medium forman un grupo. La firma v2 "
+          "compara los grupos asignados en cada ventana y conserva la ventana con mayor puntaje.", "",
           window_table(best), "",
           "Las proporciones son la suma del grupo sobre la suma de los seis grupos de la ventana; "
           "en el modelo, sobre 3.880. Los colores son códigos Ascher tal como los registró el autor.", "",
@@ -377,11 +386,15 @@ def model_sheet():
           "_El modelo: ficha de referencia de Alejo Rojas (hackatonquipu.com/bases#modelo)._", "",
           header(rec, len(rec["cords"]), "— (modelo)"), "",
           "## Ventana del modelo (sus 7 grupos)", "",
+          "**Criterio de agrupación.** Los grupos de QU1001 siguen los rangos de cuerdas de la "
+          "tabla `model_group_spacing` de la [ficha de referencia](https://hackatonquipu.com/bases#modelo). "
+          "Por ejemplo, el grupo 1 abarca las cuerdas 1 y 2. El campo `okr_group_id` se usa "
+          "para identificar los grupos del corpus Medium.", "",
           f"Puntaje del modelo contra sí mismo {dec(best['score'])} (estructura {dec(best['estructura'])}, "
           f"patrones {dec(best['patrones'])}, color {dec(best['color'])}). Estatal (400 + 400) + (150 + 150 + 200 + 200) "
           f"+ 500 = {fmt_num(best['estatal'])}; local (120 + 60 + 120 + 60 + 400 + 40) + (240 + 40 + 40 + 40 + 60 + 40 + 40 "
           f"+ 40 + 40) + 500 = {fmt_num(best['local'])}.", "",
-          window_table(best), "",
+          window_table(best, title_model=True), "",
           "## Subsidiarias", "", subs_section(best), "",
           "## Lo que falta", "",
           "- Ninguna cuerda vacía y ninguna excluida: es una reconstrucción, no un objeto.",
