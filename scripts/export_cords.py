@@ -30,7 +30,7 @@ def read_quipus(database):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--db", type=Path, default=Path.home() / "Downloads" / "quipus.sqlite")
+    parser.add_argument("--db", type=Path, default=ROOT / "quipus-medium.sqlite")
     args = parser.parse_args()
     try:
         quipus = read_quipus(args.db)

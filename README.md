@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Abre [http://localhost:5173](http://localhost:5173) o la dirección que indique Vite en la terminal. El proyecto incluye `public/quipus.json` con los datos del visor, así que para este paso basta con Node.js.
+Abre [http://localhost:5173](http://localhost:5173) o la dirección que indique Vite en la terminal. El proyecto incluye `public/quipus.json` con los datos de la base Medium, así que para este paso basta con Node.js.
 
 ## Generar un HTML para abrir sin servidor
 
@@ -27,10 +27,18 @@ Abre `dist/visor-quipus.html` en el navegador. También puedes compartir ese arc
 
 ## Actualizar los datos desde SQLite
 
-Este paso es opcional. Necesitas Python 3 y el archivo SQLite original. Sustituye la ruta por la ubicación de tu base:
+Este paso es opcional y requiere Python 3. Las bases SQLite se guardan localmente en la raíz del proyecto. Para exportar **Medium** (`quipus-medium.sqlite`), ejecuta:
 
 ```sh
-python3 scripts/export_cords.py --db "/ruta/a/quipus.sqlite"
+python3 scripts/export_cords.py
 ```
+
+Para volver a exportar **Small** (`quipus-small.sqlite`), ejecuta:
+
+```sh
+python3 scripts/export_cords.py --db quipus-small.sqlite
+```
+
+También puedes pasar la ruta de otra base mediante `--db`.
 
 El script abre SQLite en modo de solo lectura y actualiza `public/quipus.json`. El visor conserva los IDs del catálogo `quipu`, incluidos los que todavía no tienen filas en `cord`. Si vas a compartir el HTML autónomo, vuelve a ejecutar `npm run offline` después de actualizar los datos.
