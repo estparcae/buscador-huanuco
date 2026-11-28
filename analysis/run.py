@@ -325,6 +325,7 @@ def write_viewer(records, real, p, qv, seq, ranked, validation, status):
     if os.path.exists(matriz_path):
         with open(matriz_path, encoding="utf-8") as f:
             data["matriz"] = json.load(f)
+    os.makedirs(os.path.join(HERE, "viewer"), exist_ok=True)
     with open(os.path.join(HERE, "viewer/data.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
 
