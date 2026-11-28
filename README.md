@@ -75,3 +75,12 @@ Claude Code (Anthropic) ayudó a investigar la literatura, leer las bases, escri
 ## Licencia
 
 MIT (ver `LICENSE`).
+
+## Explorador inmersivo (plataforma)
+
+`plataforma/explorador.html` + `plataforma/assets/cosmos.js` (three.js 0.170 desde jsDelivr). Dos escenas:
+
+- **Constelación**: cada registro es una luz; distancia a Huánuco (centro) = 1 − puntaje de la firma, sector = procedencia, altura = número de cuerdas, color = color dominante. Los hilos llegan a los registros con p < 0,05.
+- **Quipu**: reconstrucción física desde la edición Large de Open Quipu. Son datos: largo de cada cuerda (`ln`), posición de cada grupo de nudos en cm (5.º elemento de `kn`), torsión (`tw`), fibra (`fb`), punta (`te`), amarre recto/verso (`at`), posición de las subsidiarias (`ap`) y la cuerda principal (`pc`). Son convenciones: grosor, curvatura, separación dentro de un grupo, vaivén y luz.
+
+`analysis/run.py` exporta esos campos a `plataforma/datos/quipus_visor.json` (solo para el visor; el análisis no los usa y sus resultados no cambian). La vista anterior, con esquema y franja enlazada, queda en `explorador-clasico.html`.

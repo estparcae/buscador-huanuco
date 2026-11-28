@@ -42,6 +42,24 @@
   .timeline strong { font-family: var(--f-display); font-size: 16px; display: block; margin-bottom: 2px; }
   .timeline p { margin: 0; color: var(--muted); }
   section > h2 { margin-bottom: 14px; }
+  .portal { position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 12px 24px; margin-top: 10px; padding: 26px 24px; min-height: 180px;
+    border-radius: 18px; text-decoration: none; color: #e8ebf0; background: #05060a; border: 1px solid rgba(255,255,255,.08); isolation: isolate; }
+  .portal-sky { position: absolute; inset: 0; z-index: -1;
+    background: radial-gradient(circle at 70% 55%, rgba(255, 93, 134, .55) 0 2px, rgba(255, 93, 134, .18) 6px, transparent 34px),
+      radial-gradient(circle at 70% 55%, transparent 60px, rgba(255,255,255,.07) 61px, transparent 62px),
+      radial-gradient(circle at 70% 55%, transparent 110px, rgba(255,255,255,.06) 111px, transparent 112px),
+      radial-gradient(circle at 70% 55%, transparent 170px, rgba(255,255,255,.05) 171px, transparent 172px),
+      radial-gradient(circle at 58% 38%, #f2c46d 0 2px, transparent 9px), radial-gradient(circle at 83% 70%, #f2c46d 0 2px, transparent 9px),
+      radial-gradient(circle at 48% 70%, #fff 0 1.5px, transparent 7px), radial-gradient(circle at 88% 30%, #fff 0 1.5px, transparent 7px),
+      radial-gradient(circle at 62% 82%, #e2a25a 0 1.5px, transparent 7px), radial-gradient(circle at 92% 50%, #ccc 0 1px, transparent 5px),
+      linear-gradient(90deg, #05060a 30%, transparent 75%), #0b0d14; }
+  .portal-t { display: grid; gap: 6px; max-width: 46ch; }
+  .portal strong { font: 800 clamp(20px, 2.4vw, 26px) var(--f-display); }
+  .portal-t span { color: #aab2c0; font-size: 14.5px; }
+  .portal em { font-style: normal; font: 600 13.5px var(--f-body); background: var(--accent); color: #fff; padding: 9px 16px; border-radius: 999px; white-space: nowrap; }
+  .portal:hover em { filter: brightness(1.12); }
+  .portal:hover .portal-sky { filter: brightness(1.2); }
+  @media (max-width: 560px) { .portal { grid-template-columns: 1fr; } .portal em { justify-self: start; } }
   @media (max-width: 520px) {
     .timeline li { grid-template-columns: 1fr; gap: 2px; }
     .frases li { font-size: 15.5px; }
@@ -57,6 +75,11 @@
     <h1>¿Hay en el corpus quipus del «género» del quipu de Huánuco de 1549?</h1>
     <p class="lead">Buscamos en las fichas oficiales de Open Quipu estructuras parecidas a la ficha de referencia QU1001, y pusimos cada parecido a prueba contra el azar, contra modelos falsos y contra otros métodos.</p>
     <p class="answer"><strong>Respuesta corta:</strong> hay quipus con estructuras compatibles, pero ninguno resiste todas las pruebas y los métodos no coinciden entre sí.</p>
+    <a class="portal" href="explorador.html">
+      <span class="portal-sky" aria-hidden="true"></span>
+      <span class="portal-t"><strong>Entrar a la constelación</strong><span>Los 584 registros del corpus alrededor de Huánuco 1549. Elige uno y vuela hasta él: cada cuerda con su largo, cada nudo en su centímetro.</span></span>
+      <em>Explorar en 3D →</em>
+    </a>
   </section>
 
   <section class="card figure" aria-labelledby="fig-t">
@@ -83,7 +106,7 @@
   <section aria-labelledby="ir-t">
     <h2 id="ir-t">Recorrer el trabajo</h2>
     <div class="navcards">
-      <a class="card" href="explorador.html"><strong>Explorador 3D</strong><span>Cada quipu del corpus dibujado en 3D, con las cuerdas que coinciden con el modelo y las que faltan.</span><em>Abrir el explorador →</em></a>
+      <a class="card" href="explorador.html"><strong>Explorador 3D</strong><span>La constelación del corpus alrededor de Huánuco y cada quipu reconstruido desde sus datos físicos.</span><em>Abrir el explorador →</em></a>
       <a class="card" href="validacion.html"><strong>¿Es casualidad?</strong><span>Mezclas, modelos falsos, plantados y la matriz de ataques de cada candidato.</span><em>Ver las pruebas →</em></a>
       <a class="card" href="metodo.html"><strong>Método y datos</strong><span>El modelo, los filtros, las firmas v2, v3 y v3.1, los métodos de Loren y los límites.</span><em>Leer el método →</em></a>
       <a class="card" href="procedencia.html"><strong>Procedencia y ética</strong><span>De dónde viene cada candidato, quién lo guarda y quién lo registró.</span><em>Ver la procedencia →</em></a>

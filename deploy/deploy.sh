@@ -13,7 +13,8 @@ gcloud config set project "$PROJECT_ID" >/dev/null
 gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com iap.googleapis.com
 
 # 1. Datos del visor: se generan desde el corpus oficial (no se guardan en el repo, bases §8).
-if [ ! -f plataforma/datos/quipus_visor.json ]; then
+# Se regeneran si faltan o si el análisis cambió después de generarlos (p. ej. al traer una rama nueva).
+if [ ! -f plataforma/datos/quipus_visor.json ] || [ analysis/run.py -nt plataforma/datos/quipus_visor.json ]; then
   echo "Generando datos desde Open Quipu…"
   [ -d analysis/data/open-quipu ] || git clone --depth 1 https://github.com/open-quipu/quipus.git analysis/data/open-quipu
   (cd analysis && python3 run.py --data data/open-quipu --reps 500 --reps-align 20)

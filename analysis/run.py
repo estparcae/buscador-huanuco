@@ -285,18 +285,49 @@ def write_top(records, real, p, qv, seq, p_seq, ranked, top, validation, by_prov
         fh.write("\n".join(L) + "\n")
 
 
-EXTRAS = {"tw": {}, "kn": {}}
+EXTRAS = {"tw": {}, "kn": {}, "ph": {}, "pc": {}}
+
+
+def _num(x):
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return None
+    return v if v > 0 else None
+
+
+def _code(x):
+    x = (x or "").strip().strip("'").upper()
+    return x if x and x not in ("U", "NULL", "X") else None
 
 
 def load_extras(data_dir):
-    """Torsión (S/Z) y nudos aceptados por cuerda, desde la edición Large de Open Quipu."""
+    """Torsión (S/Z), nudos aceptados y datos físicos (largo, fibra, terminación, posición de cada nudo en cm,
+    cuerda principal) por cuerda, desde la edición Large de Open Quipu. Solo para el visor: el análisis no los usa."""
     base = os.path.join(data_dir, "large/csv")
     for ns in ("okr", "as1_as9"):
         with open(os.path.join(base, f"{ns}_cord.csv"), encoding="utf-8-sig") as f:
             for r in csv.DictReader(f):
+                key = f"{ns}:cord:{r['CORD_ID']}"
                 t = (r.get("TWIST") or "").strip().upper()
                 if t in ("S", "Z"):
-                    EXTRAS["tw"][f"{ns}:cord:{r['CORD_ID']}"] = t
+                    EXTRAS["tw"][key] = t
+                ph = {"ln": _num(r.get("CORD_LENGTH")), "th": _num(r.get("THICKNESS")), "fb": _code(r.get("FIBER")),
+                      "te": _code(r.get("TERMINATION")), "at": _code(r.get("ATTACHMENT_TYPE")),
+                      "ap": _num(r.get("ATTACH_POS")), "_pf": (r.get("PENDANT_FROM") or "").strip(),
+                      "_lv": (r.get("CORD_LEVEL") or "").strip()}
+                EXTRAS["ph"][key] = ph
+        with open(os.path.join(base, f"{ns}_primary_cord.csv"), encoding="utf-8-sig") as f:
+            for r in csv.DictReader(f):
+                tw = (r.get("TWIST") or "").strip().upper()
+                pc = {"ln": _num(r.get("PCORD_LENGTH")), "th": _num(r.get("THICKNESS")), "fb": _code(r.get("FIBER")),
+                      "tw": tw if tw in ("S", "Z") else None, "be": _code(r.get("BEGINNING")), "te": _code(r.get("TERMINATION"))}
+                EXTRAS["pc"][(ns, r["PCORD_ID"].strip())] = {k: v for k, v in pc.items() if v is not None}
+    clusters = {}
+    for ns in ("okr", "as1_as9"):
+        with open(os.path.join(base, f"{ns}_knot_cluster.csv"), encoding="utf-8-sig") as f:
+            for r in csv.DictReader(f):
+                clusters[(ns, r["CLUSTER_ID"])] = _num(r.get("START_POS"))
     knots = {}
     for ns in ("okr", "as1_as9"):
         with open(os.path.join(base, f"{ns}_knot.csv"), encoding="utf-8-sig") as f:
@@ -314,8 +345,22 @@ def load_extras(data_dir):
                 order = float(k["CLUSTER_ORDINAL"] or 0) * 100 + float(k["KNOT_ORDINAL"] or 0)
             except ValueError:
                 continue
+            pos = clusters.get((ns, k.get("CLUSTER_ID")))
             EXTRAS["kn"].setdefault(r["cord_id"], []).append(
-                (order, (k["TYPE_CODE"] or "").strip("'"), (k["DIRECTION"] or "").strip().upper(), vt, turns))
+                (order, (k["TYPE_CODE"] or "").strip("'"), (k["DIRECTION"] or "").strip().upper(), vt, turns,
+                 round(pos, 1) if pos is not None else None))
+
+
+def primary_of(cords):
+    """Cuerda principal del registro: la PENDANT_FROM de sus colgantes de nivel 1."""
+    for c in cords:
+        cid = c.get("cord_id") or ""
+        ph = EXTRAS["ph"].get(cid)
+        if ph and ph["_lv"] == "1" and ph["_pf"]:
+            pc = EXTRAS["pc"].get((cid.split(":")[0], ph["_pf"]))
+            if pc:
+                return pc
+    return None
 
 
 def compact_cord(c):
@@ -324,7 +369,10 @@ def compact_cord(c):
     if c.get("cord_id") in EXTRAS["tw"]:
         extra["tw"] = EXTRAS["tw"][c["cord_id"]]
     if kn:
-        extra["kn"] = [[t, d, vt, n] for _, t, d, vt, n in sorted(kn)][:40]
+        extra["kn"] = [[t, d, vt, n, ps] for _, t, d, vt, n, ps in sorted(kn)][:40]
+    ph = EXTRAS["ph"].get(c.get("cord_id"))
+    if ph:
+        extra.update({k: (round(v, 1) if isinstance(v, float) else v) for k, v in ph.items() if v is not None and not k.startswith("_")})
     return {**extra, "o": c.get("order"), "v": c.get("value"), "c": colors.components(c.get("color")),
             "cp": c.get("color"), "g": c.get("group"), "sp": c.get("spacing"), "cl": c.get("classification"),
             "s": [compact_cord(s) for s in c.get("subs", [])]}
@@ -339,6 +387,9 @@ def write_viewer(records, real, p, qv, seq, ranked, validation, status):
         b = mb if k == "QU1001" else real[k]
         item = {"k": k, "qu": r["quipu_id"], "kh": r["kh"], "prov": r["provenance"], "mus": r["museum"],
                 "alias": r["alias"], "rank": pos.get(k), "st": status.get(k, "modelo"), "cords": [compact_cord(c) for c in r["cords"]]}
+        pc = primary_of(r["cords"])
+        if pc:
+            item["pc"] = pc
         if b:
             groups = b["groups"]
             roles = {}
