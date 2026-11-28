@@ -338,3 +338,370 @@ h2 { font-size: 1.0625rem; }
   .cord-scroll { padding-inline: 8px; }
   .cords { --thread-height: clamp(72px, 14dvh, 96px); }
 }
+
+
+/* MODELO DE REFERENCIA HUANUCO */
+
+.huanuco-panel {
+  width: calc(100% - clamp(32px, 7.5vw, 112px));
+  max-width: 1320px;
+  margin: 0 auto 28px;
+  padding: clamp(18px, 2.5vw, 28px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: linear-gradient(145deg, #302319, #1d1814 65%);
+  box-shadow: inset 0 1px #ffe1b51c, 0 12px 35px #08060450;
+}
+
+.huanuco-panel h2 {
+  color: var(--accent);
+}
+
+.huanuco-panel h3 {
+  margin: 24px 0 12px;
+  font-size: .95rem;
+  font-weight: 600;
+}
+
+.huanuco-totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.huanuco-totals > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--inset);
+}
+
+.huanuco-totals span {
+  color: var(--muted);
+  font-size: .82rem;
+}
+
+.huanuco-totals strong {
+  color: var(--accent);
+  font-size: 1.5rem;
+}
+
+.huanuco-panel ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.huanuco-panel li {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--inset);
+  font-size: .85rem;
+}
+
+@media (max-width: 650px) {
+  .huanuco-panel {
+    width: calc(100% - 32px);
+    padding: 16px;
+  }
+
+  .huanuco-panel ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ========================================
+   COMPARADOR DE QUIPUS
+======================================== */
+
+.comparator-panel {
+  grid-column: 1 / -1;
+  min-width: 0;
+  width: 100%;
+  padding: clamp(18px, 2.5vw, 28px);
+  margin-top: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(145deg, #302319, #1d1814 65%);
+  box-shadow: inset 0 1px #ffe1b51c, 0 12px 35px #08060450;
+}
+
+.comparator-panel h2 {
+  color: var(--accent);
+}
+
+.comparator-panel h3 {
+  margin: 24px 0 14px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.comparator-panel .diagram-header {
+  margin-bottom: 20px;
+}
+
+/* Pestañas */
+
+.comparator-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.comparator-tabs button {
+  min-height: 40px;
+  padding: 8px 17px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--inset);
+  color: var(--muted);
+  font-size: .9rem;
+  cursor: pointer;
+  transition: background .2s, border-color .2s, color .2s;
+}
+
+.comparator-tabs button:hover {
+  border-color: var(--accent);
+  color: #fff0dc;
+}
+
+.comparator-tabs button.active {
+  border-color: var(--accent);
+  background: #493321;
+  color: #ffe1ba;
+  box-shadow: inset 0 -2px var(--accent);
+}
+
+/* Contenido */
+
+.comparison-content {
+  min-width: 0;
+  padding-top: 8px;
+}
+
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.comparison-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--inset);
+}
+
+.comparison-grid span {
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.comparison-grid strong {
+  color: var(--accent);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Métricas */
+
+.comparison-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comparison-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--inset);
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+.comparison-list strong {
+  flex-shrink: 0;
+  color: var(--accent);
+  font-size: .95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tablas */
+
+.comparator-panel table {
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--inset);
+  font-size: .9rem;
+}
+
+.comparator-panel th,
+.comparator-panel td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.comparator-panel th {
+  background: #302319;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.comparator-panel td {
+  color: #e6d7c5;
+}
+
+.comparator-panel tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.comparator-panel .methodology-warning {
+  margin-top: 24px;
+  padding: 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  background: #ddae7910;
+  line-height: 1.6;
+}
+
+/* Adaptación a pantallas pequeñas */
+
+@media (max-width: 800px) {
+  .comparison-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .comparison-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .comparator-panel {
+    padding: 16px;
+    margin-top: 12px;
+  }
+
+  .comparator-tabs {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .comparator-tabs button {
+    width: 100%;
+  }
+
+  .comparison-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .comparator-panel table {
+    font-size: .78rem;
+  }
+
+  .comparator-panel th,
+  .comparator-panel td {
+    padding: 10px 8px;
+  }
+}
+
+
+/* ========================================
+   TABLA DE ALINEAMIENTO DE CUERDAS
+======================================== */
+
+.alignment-table-wrapper {
+  width: 100%;
+  margin-top: 16px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--inset);
+  scrollbar-color: #826950 var(--inset);
+}
+
+.alignment-table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+  font-size: .84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.comparator-panel .alignment-table th {
+  position: sticky;
+  top: 0;
+  padding: 13px 12px;
+  background: #302319;
+  color: var(--accent);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.comparator-panel .alignment-table td {
+  padding: 12px;
+  border-bottom: 1px solid #493b305c;
+  white-space: nowrap;
+}
+
+.comparator-panel .alignment-table tbody tr:hover {
+  background: #ddae7910;
+}
+
+.comparator-panel .alignment-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.alignment-status {
+  display: inline-block;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+.alignment-status.match {
+  color: #a8d5a0;
+  border-color: #53794b;
+  background: #53794b20;
+}
+
+.alignment-status.different {
+  color: #e8b17c;
+  border-color: #9b653d;
+  background: #9b653d20;
+}
+
+.alignment-status.missing {
+  color: #e6a0a0;
+  border-color: #925252;
+  background: #92525220;
+}

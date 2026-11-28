@@ -1,7 +1,9 @@
+import ComparatorPanel from "./ComparatorPanel.jsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import QuipuReconstruction from "./QuipuReconstruction.jsx";
 import "./styles.css";
+import HuanucoReference from "./HuanucoReference.jsx";
 
 function CordOverview({ count, viewport, onNavigate }) {
   const { width, scrollWidth, left } = viewport;
@@ -80,7 +82,7 @@ function CordDiagram({ cords }) {
   );
 }
 
-function Viewer({ quipus, reconstructions }) {
+function Viewer({ quipus, reconstructions, reference, profiles }) {
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState(Object.keys(quipus)[0]);
   const [showReconstruction, setShowReconstruction] = useState(false);
@@ -101,8 +103,10 @@ function Viewer({ quipus, reconstructions }) {
   return (
     <>
       <header className="masthead">
-        <h1>Visor de quipus</h1>
-      </header>
+  <h1>Visor de quipus</h1>
+</header>
+
+<HuanucoReference reference={reference} />
       <main className="layout">
         <aside className="card sidebar" aria-label="Buscar y seleccionar quipus">
           <form onSubmit={(event) => {
@@ -162,43 +166,101 @@ function Viewer({ quipus, reconstructions }) {
             ? "El quipu figura en el catálogo del SQLite, pero la tabla de cuerdas no tiene registros para este ID."
             : "El corpus está vacío."}</p>}
         </section>
+
+              {record && reconstructedCords?.length > 0 && (
+        <ComparatorPanel
+          reference={reference}
+          candidateCords={reconstructedCords}
+          khId={record.khId}
+        />
+      )}
       </main>
       <footer className="credits">
         Made by <strong>Binary Warmis</strong> para la Hackatón Global del Quipu
       </footer>
+      
     </>
   );
 }
 
+
 function App() {
-  const [quipus, setQuipus] = useState(null);
+  const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
+
+    async function loadJson(filename) {
+      const response = await fetch(
+        `${import.meta.env.BASE_URL}${filename}`,
+        { signal: controller.signal },
+      );
+
+      if (!response.ok) {
+        throw new Error(`No se pudo cargar ${filename}: HTTP ${response.status}`);
+      }
+
+      return response.json();
+    }
+
     async function load() {
       try {
         const embedded = document.getElementById("embedded-quipus");
-        if (embedded) {
-          setQuipus(JSON.parse(embedded.textContent));
-          return;
-        }
-        const response = await fetch(`${import.meta.env.BASE_URL}quipus.json`, { signal: controller.signal });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        setQuipus(await response.json());
+
+        const [quipusData, reference, profiles] = await Promise.all([
+          embedded
+            ? Promise.resolve(JSON.parse(embedded.textContent))
+            : loadJson("quipus.json"),
+          loadJson("huanuco_reference.json"),
+          loadJson("corpus_profiles.json"),
+        ]);
+
+        setData({
+          quipus: quipusData,
+          reference,
+          profiles,
+        });
       } catch (error) {
-        if (error.name !== "AbortError") setFailed(true);
+        if (error.name !== "AbortError") {
+          console.error("Error cargando los datos:", error);
+          setFailed(true);
+        }
       }
     }
+
     load();
+
     return () => controller.abort();
   }, []);
 
-  if (failed) return <p className="status" role="alert">No se pudo cargar el corpus. Ejecuta <code>python3 scripts/export_cords.py</code>.</p>;
-  if (!quipus) return <p className="status" role="status">Cargando quipus…</p>;
-  const legacyRecord = quipus.reconstruction;
-  const reconstructions = quipus.reconstructions ?? (legacyRecord ? { [legacyRecord.quipuId]: [legacyRecord] } : {});
-  return <Viewer quipus={quipus.quipus ?? quipus} reconstructions={reconstructions} />;
+  if (failed) {
+    return (
+      <p className="status" role="alert">
+        No se pudieron cargar los datos del corpus o del modelo de Huánuco.
+        Revisa que los tres archivos JSON estén dentro de public/.
+      </p>
+    );
+  }
+
+  if (!data) {
+    return <p className="status" role="status">Cargando quipus…</p>;
+  }
+
+  const legacyRecord = data.quipus.reconstruction;
+  const reconstructions =
+    data.quipus.reconstructions ??
+    (legacyRecord ? { [legacyRecord.quipuId]: [legacyRecord] } : {});
+
+  return (
+    <Viewer
+      quipus={data.quipus.quipus ?? data.quipus}
+      reconstructions={reconstructions}
+      reference={data.reference}
+      profiles={data.profiles}
+    />
+  );
 }
+
 
 createRoot(document.getElementById("root")).render(<App />);

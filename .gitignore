@@ -15,3 +15,5 @@ __pycache__/
 *.sqlite-*
 *.sqlite3
 *.sqlite3-*
+# Informes de análisis generados localmente
+reports/
