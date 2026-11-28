@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import QuipuReconstruction from "./QuipuReconstruction.jsx";
 import "./styles.css";
 
 function CordOverview({ count, viewport, onNavigate }) {
@@ -79,12 +80,23 @@ function CordDiagram({ cords }) {
   );
 }
 
-function Viewer({ quipus }) {
+function Viewer({ quipus, reconstructions }) {
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState(Object.keys(quipus)[0]);
+  const [showReconstruction, setShowReconstruction] = useState(false);
+  const [selectedRecords, setSelectedRecords] = useState({});
   const filter = query.trim().toUpperCase();
   const visibleIds = Object.keys(quipus).filter((id) => id.includes(filter));
   const cords = quipus[selectedId];
+  const records = reconstructions[selectedId];
+  const record = records?.[selectedRecords[selectedId] ?? 0];
+  const canReconstruct = Boolean(record);
+  const reconstructing = canReconstruct && showReconstruction;
+  const reconstructedCords = useMemo(
+    () => record && (record.cords ?? cords?.filter((cord) => cord.record_index === record.recordIndex)),
+    [cords, record],
+  );
+  const cordCount = reconstructing ? reconstructedCords.length : cords?.length;
 
   return (
     <>
@@ -119,13 +131,32 @@ function Viewer({ quipus }) {
           <header className="diagram-header">
             <div>
               <h2 id="quipu-title">{selectedId ?? "Visor de quipus"}</h2>
-              {cords?.length > 0 && <p className="note">Posición · valor · código de color</p>}
+              {cordCount > 0 && <p className="note">{reconstructing ? record.khId : "Posición · valor · código de color"}</p>}
             </div>
-            {cords?.length > 0 && (
-              <span className="cord-count">{cords.length} {cords.length === 1 ? "cuerda" : "cuerdas"}</span>
-            )}
+            <div className="diagram-actions">
+              {cordCount > 0 && (
+                <span className="cord-count">{cordCount} {cordCount === 1 ? "cuerda" : "cuerdas"}</span>
+              )}
+              {canReconstruct && (
+                <button type="button" className="reconstruction-toggle" aria-pressed={reconstructing}
+                        onClick={() => setShowReconstruction(!showReconstruction)}>
+                  Reconstrucción
+                </button>
+              )}
+              {reconstructing && records.length > 1 && (
+                <select className="reconstruction-toggle" aria-label="Ficha KH"
+                        value={selectedRecords[selectedId] ?? 0}
+                        onChange={(event) => setSelectedRecords({
+                          ...selectedRecords, [selectedId]: Number(event.target.value),
+                        })}>
+                  {records.map(({ khId }, index) => <option key={khId} value={index}>{khId}</option>)}
+                </select>
+              )}
+            </div>
           </header>
-          {cords?.length ? (
+          {reconstructing ? (
+            <QuipuReconstruction key={`${selectedId}/${record.khId}`} khId={record.khId} cords={reconstructedCords} />
+          ) : cords?.length ? (
             <CordDiagram key={selectedId} cords={cords} />
           ) : <p className="note">{selectedId
             ? "El quipu figura en el catálogo del SQLite, pero la tabla de cuerdas no tiene registros para este ID."
@@ -165,7 +196,9 @@ function App() {
 
   if (failed) return <p className="status" role="alert">No se pudo cargar el corpus. Ejecuta <code>python3 scripts/export_cords.py</code>.</p>;
   if (!quipus) return <p className="status" role="status">Cargando quipus…</p>;
-  return <Viewer quipus={quipus} />;
+  const legacyRecord = quipus.reconstruction;
+  const reconstructions = quipus.reconstructions ?? (legacyRecord ? { [legacyRecord.quipuId]: [legacyRecord] } : {});
+  return <Viewer quipus={quipus.quipus ?? quipus} reconstructions={reconstructions} />;
 }
 
 createRoot(document.getElementById("root")).render(<App />);

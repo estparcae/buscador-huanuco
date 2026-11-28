@@ -148,6 +148,7 @@ h2 { font-size: 1.0625rem; }
 }
 
 .diagram {
+  --reconstruction-accent: #f4a15d;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -270,6 +271,51 @@ h2 { font-size: 1.0625rem; }
   font: .75rem ui-monospace, monospace;
 }
 .status { padding: 25px; }
+
+.diagram-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.reconstruction-toggle {
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--inset);
+  color: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+}
+.reconstruction-toggle:hover,
+.reconstruction-toggle[aria-pressed="true"] {
+  border-color: var(--reconstruction-accent);
+  color: var(--reconstruction-accent);
+}
+.reconstruction { margin: 0; }
+.reconstruction-scroll { display: block; }
+.reconstruction-scroll svg {
+  display: block;
+  height: auto;
+  text-anchor: middle;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.reconstruction-scroll path {
+  fill: none;
+  stroke-linecap: round;
+}
+.reconstruction-main { stroke: var(--reconstruction-accent); stroke-width: 4px; }
+.reconstruction-root { stroke: var(--reconstruction-accent); stroke-width: 2.5px; }
+.reconstruction-branch { stroke: #cc824d; stroke-width: 2px; }
+.reconstruction-tick { stroke: var(--muted); stroke-width: 1px; }
+.reconstruction-end text { fill: var(--reconstruction-accent); text-anchor: start; }
+.reconstruction-end .reconstruction-tick { stroke: var(--reconstruction-accent); }
+.reconstruction-order, .reconstruction-gap { fill: var(--muted); }
+.reconstruction-value { fill: currentColor; font-weight: 600; }
+.reconstruction-color { fill: #d4b89c; font: 13px ui-monospace, monospace; }
+.reconstruction figcaption { margin-top: 10px; }
 
 @media (max-width: 650px) {
   .layout {
