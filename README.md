@@ -1,0 +1,36 @@
+# Visor de quipus
+
+Visor de **Binary Warmis** para la Hackatón Global del Quipu. Permite buscar un quipu por ID, recorrer sus cuerdas en el orden registrado y consultar su posición, valor y código de color. Cuando el dibujo supera el ancho de la pantalla, aparece una miniatura para navegar por las cuerdas.
+
+## Ejecutar el visor
+
+Necesitas Node.js 22.12 o posterior con npm. También funciona con Node.js 20 a partir de la versión 20.19.
+
+Clona el repositorio o descárgalo desde GitHub con **Code → Download ZIP** y descomprímelo. Abre una terminal en la carpeta que contiene `package.json` y ejecuta:
+
+```sh
+npm ci
+npm run dev
+```
+
+Abre [http://localhost:5173](http://localhost:5173) o la dirección que indique Vite en la terminal. El proyecto incluye `public/quipus.json` con los datos del visor, así que para este paso basta con Node.js.
+
+## Generar un HTML para abrir sin servidor
+
+Con las dependencias instaladas y Python 3 disponible como `python3`, ejecuta:
+
+```sh
+npm run offline
+```
+
+Abre `dist/visor-quipus.html` en el navegador. También puedes compartir ese archivo por separado, ya que contiene el código y los datos.
+
+## Actualizar los datos desde SQLite
+
+Este paso es opcional. Necesitas Python 3 y el archivo SQLite original. Sustituye la ruta por la ubicación de tu base:
+
+```sh
+python3 scripts/export_cords.py --db "/ruta/a/quipus.sqlite"
+```
+
+El script abre SQLite en modo de solo lectura y actualiza `public/quipus.json`. El visor conserva los IDs del catálogo `quipu`, incluidos los que todavía no tienen filas en `cord`. Si vas a compartir el HTML autónomo, vuelve a ejecutar `npm run offline` después de actualizar los datos.

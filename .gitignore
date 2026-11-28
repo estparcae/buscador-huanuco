@@ -1,0 +1,17 @@
+# Dependencias y archivos generados
+node_modules/
+dist/
+/visor-quipus.html
+npm-debug.log*
+
+# Configuración y archivos locales
+.env
+.env.*
+!.env.example
+.DS_Store
+__pycache__/
+*.py[cod]
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
