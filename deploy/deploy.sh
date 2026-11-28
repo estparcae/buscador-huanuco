@@ -16,7 +16,6 @@ gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregi
 if [ ! -f plataforma/datos/quipus_visor.json ]; then
   echo "Generando datos desde Open Quipu…"
   [ -d analysis/data/open-quipu ] || git clone --depth 1 https://github.com/open-quipu/quipus.git analysis/data/open-quipu
-  pip install --quiet numpy
   (cd analysis && python3 run.py --data data/open-quipu --reps 500 --reps-align 20)
   cp analysis/viewer/data.json plataforma/datos/quipus_visor.json
 fi

@@ -1,6 +1,10 @@
-<title>Buscador de Huánuco</title>
+<!doctype html>
+<html lang="es">
+<head>
 <meta charset="utf-8">
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Buscador de Huánuco</title>
+<meta name="description" content="¿Hay en el corpus Open Quipu quipus del género del quipu de Huánuco de 1549? Explorador 3D, validación y método.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -41,6 +45,8 @@
     .frases li { font-size: 15.5px; }
   }
 </style>
+</head>
+<body data-pagina="inicio">
 
 <main class="page">
   <section class="hero">
@@ -200,4 +206,7 @@
     .catch(() => { host.innerHTML = '<p class="loading">No se pudo leer datos/quipus_visor.json. Abre la página desde un servidor (por ejemplo, python3 -m http.server).</p>'; });
 })();
 </script>
-<script>document.body.dataset.pagina="inicio"</script><script src="assets/comun.js"></script>
+<script src="assets/comun.js"></script>
+</body>
+</html>
+
