@@ -15,3 +15,6 @@ __pycache__/
 *.sqlite-*
 *.sqlite3
 *.sqlite3-*
+analysis/data/open-quipu/
+analysis/viewer/data.json
+__pycache__/
