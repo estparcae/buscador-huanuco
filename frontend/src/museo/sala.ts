@@ -2,51 +2,59 @@
 // Orden: la pieza de referencia (QU1001), los candidatos condicionales, los otros registros que superan a sus
 // mezclas y, al final, la puerta a «Todo el corpus». Se recorre por un riel (rueda, arrastre, flechas o swipe).
 import * as THREE from "three";
-import { S, U, getFull, $, esc, FINAL, isValid, nameOf, hash, req, RM, motion } from "./estado.js";
-import { buildQuipu } from "./quipu3d.js";
-import { createRope } from "./fisica.js";
+import { S, U, getFull, $, esc, FINAL, isValid, nameOf, hash, req, RM } from "./estado";
+import { buildQuipu } from "./quipu3d";
+import { createRope } from "./fisica";
+import type { Quipu, Registro, Resumen, Rope } from "./tipos";
 
 export const NICHE = 74;
-export const sala = { scene: null, pieces: [], idx: 0, target: 0, pos: 0, built: new Set(), rope: null, labels: [], spot: null, parallax: new THREE.Vector2() };
+export interface Pieza { rec: Resumen; x: number; group: THREE.Group | null; hit: THREE.Mesh | null; kind: "ref" | "fin" | "val"; loading?: boolean; Q?: Quipu }
+export interface Etiqueta { el: HTMLElement; pos: THREE.Vector3; scene: string; off?: THREE.Vector3 }
+const nulo = <T,>() => null as unknown as T;
+export const sala = {
+  scene: nulo<THREE.Scene>(), pieces: [] as Pieza[], idx: 0, target: 0, pos: 0, wheel: 0, rope: nulo<Rope>(), labels: [] as Etiqueta[],
+  spot: null as THREE.SpotLight | null, key: nulo<THREE.DirectionalLight>(), dust: null as THREE.Points | null,
+  door: { x: 0, hit: null as THREE.Mesh | null }, parallax: new THREE.Vector2(),
+};
 
-function radial(inner, outer, c0, c1) {
+function radial(inner: number, outer: number, c0: string, c1: string) {
   const s = 256, cv = document.createElement("canvas"); cv.width = cv.height = s;
-  const ctx = cv.getContext("2d"), g = ctx.createRadialGradient(s / 2, s / 2, s * inner, s / 2, s / 2, s * outer);
+  const ctx = cv.getContext("2d")!, g = ctx.createRadialGradient(s / 2, s / 2, s * inner, s / 2, s / 2, s * outer);
   g.addColorStop(0, c0); g.addColorStop(1, c1); ctx.fillStyle = g; ctx.fillRect(0, 0, s, s);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 function wallTex() {
   const s = 512, cv = document.createElement("canvas"); cv.width = cv.height = s;
-  const ctx = cv.getContext("2d"), img = ctx.createImageData(s, s);
+  const ctx = cv.getContext("2d")!, img = ctx.createImageData(s, s);
   for (let i = 0; i < s * s; i++) { const v = 18 + Math.random() * 10; img.data[i * 4] = v * 1.08; img.data[i * 4 + 1] = v * 0.98; img.data[i * 4 + 2] = v * 0.88; img.data[i * 4 + 3] = 255; }
   ctx.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 function coneTex() {
   const cv = document.createElement("canvas"); cv.width = 4; cv.height = 256;
-  const ctx = cv.getContext("2d"), g = ctx.createLinearGradient(0, 0, 0, 256);
+  const ctx = cv.getContext("2d")!, g = ctx.createLinearGradient(0, 0, 0, 256);
   g.addColorStop(0, "rgba(255,214,160,0.018)"); g.addColorStop(0.6, "rgba(255,200,140,0.004)"); g.addColorStop(1, "rgba(255,200,140,0)");
   ctx.fillStyle = g; ctx.fillRect(0, 0, 4, 256);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-export function salaPieces() {
+export function salaPieces(): Resumen[] {
   const D = S.DATA.records;
-  const model = D.find((r) => r.k === "QU1001");
-  const fin = ["KH0494", "KH0008", "KH0480", "KH0131"].map((k) => D.find((r) => r.kh === k)).filter(Boolean);
-  const rest = D.filter((r) => isValid(r) && !FINAL[r.kh]).sort((a, b) => b.m.score - a.m.score);
+  const model = D.find((r) => r.k === "QU1001")!;
+  const fin = ["KH0494", "KH0008", "KH0480", "KH0131"].map((k) => D.find((r) => r.kh === k)).filter((r): r is Resumen => !!r);
+  const rest = D.filter((r) => isValid(r) && !FINAL[r.kh || ""]).sort((a, b) => b.m!.score - a.m!.score);
   return [model, ...fin, ...rest];
 }
 
-export function buildSala(onOpen, onCorpus) {
+export function buildSala(onOpen: (r: Resumen) => void, onCorpus: () => void) {
   const Sc = (sala.scene = new THREE.Scene());
   Sc.background = new THREE.Color(0x0b0907);
   Sc.fog = new THREE.Fog(0x0b0907, 120, 260);
   sala.rope = createRope();
   sala.rope.uRopeOn.value = 0;
   const recs = salaPieces();
-  sala.pieces = recs.map((rec, i) => ({ rec, x: i * NICHE, group: null, hit: null, kind: rec.k === "QU1001" ? "ref" : FINAL[rec.kh] ? "fin" : "val" }));
-  sala.door = { x: recs.length * NICHE };
+  sala.pieces = recs.map((rec, i) => ({ rec, x: i * NICHE, group: null, hit: null, kind: (rec.k === "QU1001" ? "ref" : FINAL[rec.kh || ""] ? "fin" : "val") as Pieza["kind"] }));
+  sala.door = { x: recs.length * NICHE, hit: null };
   const total = (recs.length + 1) * NICHE;
 
   // Pared y piso.
@@ -68,8 +76,8 @@ export function buildSala(onOpen, onCorpus) {
   const glowT = radial(0, 0.5, "rgba(255,206,150,0.035)", "rgba(255,206,150,0)");
   const poolT = radial(0, 0.5, "rgba(255,210,160,0.12)", "rgba(255,210,160,0)");
   const coneT = coneTex();
-  const dust = [];
-  const niche = (x, isDoor) => {
+  const dust: number[] = [];
+  const niche = (x: number, isDoor: boolean) => {
     const glow = new THREE.Mesh(new THREE.PlaneGeometry(70, 80), new THREE.MeshBasicMaterial({ map: glowT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
     glow.position.set(x, -18, -7.9); Sc.add(glow);
     const pool = new THREE.Mesh(new THREE.PlaneGeometry(56, 40), new THREE.MeshBasicMaterial({ map: poolT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
@@ -110,7 +118,7 @@ export function buildSala(onOpen, onCorpus) {
 }
 
 // Construye las piezas cercanas al índice (las lejanas se construyen al acercarse).
-export function ensureBuilt(i) {
+export function ensureBuilt(i: number) {
   for (let j = Math.max(0, i - 2); j <= Math.min(sala.pieces.length - 1, i + 2); j++) {
     const p = sala.pieces[j];
     if (p.group || p.loading) continue;
@@ -118,7 +126,7 @@ export function ensureBuilt(i) {
     getFull(p.rec.k).then((full) => { if (sala.scene) buildPiece(p, full); }).catch((e) => { p.loading = false; console.error(e); });
   }
 }
-function buildPiece(p, full) {
+function buildPiece(p: Pieza, full: Registro) {
   {
     const Q = buildQuipu(full, { calidad: "sala", rope: sala.rope });
     const b = Q.box, w = b.max.x - b.min.x, h = b.max.y - b.min.y;
@@ -134,7 +142,7 @@ function buildPiece(p, full) {
   }
 }
 
-export function salaGo(i, instant = false) {
+export function salaGo(i: number, instant = false) {
   sala.target = Math.max(0, Math.min(sala.pieces.length, i));
   sala.idx = Math.round(sala.target);
   ensureBuilt(Math.min(sala.idx, sala.pieces.length - 1));
@@ -142,7 +150,7 @@ export function salaGo(i, instant = false) {
   req();
   document.dispatchEvent(new CustomEvent("sala:pieza", { detail: sala.idx }));
 }
-export function salaCamera(dt) {
+export function salaCamera(dt: number) {
   if (!sala.spot) return;
   const d = sala.target - sala.pos;
   if (Math.abs(d) > 0.0005) { sala.pos += d * Math.min(1, dt * 3.2); req(); } else sala.pos = sala.target;
@@ -153,8 +161,9 @@ export function salaCamera(dt) {
   sala.spot.position.set(x + 6, 70, 40); sala.spot.target.position.set(x, -24, -6); sala.spot.target.updateMatrixWorld();
   sala.key.position.set(x - 20, 60, 70); sala.key.target.position.set(x, -20, 0); sala.key.target.updateMatrixWorld();
 }
-export function salaPick(ray) {
-  const objs = sala.pieces.filter((p) => p.hit).map((p) => p.hit).concat(sala.door.hit ? [sala.door.hit] : []);
+export function salaPick(ray: THREE.Raycaster): { door?: boolean; i: number; rec?: Resumen } | null {
+  const objs: THREE.Object3D[] = sala.pieces.filter((p) => p.hit).map((p) => p.hit!);
+  if (sala.door.hit) objs.push(sala.door.hit);
   const h = ray.intersectObjects(objs, false)[0];
   if (!h) return null;
   if (h.object === sala.door.hit) return { door: true, i: sala.pieces.length };

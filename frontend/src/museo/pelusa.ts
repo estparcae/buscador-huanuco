@@ -1,15 +1,16 @@
 // Pelusa: fibras sueltas que salen del hilo (flyaways) y dos capas de vello (shells) en la cuerda elegida.
 // Solo para las cuerdas cercanas a la cámara; se mueven con la física (mismo aRope). Convención del visor.
 import * as THREE from "three";
-import { hash, rgbOf, SRGB } from "./estado.js";
-import { withRope, plyTube, CORD_R } from "./quipu3d.js";
+import { hash, rgbOf, SRGB } from "./estado";
+import { withRope, plyTube, CORD_R, type Acc } from "./quipu3d";
+import type { Entrada, Rope } from "./tipos";
 
 const TAU = Math.PI * 2;
-let NOISE = null;
+let NOISE: THREE.CanvasTexture | null = null;
 function noiseTex() {
   if (NOISE) return NOISE;
   const W = 256, H = 64, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-  const ctx = cv.getContext("2d"), img = ctx.createImageData(W, H);
+  const ctx = cv.getContext("2d")!, img = ctx.createImageData(W, H);
   for (let i = 0; i < W * H; i++) { const v = Math.random() < 0.18 ? 120 + Math.random() * 135 : 0; img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v; img.data[i * 4 + 3] = 255; }
   ctx.putImageData(img, 0, 0);
   NOISE = new THREE.CanvasTexture(cv); NOISE.wrapS = NOISE.wrapT = THREE.RepeatWrapping;
@@ -18,11 +19,11 @@ function noiseTex() {
 
 const _p = new THREE.Vector3(), _t = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _r = new THREE.Vector3();
 // entries: las del quipu (quipu3d.buildQuipu). density: fibras por cm.
-export function buildFluff(entries, rope, density) {
-  const pos = [], col = [], rp = [];
+export function buildFluff(entries: Entrada[], rope: Rope, density: number) {
+  const pos: number[] = [], col: number[] = [], rp: number[] = [];
   for (const e of entries) {
     const n = Math.min(400, Math.round(e.len * density));
-    const base = (e.cord.c || []).map(rgbOf).filter(Boolean);
+    const base = (e.cord.c || []).map(rgbOf).filter((c): c is THREE.Color => !!c);
     const c0 = (base[0] || new THREE.Color().setRGB(0.6, 0.57, 0.52, SRGB)).clone().lerp(new THREE.Color(1, 1, 1), 0.12);
     for (let i = 0; i < n; i++) {
       const key = e.info.path + ":" + i, u = 0.02 + hash(key, 1) * 0.96;
@@ -52,12 +53,12 @@ export function buildFluff(entries, rope, density) {
 }
 
 // Dos capas de vello alrededor de una cuerda (shells con alphaHash): el hilo se ve mullido de cerca.
-export function buildShells(e, rope) {
+export function buildShells(e: Entrada, rope: Rope) {
   const group = new THREE.Group();
-  const base = (e.cord.c || []).map(rgbOf).filter(Boolean);
+  const base = (e.cord.c || []).map(rgbOf).filter((c): c is THREE.Color => !!c);
   const cols = (base.length ? base : [new THREE.Color().setRGB(0.6, 0.57, 0.52, SRGB)]).map((c) => c.clone().lerp(new THREE.Color(1, 1, 1), 0.08));
   [1.18, 1.38].forEach((k, i) => {
-    const acc = { pos: [], col: [], uv: [], tan: [], rope: [], idx: [], n: 0 };
+    const acc = { pos: [], col: [], uv: [], tan: [], rope: [], idx: [], n: 0 } as unknown as Acc;
     plyTube(acc, e.curve, e.len, CORD_R * k, cols, 1, { seg: 4, radial: 10, lobes: 0 }, e.row, e.nodes);
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(acc.pos, 3));

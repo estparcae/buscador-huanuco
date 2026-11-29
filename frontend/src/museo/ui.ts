@@ -1,40 +1,47 @@
 // Interfaz del explorador: cartela de museo, cajón «Saber más», dock, pistas de uso, leyenda (ⓘ),
 // buscador del corpus y visita guiada. Poco texto a la vista; el detalle se abre a pedido.
 import * as THREE from "three";
-import { S, getFull, $, esc, fmt, cm, RM, ROLE_COLORS, FINAL, FIBER, TERM, BEGIN, LONG, isValid, nameOf, byKey, colorText, cssOf, store, announce, motion, req } from "./estado.js";
-import { sala } from "./sala.js";
-import { grafo, reheat } from "./grafo.js";
+import { S, $, esc, fmt, cm, RM, ROLE_COLORS, FINAL, FIBER, TERM, BEGIN, LONG, isValid, nameOf, byKey, colorText, cssOf, store, announce, req } from "./estado";
+import { sala } from "./sala";
+import { grafo } from "./grafo";
+import type { Calidad, Cuerda, Entrada, Quipu, Rec, Registro, Vista } from "./tipos";
 
-let API = null, roomTimer = null;
-const pressed = (id) => $(id).getAttribute("aria-pressed") === "true";
-const setPressed = (id, v) => $(id).setAttribute("aria-pressed", String(!!v));
+/** Acciones del motor que la interfaz puede pedir (las implementa main.ts). */
+export interface ApiSala {
+  openRecord(r: Rec, o?: { keepFocus?: boolean; direct?: boolean; fast?: boolean }): void;
+  toSala(i?: number): void; toCosmos(o?: { pos?: THREE.Vector3; target?: THREE.Vector3 }): void; back(): void; rerender(): void;
+  selectCord(Q: Quipu, e: Entrada, fly: boolean): void; clearCord(): void; salaGo(i: number, instant?: boolean): void; getQuipu(): unknown;
+}
+let API: ApiSala, roomTimer: ReturnType<typeof setTimeout> | undefined;
+const pressed = (id: string) => $(id).getAttribute("aria-pressed") === "true";
+const setPressed = (id: string, v: boolean) => $(id).setAttribute("aria-pressed", String(!!v));
 
 // ---------------------------------------------------------------- calidad (C6)
-export function initialQuality() {
+export function initialQuality(): Calidad {
   const saved = store("q:calidad");
-  if (saved && ["alto", "medio", "bajo"].includes(saved)) return saved;
+  if (saved && ["alto", "medio", "bajo"].includes(saved)) return saved as Calidad;
   const coarse = matchMedia("(pointer: coarse)").matches, small = Math.min(innerWidth, innerHeight) < 700;
   if (coarse && small) return "bajo";
   return (navigator.hardwareConcurrency || 4) >= 8 ? "alto" : "medio";
 }
-export function checkQuality(dts) {
+export function checkQuality(dts: number[]) {
   if (store("q:calidad")) return;
   const fps = dts.length / dts.reduce((a, b) => a + b, 0);
-  const down = { alto: "medio", medio: "bajo" }[S.quality];
+  const down = ({ alto: "medio", medio: "bajo" } as Record<string, Calidad>)[S.quality];
   if (fps < 32 && down) { S.quality = down; renderQualityPicker(); API.rerender(); }
 }
 function renderQualityPicker() {
-  document.querySelectorAll("#calidad button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.q === S.quality)));
+  document.querySelectorAll<HTMLElement>("#calidad button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.q === S.quality)));
 }
 
 // ---------------------------------------------------------------- pistas de uso (se muestran una vez)
-const HINTS = {
+const HINTS: Record<string, string> = {
   sala: "Arrastra o usa ← → para recorrer la sala. Toca una pieza para acercarte.",
   quipu: matchMedia("(pointer: coarse)").matches ? "Desliza el dedo sobre las cuerdas: se mueven. Toca una para leerla." : "Pasa el cursor sobre las cuerdas: se mueven. Toca una para leerla.",
   corpus: "Cada punto es un quipu. Pasa el cursor para ver sus vínculos; acércate con la rueda.",
 };
-let hintTimer = null;
-export function hint(name) {
+let hintTimer: ReturnType<typeof setTimeout> | undefined;
+export function hint(name: string) {
   if (name === "cuerdas") { if ($("#hint").dataset.k === "quipu") hideHint(); return; }
   if (store("q:hint:" + name)) return;
   const h = $("#hint");
@@ -45,24 +52,24 @@ export function hint(name) {
 function hideHint() { const h = $("#hint"); if (h) h.hidden = true; }
 
 // ---------------------------------------------------------------- cartela
-function verdict(rec) {
+function verdict(rec: Rec) {
   if (rec.k === "QU1001") return "La firma que buscamos. Reconstrucción moderna del quipu leído en la visita de 1549.";
-  if (FINAL[rec.kh]) return "Candidato condicional: resiste la mayoría de las pruebas, no todas.";
+  if (FINAL[rec.kh || ""]) return "Candidato condicional: resiste la mayoría de las pruebas, no todas.";
   if (!rec.m) return "Sin evaluar: le faltan grupos o valores para comparar.";
   return isValid(rec) ? "Supera a sus propias mezclas al azar." : "El parecido puede ser casualidad.";
 }
-function eyebrow(rec) {
+function eyebrow(rec: Rec) {
   if (rec.k === "QU1001") return "Pieza de referencia";
-  if (FINAL[rec.kh]) return "Candidato condicional";
+  if (FINAL[rec.kh || ""]) return "Candidato condicional";
   return isValid(rec) ? "Supera sus mezclas" : rec.m ? "Evaluado" : "Sin evaluar";
 }
-function topFiber(rec) {
+function topFiber(rec: Rec) {
   if (rec.fb !== undefined) return rec.fb ? FIBER[rec.fb] || rec.fb : null;
-  const n = {}; rec.cords.forEach((c) => { if (c.fb) n[c.fb] = (n[c.fb] || 0) + 1; });
+  const n: Record<string, number> = {}; rec.cords.forEach((c) => { if (c.fb) n[c.fb] = (n[c.fb] || 0) + 1; });
   const t = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
   return t ? FIBER[t[0]] || t[0] : null;
 }
-function cartela(rec, inSala) {
+function cartela(rec: Rec, inSala: boolean) {
   const fb = topFiber(rec);
   const sub = rec.k === "QU1001" ? "Huánuco, 1549 — visita a los chupaychu" : [rec.prov || "Procedencia sin dato", rec.mus].filter(Boolean).join(" — ");
   return `<p class="c-eye">${esc(eyebrow(rec))}</p>
@@ -73,7 +80,7 @@ function cartela(rec, inSala) {
     <div class="c-acts">${inSala ? `<button type="button" class="pill solid" data-act="abrir">Acercarse <span aria-hidden="true">↗</span></button>`
       : `<button type="button" class="pill" data-act="mas" aria-expanded="false" aria-controls="cajon">Saber más <span aria-hidden="true">↗</span></button>`}</div>`;
 }
-function showSalaCartela(i) {
+function showSalaCartela(i: number) {
   const c = $("#cartela");
   if (i >= sala.pieces.length) {
     c.innerHTML = `<p class="c-eye">Todo el corpus</p><h2 class="c-name">${S.DATA.records.length - 1} registros</h2>
@@ -83,7 +90,7 @@ function showSalaCartela(i) {
   c.hidden = false;
   document.querySelectorAll("#dots button").forEach((b, j) => b.setAttribute("aria-current", String(j === i)));
 }
-export function showRecord(rec, A, keep) {
+export function showRecord(rec: Registro, A: Quipu, keep?: boolean) {
   $("#cartela").innerHTML = cartela(rec, false);
   $("#cartela").hidden = false;
   renderDrawer(rec, A);
@@ -91,11 +98,11 @@ export function showRecord(rec, A, keep) {
 }
 
 // ---------------------------------------------------------------- cajón «Saber más»
-function matrixFor(rec) { const c = S.DATA.matriz && S.DATA.matriz.candidatos; return c ? c.find((x) => x.kh === rec.kh) : null; }
-function propChart(rec) {
-  const cats = rec.m.cats, W = 340, H = 130, pad = 26, bw = (W - pad - 8) / cats.length;
+function matrixFor(rec: Rec) { const c = S.DATA.matriz && S.DATA.matriz.candidatos; return c ? c.find((x) => x.kh === rec.kh) : null; }
+function propChart(rec: Registro) {
+  const cats = rec.m!.cats, W = 340, H = 130, pad = 26, bw = (W - pad - 8) / cats.length;
   const max = Math.max(...cats.map((c) => Math.max(c.proporcion, c.proporcion_modelo)), 0.25);
-  const y = (v) => H - 20 - (v / max) * (H - 34);
+  const y = (v: number) => H - 20 - (v / max) * (H - 34);
   let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Proporción de cada grupo: registro frente al modelo">`;
   [0, 0.1, 0.2, 0.3].filter((t) => t <= max).forEach((t) => { s += `<line x1="${pad}" x2="${W - 4}" y1="${y(t)}" y2="${y(t)}" stroke="#262320"/><text x="0" y="${y(t) + 3}" fill="#7d766d" font-size="10" font-family="IBM Plex Mono">${Math.round(t * 100)}%</text>`; });
   cats.forEach((c, i) => {
@@ -106,9 +113,9 @@ function propChart(rec) {
   });
   return s + `</svg><p class="note">Gris: Huánuco (800 : 700 : 800 : 580 : 500 : 500). Color: este registro.</p>`;
 }
-function physical(rec, A) {
+function physical(rec: Registro, A: Quipu) {
   const st = A.stats, n = A.entries.length, pc = rec.pc || {};
-  const list = (o, dict) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(dict[k] || k)} (${v})`).join(", ");
+  const list = (o: Record<string, number>, dict: Record<string, string>) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(dict[k] || k)} (${v})`).join(", ");
   return `<dl class="facts">
     <dt>Cuerdas</dt><dd>${n} (con subsidiarias)</dd>
     <dt>Largo</dt><dd>${st.lenKnown} de ${n} con largo registrado${st.lenKnown < n ? ` · las demás se dibujan de ${cm(Math.round(A.defLen))}` : ""}</dd>
@@ -120,7 +127,7 @@ function physical(rec, A) {
   </dl>
   <p class="note">Datos de Open Quipu (edición Large, OKR 2.1.0, MIT): largo, posición y tipo de cada nudo, torsión, fibra, punta, amarre y color Ascher. Convenciones del visor: grosor, la curva de la cuerda principal, el abanico, el movimiento, la pelusa y la luz.</p>`;
 }
-function renderDrawer(rec, A) {
+function renderDrawer(rec: Registro, A: Quipu) {
   const pre = (rec.alias || "").match(/^[A-Z]+/);
   const who = pre ? ({ AS: "Marcia y Robert Ascher", UR: "Gary Urton y base de Harvard" }[pre[0]] || pre[0]) : "sin dato";
   let h = `<header class="d-head"><p class="c-eye">${esc(eyebrow(rec))}</p><h2>${esc(rec.k === "QU1001" ? "Huánuco 1549" : nameOf(rec))}</h2>
@@ -153,9 +160,9 @@ export function openDrawer() { $("#cajon").hidden = false; document.body.classLi
 export function closeDrawer() { $("#cajon").hidden = true; document.body.classList.remove("cajon-on"); const b = $("#cartela [data-act=mas]"); b && b.setAttribute("aria-expanded", "false"); }
 
 // ---------------------------------------------------------------- cuerdas
-function cordWhere(e) { return e.info.sub ? `Subsidiaria de la cuerda ${esc(e.info.parent)}` : `${e.info.top ? "Cuerda superior" : "Cuerda"} ${esc(e.cord.o ?? e.info.idx + 1)}`; }
-function knotList(c) {
-  const groups = [];
+function cordWhere(e: Entrada) { return e.info.sub ? `Subsidiaria de la cuerda ${esc(e.info.parent)}` : `${e.info.top ? "Cuerda superior" : "Cuerda"} ${esc(e.cord.o ?? e.info.idx + 1)}`; }
+function knotList(c: Cuerda) {
+  const groups: { lab: string; p: number | null; d: string; n: number }[] = [];
   (c.kn || []).forEach(([t, d, vt, n, p]) => {
     const lab = LONG.includes(t) ? `L${n || vt || ""}` : t === "E" || t === "EE" ? "E" : "S";
     const last = groups[groups.length - 1];
@@ -163,11 +170,11 @@ function knotList(c) {
   });
   return groups.map((g) => `<span>${g.n > 1 ? g.n + "×" : ""}${g.lab}${g.d && g.d !== "U" ? " " + g.d : ""}${g.p != null ? " · " + cm(g.p) : ""}</span>`).join("");
 }
-export function cordTip(Q, e) {
+export function cordTip(_Q: Quipu, e: Entrada) {
   const c = e.cord;
   return `${(c.c || []).slice(0, 3).map((k) => `<span class="sw" style="background:${cssOf(k)}"></span>`).join("")}<b>${c.v == null ? "vacío" : c.v}</b><i>${esc(cordWhere(e))}${c.ln ? " · " + cm(c.ln) : ""}</i>`;
 }
-export function showCord(Q, e) {
+export function showCord(Q: Quipu, e: Entrada) {
   const c = e.cord, box = $("#cordcard");
   if (!box) return;
   box.hidden = false;
@@ -177,8 +184,8 @@ export function showCord(Q, e) {
       <dt>Color</dt><dd>${(c.c || []).map((k) => `<span class="sw" style="background:${cssOf(k)}"></span>`).join("")}${esc(colorText(c))}</dd>
       <dt>Largo</dt><dd>${c.ln ? cm(c.ln) : "sin registro · se dibuja de " + cm(Math.round(e.len))}</dd>
       <dt>Torsión</dt><dd>${c.tw || "sin registro"}</dd>
-      <dt>Fibra</dt><dd>${esc(FIBER[c.fb] || c.fb || "sin registro")}</dd>
-      <dt>Punta</dt><dd>${esc(TERM[c.te] || c.te || "sin registro")}</dd>
+      <dt>Fibra</dt><dd>${esc((c.fb && FIBER[c.fb]) || c.fb || "sin registro")}</dd>
+      <dt>Punta</dt><dd>${esc((c.te && TERM[c.te]) || c.te || "sin registro")}</dd>
       ${c.at ? `<dt>Amarre</dt><dd>${c.at === "V" ? "verso (por detrás)" : c.at === "R" ? "recto (por delante)" : esc(c.at)}</dd>` : ""}
       ${(c.s || []).length ? `<dt>Subsidiarias</dt><dd>${c.s.length}</dd>` : ""}
     </dl>
@@ -194,7 +201,7 @@ export function showCord(Q, e) {
 
 // ---------------------------------------------------------------- buscador del corpus
 function renderList() {
-  const q = $("#q").value.trim().toLowerCase(), f = grafo.filter;
+  const q = $<HTMLInputElement>("#q").value.trim().toLowerCase(), f = grafo.filter;
   grafo.query = q; grafo.dirty = true;
   const items = S.DATA.records.filter((r) => {
     if (r.k !== "QU1001") { if (f === "validados" && !isValid(r)) return false; if (f === "evaluados" && !r.m) return false; }
@@ -202,12 +209,12 @@ function renderList() {
   });
   $("#records").innerHTML = items.slice(0, 200).map((r) => `<li><button type="button" data-k="${esc(r.k)}">
       <span class="nm">${esc(r.k === "QU1001" ? "Huánuco 1549" : nameOf(r))}</span><span class="sc">${r.m ? fmt(r.m.score, 2) : ""}</span>
-      <i>${FINAL[r.kh] ? "candidato condicional · " : ""}${esc(r.prov || (r.k === "QU1001" ? "pieza de referencia" : "sin procedencia"))}</i></button></li>`).join("")
+      <i>${FINAL[r.kh || ""] ? "candidato condicional · " : ""}${esc(r.prov || (r.k === "QU1001" ? "pieza de referencia" : "sin procedencia"))}</i></button></li>`).join("")
     + (items.length > 200 ? `<li class="empty">${items.length - 200} más: escribe para buscar.</li>` : "") + (!items.length ? `<li class="empty">Sin resultados.</li>` : "");
 }
 
 // ---------------------------------------------------------------- visita guiada
-const TOUR = [
+const TOUR: { v: Vista; i?: number; k?: string; compare?: boolean; t: string; p: string; link?: [string, string] }[] = [
   { v: "sala", i: 0, t: "La pieza de referencia", p: "El quipu de Huánuco, leído en 1549 y reconstruido hoy. Buscamos su firma en todo el corpus." },
   { v: "sala", i: 1, t: "KH0494 · Incahuasi", p: "El candidato más firme: supera 2.000 mezclas al azar y se parece más a Huánuco que a sus variantes." },
   { v: "quipu", k: "KH0494", t: "Cada cuerda, como fue registrada", p: "Largo, nudos y torsión salen de los datos. Pasa el cursor: las cuerdas se mueven. Toca una para leerla." },
@@ -215,12 +222,12 @@ const TOUR = [
   { v: "cosmos", t: "Todo el corpus", p: "Cada punto es un quipu, unido a su procedencia; los enlaces rojos llegan a Huánuco, más cortos cuanto más se parece. El patrón aparece en muchos." },
   { v: "cosmos", t: "Lo que no afirmamos", p: "Ninguno resiste todas las pruebas. Parecido no es traducción.", link: ["/validacion", "Ver las pruebas"] },
 ];
-function showTour(i) {
+function showTour(i: number) {
   const box = $("#tour");
   if (i < 0 || i >= TOUR.length) { box.hidden = true; return; }
   const st = TOUR[i];
-  if (st.v === "sala") { if (S.view !== "sala") API.toSala(st.i); else API.salaGo(st.i); }
-  else if (st.v === "quipu") { setPressed("#tg-compare", !!st.compare); S.busy = false; const r = byKey(st.k); r && API.openRecord(r, { keepFocus: true, direct: S.view === "quipu" }); }
+  if (st.v === "sala") { if (S.view !== "sala") API.toSala(st.i); else API.salaGo(st.i ?? 0); }
+  else if (st.v === "quipu") { setPressed("#tg-compare", !!st.compare); S.busy = false; const r = byKey(st.k || ""); r && API.openRecord(r, { keepFocus: true, direct: S.view === "quipu" }); }
   else if (S.view !== "cosmos") API.toCosmos();
   box.innerHTML = `<div class="prog"><i style="width:${((i + 1) / TOUR.length) * 100}%"></i></div><h2 id="tour-h">${esc(st.t)}</h2><p>${esc(st.p)}${st.link ? ` <a href="${st.link[0]}">${esc(st.link[1])} ↗</a>` : ""}</p>
     <div class="row"><span class="n">${i + 1} / ${TOUR.length}</span>
@@ -243,13 +250,13 @@ function legendHtml() {
 }
 
 // ---------------------------------------------------------------- vistas
-export function onView(v) {
-  const names = { sala: ["Sala de quipus", "Buscador de Huánuco"], quipu: ["", ""], cosmos: ["Todo el corpus", `${S.DATA.records.length - 1} registros`] };
+export function onView(v: Vista) {
+  const names: Record<Vista, [string, string]> = { sala: ["Sala de quipus", "Buscador de Huánuco"], quipu: ["", ""], cosmos: ["Todo el corpus", `${S.DATA.records.length - 1} registros`] };
   $("#room").hidden = v === "quipu";
   $("#room").classList.remove("out"); clearTimeout(roomTimer); roomTimer = setTimeout(() => { const r = $("#room"); r && r.classList.add("out"); }, 4500);
   if (v !== "quipu") { $("#room-t").textContent = names[v][0]; $("#room-s").textContent = names[v][1]; }
   $("#back").hidden = v === "sala";
-  $("#back").lastChild.textContent = v === "cosmos" ? " Sala" : S.from === "cosmos" ? " Corpus" : " Sala";
+  $("#back").lastChild!.textContent = v === "cosmos" ? " Sala" : S.from === "cosmos" ? " Corpus" : " Sala";
   $("#finder").hidden = v !== "cosmos";
   $("#dots").hidden = v !== "sala";
   if (v !== "quipu") closeDrawer();
@@ -265,21 +272,21 @@ export function closeTop() {
   return false;
 }
 
-export function init(api) {
+export function init(api: ApiSala) {
   API = api;
   // puntos de la sala
-  $("#dots").innerHTML = sala.pieces.map((p, i) => `<button type="button" aria-label="${esc(p.rec.k === "QU1001" ? "Huánuco 1549" : nameOf(p.rec))}" class="${p.kind}"></button>`).join("") + `<button type="button" aria-label="Todo el corpus" class="door"></button>`;
-  $("#dots").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) api.salaGo([...$("#dots").children].indexOf(b)); });
-  document.addEventListener("sala:pieza", (e) => { if (S.view === "sala") showSalaCartela(e.detail); }, { signal: S.ctrl.signal });
+  $("#dots").innerHTML = sala.pieces.map((p) => `<button type="button" aria-label="${esc(p.rec.k === "QU1001" ? "Huánuco 1549" : nameOf(p.rec))}" class="${p.kind}"></button>`).join("") + `<button type="button" aria-label="Todo el corpus" class="door"></button>`;
+  $("#dots").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>("button"); if (b) api.salaGo([...$("#dots").children].indexOf(b)); });
+  document.addEventListener("sala:pieza", (e) => { if (S.view === "sala") showSalaCartela((e as CustomEvent<number>).detail); }, { signal: S.ctrl.signal });
   $("#cartela").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-act]"); if (!b) return;
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-act]"); if (!b) return;
     if (b.dataset.act === "abrir") api.openRecord(sala.pieces[Math.round(sala.target)].rec);
     else if (b.dataset.act === "corpus") api.toCosmos();
     else if (b.dataset.act === "mas") ($("#cajon").hidden ? openDrawer() : closeDrawer());
   });
   $("#back").addEventListener("click", () => (S.view === "cosmos" ? api.toSala() : api.back()));
   // dock
-  const toggle = (id, fn) => $(id).addEventListener("click", () => { setPressed(id, !pressed(id)); fn(); });
+  const toggle = (id: string, fn: () => void) => $(id).addEventListener("click", () => { setPressed(id, !pressed(id)); fn(); });
   toggle("#tg-compare", api.rerender);
   toggle("#tg-groups", api.rerender);
   toggle("#tg-motion", () => req());
@@ -291,18 +298,18 @@ export function init(api) {
     $("#info").setAttribute("aria-expanded", String(!p.hidden));
   });
   $("#calidad").addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-q]"); if (!b) return;
-    S.quality = b.dataset.q; store("q:calidad", S.quality); renderQualityPicker(); api.rerender();
+    const b = (e.target as HTMLElement).closest<HTMLElement>("button[data-q]"); if (!b) return;
+    S.quality = b.dataset.q as Calidad; store("q:calidad", S.quality); renderQualityPicker(); api.rerender();
   });
   // buscador del corpus
   renderList();
   $("#q").addEventListener("input", renderList);
   document.querySelectorAll("#finder .chips .pill").forEach((b) => b.addEventListener("click", () => {
-    grafo.filter = b.dataset.f; grafo.dirty = true;
+    grafo.filter = (b as HTMLElement).dataset.f || "validados"; grafo.dirty = true;
     document.querySelectorAll("#finder .chips .pill").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     renderList();
   }));
-  $("#records").addEventListener("click", (e) => { const b = e.target.closest("button[data-k]"); if (!b) return; const r = S.DATA.records.find((x) => x.k === b.dataset.k); r && api.openRecord(r); });
+  $("#records").addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>("button[data-k]"); if (!b) return; const r = S.DATA.records.find((x) => x.k === b.dataset.k); r && api.openRecord(r); });
   if (RM.matches) setPressed("#tg-motion", false);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.activeElement !== S.renderer.domElement && closeTop()) e.preventDefault(); }, { signal: S.ctrl.signal });
 }

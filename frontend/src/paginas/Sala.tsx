@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import Encabezado from "../componentes/Encabezado";
 import hud from "../museo/hud.html?raw";
 import "../estilos/museo.css";
-import { iniciar, destruir } from "../museo/main.js";
+import { iniciar, destruir } from "../museo/main";
 
 // La sala de quipus: el motor 3D (three.js) se monta sobre la interfaz fija de hud.html.
 export default function Sala() {

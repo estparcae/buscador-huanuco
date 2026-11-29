@@ -8,22 +8,28 @@
 //  · `tangent` = dirección del cabo (el eje girado por el ángulo de hélice): el brillo anisótropo corre por el hilo;
 //  · `aRope` = (fila de la cuerda en la textura de física, posición 0–1 a lo largo, nodos, surco 0–1).
 import * as THREE from "three";
-import { S, U, hash, rgbOf, LONG, SRGB } from "./estado.js";
+import { hash, rgbOf, LONG, SRGB } from "./estado";
+import type { ComoNudos, Cuerda, Entrada, Fila, InfoCuerda, Quipu, Registro, Rope, Stats } from "./tipos";
+
+type Q = { seg: number; radial: number; lobes: number };
+type Instancia = [THREE.Matrix4, THREE.Color, number[]];
+type Shader = THREE.WebGLProgramParametersWithUniforms;
+type Extra = ((sh: Shader) => void) & { key?: string };
 
 const TAU = Math.PI * 2;
 export const PITCH = 0.7, CORD_R = 0.12, PC_R = 0.24, STEP = 0.62;
 const PLY_ANGLE = 0.52; // ángulo del cabo respecto al eje de la cuerda (rad)
 export const DOWN = new THREE.Vector3(0, -1, 0);
 
-export const QUALITY = {
+export const QUALITY: Record<string, { seg: number; radial: number; lobes: number; budget: number }> = {
   sala: { seg: 1.2, radial: 6, lobes: 0, budget: 70000 },
   bajo: { seg: 2, radial: 6, lobes: 0.16, budget: 140000 },
   medio: { seg: 3.5, radial: 8, lobes: 0.2, budget: 240000 },
   alto: { seg: 6, radial: 8, lobes: 0.22, budget: 340000 },
 };
 
-class Acc {
-  constructor() { this.pos = []; this.col = []; this.uv = []; this.tan = []; this.rope = []; this.idx = []; this.n = 0; }
+export class Acc {
+  pos: number[] = []; col: number[] = []; uv: number[] = []; tan: number[] = []; rope: number[] = []; idx: number[] = []; n = 0;
   geometry() {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(this.pos, 3));
@@ -39,7 +45,7 @@ class Acc {
 }
 const _P = new THREE.Vector3(), _n = new THREE.Vector3(), _c = new THREE.Vector3(), _f = new THREE.Vector3();
 // row: fila de física (−1 = fija); K: nodos de esa fila.
-export function plyTube(acc, curve, len, R, cols, handed, q, row = -1, K = 2) {
+export function plyTube(acc: Acc, curve: THREE.Curve<THREE.Vector3>, len: number, R: number, cols: THREE.Color[], handed: number, q: Q, row = -1, K = 2) {
   const N = Math.max(3, Math.ceil(len * q.seg)), M = q.radial;
   const fr = curve.computeFrenetFrames(N, false), base = acc.n, nc = cols.length;
   const ca = Math.cos(PLY_ANGLE), sa = Math.sin(PLY_ANGLE) * handed;
@@ -74,18 +80,18 @@ export function plyTube(acc, curve, len, R, cols, handed, q, row = -1, K = 2) {
 }
 
 // Normales de fibra: estrías inclinadas al revés que el cabo (dentro de un cabo S las fibras van en Z).
-const FIBER_TEX = {};
+const FIBER_TEX: Record<number, THREE.CanvasTexture> = {};
 export function fiberNormal(handed = 1) {
   if (FIBER_TEX[handed]) return FIBER_TEX[handed];
   const W = 256, H = 64, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-  const ctx = cv.getContext("2d"), img = ctx.createImageData(W, H), hgt = new Float32Array(W * H);
+  const ctx = cv.getContext("2d")!, img = ctx.createImageData(W, H), hgt = new Float32Array(W * H);
   const sl = -handed * 0.55; // contra-torsión
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const a = (x + sl * y * (W / H) * 0.25);
     hgt[y * W + x] = Math.sin(a * 0.42) * 0.35 + Math.sin(a * 1.31 + y * 0.2) * 0.15 + (Math.random() - 0.5) * 0.4;
   }
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const h = (xx, yy) => hgt[((yy + H) % H) * W + ((xx + W) % W)];
+    const h = (xx: number, yy: number) => hgt[((yy + H) % H) * W + ((xx + W) % W)];
     const dx = (h(x + 1, y) - h(x - 1, y)) * 0.7, dy = (h(x, y + 1) - h(x, y - 1)) * 0.7;
     const l = Math.hypot(dx, dy, 1), i = (y * W + x) * 4;
     img.data[i] = (-dx / l * 0.5 + 0.5) * 255; img.data[i + 1] = (-dy / l * 0.5 + 0.5) * 255; img.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; img.data[i + 3] = 255;
@@ -116,26 +122,26 @@ const PROJECT = `
   mvPosition.xyz += ropeD();
   mvPosition = modelViewMatrix * mvPosition;
   gl_Position = projectionMatrix * mvPosition;`;
-function injectRope(sh, rope) {
+function injectRope(sh: Shader, rope: Rope) {
   sh.uniforms.uRope = rope.uRope; sh.uniforms.uRopeOn = rope.uRopeOn;
   sh.vertexShader = ROPE_GLSL + "\n" + sh.vertexShader.replace("#include <project_vertex>", PROJECT);
 }
 // Material con física y despliegue (plano de recorte); también su material de profundidad para las sombras.
-export function withRope(m, rope, extra) {
+export function withRope<M extends THREE.Material>(m: M, rope: Rope, extra?: Extra | null): M {
   m.clippingPlanes = [rope.clip];
   const prev = m.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => { injectRope(sh, rope); extra && extra(sh); prev && prev.call(m, sh, r); };
   m.customProgramCacheKey = () => "rope" + (extra ? "+" + extra.key : "");
   return m;
 }
-export function ropeDepth(rope) {
+export function ropeDepth(rope: Rope) {
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   return withRope(d, rope);
 }
 
 // Brillo de fibra (C1 + C2): anisotropía por el cabo, un segundo lóbulo teñido (Kajiya-Kay; fórmula de
 // Scthe/WebFX, MIT) y el surco entre cabos, que apaga tanto el difuso como el especular.
-const FIBER_FRAG = (sh) => {
+const FIBER_FRAG: Extra = (sh: Shader) => {
   sh.uniforms.uShift2 = { value: -0.18 }; sh.uniforms.uExp2 = { value: 26 }; sh.uniforms.uSpec2 = { value: 0.55 };
   sh.vertexShader = sh.vertexShader.replace("void main() {", "varying float vGroove;\nvoid main() {\n  vGroove = aRope.w;");
   sh.fragmentShader = "uniform float uShift2; uniform float uExp2; uniform float uSpec2; varying float vGroove;\n" +
@@ -162,8 +168,8 @@ const FIBER_FRAG = (sh) => {
       #endif`);
 };
 FIBER_FRAG.key = "fiber";
-export const fiberKind = (fb) => (["A", "L", "CL", "AH", "W", "H"].includes(fb) ? "camelid" : "cotton");
-export function fiberMaterial(kind, rope, ghost = false, handed = 1) {
+export const fiberKind = (fb: string | null | undefined) => (["A", "L", "CL", "AH", "W", "H"].includes(fb || "") ? "camelid" : "cotton");
+export function fiberMaterial(kind: string, rope: Rope, ghost = false, handed = 1) {
   const camelid = kind === "camelid";
   const m = new THREE.MeshPhysicalMaterial({
     vertexColors: true, roughness: camelid ? 0.62 : 0.82, metalness: 0,
@@ -176,7 +182,7 @@ export function fiberMaterial(kind, rope, ghost = false, handed = 1) {
 }
 
 // ---------------------------------------------------------------- nudos
-const KG = {};
+const KG: Record<string, THREE.BufferGeometry> = {};
 export function knotGeos() {
   if (KG.simple) return KG;
   KG.simple = new THREE.TorusKnotGeometry(0.13, 0.065, 72, 8, 2, 3).rotateX(Math.PI / 2).scale(1, 1.25, 1);
@@ -185,18 +191,19 @@ export function knotGeos() {
   KG.loop = new THREE.TorusGeometry(PC_R + 0.08, 0.07, 8, 20);
   return KG;
 }
-export const isKnotGeo = (g) => Object.values(KG).includes(g);
-class Helix extends THREE.Curve {
-  constructor(turns) { super(); this.t = turns; }
-  getPoint(u, out = new THREE.Vector3()) { const a = u * this.t * TAU; return out.set(Math.cos(a) * 0.15, (u - 0.5) * this.t * 0.16, Math.sin(a) * 0.15); }
+export const isKnotGeo = (g: THREE.BufferGeometry) => Object.values(KG).includes(g);
+class Helix extends THREE.Curve<THREE.Vector3> {
+  t: number;
+  constructor(turns: number) { super(); this.t = turns; }
+  getPoint(u: number, out = new THREE.Vector3()) { const a = u * this.t * TAU; return out.set(Math.cos(a) * 0.15, (u - 0.5) * this.t * 0.16, Math.sin(a) * 0.15); }
 }
-function longGeo(n) { const k = "long" + n; return (KG[k] ||= new THREE.TubeGeometry(new Helix(n), n * 18, 0.058, 6, false)); }
+function longGeo(n: number) { const k = "long" + n; return (KG[k] ||= new THREE.TubeGeometry(new Helix(n), n * 18, 0.058, 6, false)); }
 
 // ---------------------------------------------------------------- forma
 // La cuerda principal: una curva suave y sinuosa (convención), con sus extremos sueltos.
-function primaryCurve(rec, width) {
+function primaryCurve(rec: Registro, width: number) {
   const ph1 = hash(rec.k, 91) * TAU, ph2 = hash(rec.k, 92) * TAU, amp = Math.min(4, 1.2 + width * 0.03);
-  const y = (x) => -Math.sin(Math.PI * Math.min(1, Math.max(0, x / width))) * amp * 0.9 + Math.sin(x * 0.045 + ph1) * amp * 0.35 + Math.sin(x * 0.11 + ph2) * 0.4;
+  const y = (x: number) => -Math.sin(Math.PI * Math.min(1, Math.max(0, x / width))) * amp * 0.9 + Math.sin(x * 0.045 + ph1) * amp * 0.35 + Math.sin(x * 0.11 + ph2) * 0.4;
   const pts = []; const n = Math.max(12, Math.ceil(width / 4));
   for (let i = 0; i <= n; i++) { const x = (i / n) * width; pts.push(new THREE.Vector3(x, y(x), Math.sin(x * 0.07 + ph2) * 0.6)); }
   const c = new THREE.CatmullRomCurve3(pts);
@@ -204,7 +211,7 @@ function primaryCurve(rec, width) {
 }
 // Una colgante: arranca perpendicular a la principal, se abre en abanico hacia los extremos y cae con gravedad;
 // la ondulación y el rizo de la punta son convenciones con semilla por cuerda (siempre la misma forma).
-function pendantCurve(top, len, seed, fan, kind, dir) {
+function pendantCurve(top: THREE.Vector3, len: number, seed: string, fan: number, kind: string, dir: THREE.Vector3) {
   const pts = [top.clone()];
   const n = Math.max(4, Math.min(10, Math.ceil(len / 5)));
   let ang = kind === "top" ? Math.PI : kind === "sub" ? Math.atan2(dir.x, -dir.y) : fan;
@@ -223,15 +230,15 @@ function pendantCurve(top, len, seed, fan, kind, dir) {
 }
 
 const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s3 = new THREE.Vector3(), _t = new THREE.Vector3();
-function placeKnots(K, cord, curve, len, color, row, nodes) {
-  const at = (s, type, mirror, geoKey) => {
+function placeKnots(K: Record<string, Instancia[]>, cord: Cuerda, curve: THREE.Curve<THREE.Vector3>, len: number, color: THREE.Color, row: number, nodes: number): ComoNudos {
+  const at = (s: number, type: string, mirror: boolean, geoKey?: string) => {
     const u = Math.max(0.02, Math.min(0.99, s / len));
     curve.getPointAt(u, _P); curve.getTangentAt(u, _t);
     _q.setFromUnitVectors(DOWN, _t.normalize());
     (K[geoKey || type] ||= []).push([new THREE.Matrix4().compose(_P.clone(), _q.clone(), new THREE.Vector3(mirror ? -1 : 1, 1, 1)), color, [row, u, nodes, 1]]);
   };
-  const stack = {};
-  const slot = (key, base, size) => { const off = stack[key] || 0; stack[key] = off + size; return base + off + size / 2; };
+  const stack: Record<string, number> = {};
+  const slot = (key: string, base: number, size: number) => { const off = stack[key] || 0; stack[key] = off + size; return base + off + size / 2; };
   const kn = cord.kn || [];
   if (kn.length) {
     kn.forEach(([type, d, vt, turns, pos]) => {
@@ -256,8 +263,8 @@ function placeKnots(K, cord, curve, len, color, row, nodes) {
   return "desde el valor";
 }
 
-export function labelTexture(text, bg, fg = "#fff") {
-  const cv = document.createElement("canvas"), ctx = cv.getContext("2d");
+export function labelTexture(text: string, bg: string, fg = "#fff") {
+  const cv = document.createElement("canvas"), ctx = cv.getContext("2d")!;
   ctx.font = "700 44px Inter, sans-serif";
   const w = Math.max(60, Math.ceil(ctx.measureText(text).width) + 28); cv.width = w; cv.height = 60;
   ctx.font = "700 44px Inter, sans-serif"; ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(0, 0, w, 60, 14); ctx.fill();
@@ -265,18 +272,18 @@ export function labelTexture(text, bg, fg = "#fff") {
   const t = new THREE.CanvasTexture(cv); t.colorSpace = SRGB;
   return { t, aspect: w / 60 };
 }
-export const nodesFor = (len) => Math.max(5, Math.min(14, Math.round(4 + len / 4)));
+export const nodesFor = (len: number) => Math.max(5, Math.min(14, Math.round(4 + len / 4)));
 
 // ---------------------------------------------------------------- construcción
 // opts: { calidad: "sala"|"bajo"|"medio"|"alto", rope: { uRope, uRopeOn, clip }, rowBase }
 // Devuelve { rec, group, entries, pick, xs, lo, hi, width, stats, defLen, rows }.
-export function buildQuipu(rec, opts) {
+export function buildQuipu(rec: Registro, opts: { calidad: string; rope: Rope; rowBase?: number }): Quipu {
   const rope = opts.rope, physics = opts.calidad !== "sala";
   const g = new THREE.Group();
-  const known = rec.cords.map((c) => c.ln).filter(Boolean).sort((a, b) => a - b);
-  const defLen = known.length ? known[Math.floor(known.length / 2)] : 28;
-  const lenOf = (c, fb) => Math.max(1.5, Math.min(140, c.ln || fb));
-  const xs = []; let x = 0, prev = null;
+  const known = rec.cords.map((c) => c.ln).filter((v): v is number => !!v).sort((a, b) => a - b);
+  const defLen: number = known.length ? known[Math.floor(known.length / 2)]! : 28;
+  const lenOf = (c: Cuerda, fb: number) => Math.max(1.5, Math.min(140, c.ln || fb));
+  const xs: number[] = []; let x = 0, prev: number | null = null;
   rec.cords.forEach((c, i) => {
     if (prev !== null && c.g !== prev) { const sp = rec.cords[i - 1].sp; x += STEP + (sp == null ? 1.6 : Math.max(0.5, Math.min(10, sp))); }
     else if (i) x += STEP;
@@ -284,7 +291,7 @@ export function buildQuipu(rec, opts) {
   });
   const width = Math.max(2, x);
   let total = 0;
-  const walk = (c, fb) => { const l = lenOf(c, fb); total += l; (c.s || []).forEach((s) => walk(s, l * 0.7)); };
+  const walk = (c: Cuerda, fb: number): void => { const l = lenOf(c, fb); total += l; (c.s || []).forEach((s) => walk(s, l * 0.7)); };
   rec.cords.forEach((c) => walk(c, defLen));
   const Q0 = QUALITY[opts.calidad] || QUALITY.medio;
   const seg = Math.max(0.8, Math.min(Q0.seg, Q0.budget / (total * (Q0.radial + 1))));
@@ -292,20 +299,22 @@ export function buildQuipu(rec, opts) {
   const pcur = primaryCurve(rec, width);
 
   const accs = { cotton: new Acc(), camelid: new Acc(), ghost: new Acc() };
-  const K = {}; const loops = []; const fray = []; const marks = { q: [], z: [] };
-  const entries = [], rows = [];
-  const stats = { len: 0, lenKnown: 0, fiber: {}, term: {}, knotsReg: 0, knotsVal: 0, missing: 0, minY: 0, maxAbsX: 0 };
+  const K: Record<string, Instancia[]> = {}; const loops: [number, number, THREE.Color][] = [];
+  const fray: [THREE.Vector3, THREE.Vector3, THREE.Color, number, number][] = [];
+  const marks: Record<"q" | "z", [THREE.Vector3, number, number][]> = { q: [], z: [] };
+  const entries: Entrada[] = [], rows: Fila[] = [];
+  const stats: Stats = { len: 0, lenKnown: 0, fiber: {}, term: {}, knotsReg: 0, knotsVal: 0, missing: 0, minY: 0, maxAbsX: 0 };
   const pc = rec.pc || {};
 
-  const addCord = (c, top, len, kind, depth, info, dir, fan, parentRow, parentU) => {
+  const addCord = (c: Cuerda, top: THREE.Vector3, len: number, kind: string, depth: number, info: InfoCuerda, dir: THREE.Vector3, fan: number, parentRow: number, parentU: number): void => {
     const curve = pendantCurve(top, len, (rec.k || "") + ":" + info.path, fan, kind, dir);
     const row = physics ? rows.length + (opts.rowBase || 0) : -1, nodes = nodesFor(len);
     if (physics) {
-      const rest = []; for (let k = 0; k < nodes; k++) rest.push(curve.getPointAt(k / (nodes - 1)));
+      const rest: THREE.Vector3[] = []; for (let k = 0; k < nodes; k++) rest.push(curve.getPointAt(k / (nodes - 1)));
       rows.push({ rest, len, parent: parentRow, parentU, top: kind === "top" });
     }
     const handed = (c.tw || pc.tw || "S") === "Z" ? -1 : 1;
-    const base = (c.c || []).map(rgbOf).filter(Boolean);
+    const base = (c.c || []).map(rgbOf).filter((c): c is THREE.Color => !!c);
     const cols = base.length ? base : [new THREE.Color().setRGB(0.55, 0.53, 0.5, SRGB)];
     const ghost = c.v == null;
     const acc = ghost ? accs.ghost : accs[fiberKind(c.fb)];
@@ -362,7 +371,7 @@ export function buildQuipu(rec, opts) {
   const pcCol = rec.k === "QU1001" ? new THREE.Color().setRGB(0.55, 0.12, 0.2, SRGB)
     : fiberKind(pc.fb) === "camelid" ? new THREE.Color().setRGB(0.45, 0.31, 0.2, SRGB) : new THREE.Color().setRGB(0.8, 0.72, 0.58, SRGB);
   const extra = Math.max(6, Math.min(40, ((pc.ln || 0) - width) / 2));
-  const tail = (sgn) => { const p0 = pcur.curve.getPointAt(sgn < 0 ? 0 : 1), pts = [p0]; let a = sgn < 0 ? Math.PI : 0, p = p0.clone(); const ph = hash(rec.k, sgn < 0 ? 61 : 62);
+  const tail = (sgn: number) => { const p0 = pcur.curve.getPointAt(sgn < 0 ? 0 : 1), pts = [p0]; let a = sgn < 0 ? Math.PI : 0, p = p0.clone(); const ph = hash(rec.k, sgn < 0 ? 61 : 62);
     for (let i = 1; i <= 8; i++) { a += sgn * (0.25 + ph * 0.25); p = p.clone().add(new THREE.Vector3(Math.cos(a), Math.sin(a) * 0.9, 0).multiplyScalar(extra / 8)); pts.push(p); } return pts; };
   const L = tail(-1).reverse().concat(pcur.curve.getPoints(Math.max(24, Math.ceil(width / 2))).slice(1, -1), tail(1));
   const pcCurve = new THREE.CatmullRomCurve3(L, false, "centripetal"), pacc = new Acc(), pcLen = pcCurve.getLength();
@@ -398,7 +407,7 @@ export function buildQuipu(rec, opts) {
     const ra = new Float32Array(loops.length * 4).fill(-1);
     im.geometry.setAttribute("aRope", new THREE.InstancedBufferAttribute(ra, 4));
     loops.forEach(([lx, ly, c], i) => { im.setMatrixAt(i, _m4.makeRotationY(Math.PI / 2).setPosition(lx, ly, 0)); im.setColorAt(i, c); });
-    im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; im.castShadow = true; im.customDepthMaterial = kdepth; im.computeBoundingSphere();
+    im.instanceMatrix.needsUpdate = true; im.instanceColor!.needsUpdate = true; im.castShadow = true; im.customDepthMaterial = kdepth; im.computeBoundingSphere();
     g.add(im);
   }
   // Fibras de las puntas.

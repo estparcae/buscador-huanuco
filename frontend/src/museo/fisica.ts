@@ -4,10 +4,11 @@
 // desarma: el viento la mece y el puntero la aparta. El desplazamiento de cada nodo respecto al reposo va a una
 // textura que el vertex shader interpola (quipu3d.js → ROPE_GLSL).
 import * as THREE from "three";
-import { S, req, motion } from "./estado.js";
+import { req, motion } from "./estado";
+import type { Fila, Rope } from "./tipos";
 
 const KMAX = 16;
-export function createRope() {
+export function createRope(): Rope {
   const data = new Float32Array(KMAX * 4 * 4);
   const tex = new THREE.DataTexture(data, KMAX, 4, THREE.RGBAFormat, THREE.FloatType);
   tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.needsUpdate = true;
@@ -18,7 +19,7 @@ export function createRope() {
 }
 
 // rows: [{ rest: Vector3[], len, parent, parentU, top }] en coordenadas del grupo del quipu.
-export function startSim(rope, rows, offset) {
+export function startSim(rope: Rope, rows: Fila[], offset: THREE.Vector3) {
   const R = rows.length;
   if (!R) { rope.sim = null; rope.uRopeOn.value = 0; return; }
   const h = Math.max(4, R);
@@ -28,11 +29,11 @@ export function startSim(rope, rows, offset) {
   tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.needsUpdate = true;
   rope.uRope.value = tex;
   const K = new Int32Array(R), start = new Int32Array(R + 1);
-  rows.forEach((r, i) => { K[i] = r.rest.length; start[i + 1] = start[i] + K[i]; });
+  rows.forEach((r: Fila, i: number) => { K[i] = r.rest.length; start[i + 1] = start[i] + K[i]; });
   const n = start[R];
   const rest = new Float32Array(n * 3), pos = new Float32Array(n * 3), prv = new Float32Array(n * 3), seg = new Float32Array(n), stiff = new Float32Array(n);
-  rows.forEach((r, i) => {
-    r.rest.forEach((p, k) => {
+  rows.forEach((r: Fila, i: number) => {
+    r.rest.forEach((p: THREE.Vector3, k: number) => {
       const j = start[i] + k;
       rest.set([p.x, p.y, p.z], j * 3); pos.set([p.x, p.y, p.z], j * 3); prv.set([p.x, p.y, p.z], j * 3);
       if (k) seg[j] = p.distanceTo(r.rest[k - 1]);
@@ -44,10 +45,10 @@ export function startSim(rope, rows, offset) {
   rope.sim = { rows, R, K, start, n, rest, pos, prv, seg, stiff, data, offset: offset.clone(), awake: 90, t: 0, push: null };
   rope.uRopeOn.value = 1;
 }
-export function stopSim(rope) { rope.sim = null; rope.uRopeOn.value = 0; }
+export function stopSim(rope: Rope) { rope.sim = null; rope.uRopeOn.value = 0; }
 
 // Desplazamiento interpolado de una fila en u (para fijar las subsidiarias a su madre).
-function dispAt(sim, row, u, out) {
+function dispAt(sim: NonNullable<Rope["sim"]>, row: number, u: number, out: Float64Array) {
   const K = sim.K[row], f = u * (K - 1), i = Math.min(K - 2, Math.floor(f)), t = f - i, a = (sim.start[row] + i) * 3, b = a + 3;
   out[0] = (sim.pos[a] - sim.rest[a]) * (1 - t) + (sim.pos[b] - sim.rest[b]) * t;
   out[1] = (sim.pos[a + 1] - sim.rest[a + 1]) * (1 - t) + (sim.pos[b + 1] - sim.rest[b + 1]) * t;
@@ -55,14 +56,14 @@ function dispAt(sim, row, u, out) {
 }
 
 // El puntero: un rayo en coordenadas del grupo y su velocidad lateral (cm por cuadro).
-export function pushRope(rope, ray, vel, radius) {
+export function pushRope(rope: Rope, ray: THREE.Ray, vel: THREE.Vector3, radius: number) {
   if (!rope.sim) return;
   rope.sim.push = { o: ray.origin.clone().sub(rope.sim.offset), d: ray.direction.clone(), v: vel.clone(), r: radius, life: 2 };
   rope.sim.awake = 120;
 }
 
 const _d = new Float64Array(3);
-export function stepRope(rope, dt) {
+export function stepRope(rope: Rope, dt: number) {
   const sim = rope.sim;
   if (!sim) return false;
   const wind = motion();
@@ -125,7 +126,7 @@ export function stepRope(rope, dt) {
   }
   if (p && --p.life <= 0) sim.push = null;
   // 3) a la textura: desplazamiento respecto al reposo
-  const data = rope.uRope.value.image.data;
+  const data = rope.uRope.value.image.data as unknown as Float32Array;
   for (let r = 0; r < R; r++) {
     const s0 = start[r];
     for (let k = 0; k < K[r]; k++) {

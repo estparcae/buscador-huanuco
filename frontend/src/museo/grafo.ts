@@ -2,48 +2,53 @@
 // acomodo por fuerzas que se asienta solo, vecinos iluminados al pasar el cursor y nombres que aparecen al acercarse.
 // Nodos: cada registro (tamaño ∝ √cuerdas) y cada procedencia (anillo hueco, como una etiqueta).
 // Enlaces: registro → su procedencia; registro evaluado → Huánuco, con largo ∝ 1 − puntaje (más cerca, más parecido).
-import { S, $, esc, fmt, FINAL, isValid, nameOf, RM, store } from "./estado.js";
+import { S, $, esc, fmt, FINAL, isValid, nameOf, RM } from "./estado";
+import type { Rec, Resumen } from "./tipos";
 
-export const grafo = { nodes: [], links: [], view: { x: 0, y: 0, k: 1 }, hover: null, drag: null, alpha: 0, filter: "validados", query: "", on: false, dirty: true };
-let cv, ctx, dpr = 1, onOpen = null;
+type Clase = "ref" | "fin" | "val" | "ev" | "no" | "tag";
+interface Nodo { id: string; kind: Clase; x: number; y: number; vx: number; vy: number; r: number; label: string; nb: Nodo[]; rec?: Resumen; count?: number; fixed?: boolean }
+interface Enlace { s: Nodo; t: Nodo; d: number; k: number; ref?: boolean }
 
-const COL = { ref: "#e0577a", fin: "#d9b36c", val: "#d8d3cb", ev: "#7d7870", no: "#4a4641", tag: "#5f5a54" };
+export const grafo = { nodes: [] as Nodo[], links: [] as Enlace[], view: { x: 0, y: 0, k: 1 }, hover: null as Nodo | null, drag: null as Nodo | null, alpha: 0, filter: "validados", query: "", on: false, dirty: true, started: false };
+let cv: HTMLCanvasElement, ctx: CanvasRenderingContext2D, dpr = 1, onOpen: (r: Resumen) => void = () => {};
 
-export function buildGrafo(open) {
+const COL: Record<Clase, string> = { ref: "#e0577a", fin: "#d9b36c", val: "#d8d3cb", ev: "#7d7870", no: "#4a4641", tag: "#5f5a54" };
+
+export function buildGrafo(open: (r: Resumen) => void) {
   onOpen = open;
-  cv = $("#grafo"); ctx = cv.getContext("2d");
+  cv = $<HTMLCanvasElement>("#grafo"); ctx = cv.getContext("2d")!;
   const recs = S.DATA.records;
   const ev = recs.filter((r) => r.m && r.k !== "QU1001");
-  const smin = Math.min(...ev.map((r) => r.m.score)), smax = Math.max(...ev.map((r) => r.m.score));
-  const nodes = [], links = [], byProv = {};
-  const rnd = (i) => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
+  const smin = Math.min(...ev.map((r) => r.m!.score)), smax = Math.max(...ev.map((r) => r.m!.score));
+  const nodes: Nodo[] = [], links: Enlace[] = [], byProv: Record<string, Nodo> = {};
+  const rnd = (i: number) => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
   recs.forEach((r, i) => {
-    const kind = r.k === "QU1001" ? "ref" : FINAL[r.kh] ? "fin" : isValid(r) ? "val" : r.m ? "ev" : "no";
+    const kind: Clase = r.k === "QU1001" ? "ref" : FINAL[r.kh || ""] ? "fin" : isValid(r) ? "val" : r.m ? "ev" : "no";
     const a = rnd(i) * Math.PI * 2, d = 80 + rnd(i + 999) * 420;
     nodes.push({ id: r.k, rec: r, kind, x: kind === "ref" ? 0 : Math.cos(a) * d, y: kind === "ref" ? 0 : Math.sin(a) * d, vx: 0, vy: 0,
-      r: kind === "ref" ? 9 : 2.2 + Math.sqrt(r.n ?? r.cords.length) * 0.32, label: r.k === "QU1001" ? "Huánuco 1549" : nameOf(r), nb: [] });
+      r: kind === "ref" ? 9 : 2.2 + Math.sqrt(r.n) * 0.32, label: r.k === "QU1001" ? "Huánuco 1549" : nameOf(r), nb: [] });
   });
   const ref = nodes[recs.findIndex((r) => r.k === "QU1001")];
   ref.fixed = true;
   nodes.slice().forEach((n) => {
     if (n.kind === "ref") return;
-    const p = n.rec.prov;
+    const p = n.rec!.prov;
     if (p) {
-      if (!byProv[p]) { const t = { id: "prov:" + p, kind: "tag", x: n.x * 1.1, y: n.y * 1.1, vx: 0, vy: 0, r: 3.2, label: p, nb: [], count: 0 }; byProv[p] = t; nodes.push(t); }
-      byProv[p].count++;
+      if (!byProv[p]) { const t: Nodo = { id: "prov:" + p, kind: "tag", x: n.x * 1.1, y: n.y * 1.1, vx: 0, vy: 0, r: 3.2, label: p, nb: [], count: 0 }; byProv[p] = t; nodes.push(t); }
+      byProv[p]!.count!++;
       links.push({ s: n, t: byProv[p], d: 26, k: 0.08 });
     }
-    if (n.rec.m) {
-      const sim = (n.rec.m.score - smin) / (smax - smin);
+    if (n.rec!.m) {
+      const sim = (n.rec!.m.score - smin) / (smax - smin);
       links.push({ s: n, t: ref, d: 70 + (1 - sim) * 260, k: n.kind === "ev" ? 0.012 : 0.04, ref: true });
     }
   });
   // procedencias de un solo registro: sin nodo propio (ruido visual)
-  const keep = new Set(nodes.filter((n) => n.kind !== "tag" || n.count > 1));
+  const keep = new Set(nodes.filter((n) => n.kind !== "tag" || (n.count || 0) > 1));
   grafo.links = links.filter((l) => keep.has(l.s) && keep.has(l.t));
   grafo.nodes = [...keep];
   grafo.links.forEach((l) => { l.s.nb.push(l.t); l.t.nb.push(l.s); });
-  grafo.nodes.forEach((n) => { if (n.kind === "tag") n.r = 2.5 + Math.sqrt(n.count) * 0.9; });
+  grafo.nodes.forEach((n) => { if (n.kind === "tag") n.r = 2.5 + Math.sqrt(n.count || 0) * 0.9; });
   bind();
 }
 
@@ -76,25 +81,25 @@ function tick() {
 export function reheat(a = 0.6) { grafo.alpha = Math.max(grafo.alpha, a); }
 
 // ---------------------------------------------------------------- dibujo
-const visible = (n) => {
+const visible = (n: Nodo) => {
   if (n.kind === "tag" || n.kind === "ref") return true;
   const f = grafo.filter;
-  return f === "todos" || (f === "evaluados" && n.rec.m) || (f === "validados" && isValid(n.rec));
+  return f === "todos" || (f === "evaluados" && !!n.rec!.m) || (f === "validados" && isValid(n.rec!));
 };
 function resize() {
   dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr;
   grafo.dirty = true;
 }
-function toScreen(n) { const v = grafo.view; return [(n.x - v.x) * v.k + cv.clientWidth / 2, (n.y - v.y) * v.k + cv.clientHeight / 2]; }
-function toWorld(x, y) { const v = grafo.view; return [(x - cv.clientWidth / 2) / v.k + v.x, (y - cv.clientHeight / 2) / v.k + v.y]; }
+export function toScreen(n: Nodo) { const v = grafo.view; return [(n.x - v.x) * v.k + cv.clientWidth / 2, (n.y - v.y) * v.k + cv.clientHeight / 2]; }
+function toWorld(x: number, y: number) { const v = grafo.view; return [(x - cv.clientWidth / 2) / v.k + v.x, (y - cv.clientHeight / 2) / v.k + v.y]; }
 function draw() {
   const W = cv.clientWidth, H = cv.clientHeight, v = grafo.view, h = grafo.hover;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
   ctx.translate(W / 2, H / 2); ctx.scale(v.k, v.k); ctx.translate(-v.x, -v.y);
   const q = grafo.query.toLowerCase();
-  const match = (n) => q && (n.label || "").toLowerCase().includes(q) || (q && n.rec && [n.rec.kh, n.rec.qu, n.rec.prov].some((x) => x && x.toLowerCase().includes(q)));
+  const match = (n: Nodo): boolean => !!q && ((n.label || "").toLowerCase().includes(q) || (!!n.rec && [n.rec.kh, n.rec.qu, n.rec.prov].some((x) => !!x && x.toLowerCase().includes(q))));
   const hl = h ? new Set([h, ...h.nb]) : null;
   // enlaces
   ctx.lineWidth = 1 / v.k;
@@ -118,7 +123,7 @@ function draw() {
   ctx.textAlign = "center"; ctx.textBaseline = "top";
   for (const n of grafo.nodes) {
     const vis = visible(n), lit = hl ? hl.has(n) : false;
-    const always = n.kind === "ref" || n.kind === "fin" || (n.kind === "tag" && n.count >= 6);
+    const always = n.kind === "ref" || n.kind === "fin" || (n.kind === "tag" && (n.count || 0) >= 6);
     const show = lit || match(n) || (vis && (always ? v.k > 0.45 : n.kind === "tag" ? v.k > 1.1 : v.k > 1.8));
     if (!show) continue;
     const fs = (n.kind === "tag" ? 11 : n.kind === "ref" ? 13 : 11) / v.k;
@@ -134,7 +139,7 @@ export function frame() {
 }
 
 // ---------------------------------------------------------------- interacción
-function pick(x, y) {
+function pick(x: number, y: number): Nodo | null {
   const [wx, wy] = toWorld(x, y);
   let best = null, bd = Infinity;
   for (const n of grafo.nodes) {
@@ -146,7 +151,7 @@ function pick(x, y) {
 }
 function bind() {
   new ResizeObserver(resize).observe(cv); resize();
-  let pan = null, moved = false;
+  let pan: { x: number; y: number; vx: number; vy: number } | null = null, moved = false;
   cv.addEventListener("pointerdown", (e) => {
     cv.setPointerCapture(e.pointerId); moved = false;
     const n = pick(e.offsetX, e.offsetY);
@@ -161,8 +166,8 @@ function bind() {
     else if (n) tip(e, n);
   });
   cv.addEventListener("pointerup", (e) => {
-    const n = grafo.drag; grafo.drag = null; pan = null;
-    if (!moved) { const p = pick(e.offsetX, e.offsetY); if (p && p.rec) onOpen(p.rec); else if (p && p.kind === "tag") { grafo.query = p.label; grafo.dirty = true; $("#q").value = p.label; $("#q").dispatchEvent(new Event("input")); } }
+    grafo.drag = null; pan = null;
+    if (!moved) { const p = pick(e.offsetX, e.offsetY); if (p && p.rec) onOpen(p.rec); else if (p && p.kind === "tag") { grafo.query = p.label; grafo.dirty = true; $<HTMLInputElement>("#q").value = p.label; $("#q").dispatchEvent(new Event("input")); } }
   });
   cv.addEventListener("pointerleave", () => { grafo.hover = null; grafo.dirty = true; $("#tip").hidden = true; });
   cv.addEventListener("wheel", (e) => {
@@ -173,15 +178,15 @@ function bind() {
     grafo.dirty = true;
   }, { passive: false });
 }
-function tip(e, n) {
+function tip(e: PointerEvent, n: Nodo | null) {
   const t = $("#tip");
   if (!n) { t.hidden = true; return; }
   t.innerHTML = n.kind === "tag" ? `<b>${esc(n.label)}</b><i>${n.count} registros · toca para filtrar</i>`
-    : `<b>${esc(n.label)}</b><i>${esc(n.kind === "ref" ? "pieza de referencia" : n.rec.prov || "sin procedencia")}${n.rec.m ? " · puntaje " + fmt(n.rec.m.score, 2) : ""}</i>`;
+    : `<b>${esc(n.label)}</b><i>${esc(n.kind === "ref" ? "pieza de referencia" : n.rec!.prov || "sin procedencia")}${n.rec!.m ? " · puntaje " + fmt(n.rec!.m.score, 2) : ""}</i>`;
   t.hidden = false; t.style.left = Math.min(e.clientX, innerWidth - 300) + "px"; t.style.top = e.clientY + "px";
 }
 
-export function showGrafo(on) {
+export function showGrafo(on: boolean) {
   grafo.on = on;
   cv.hidden = !on;
   if (on) {
@@ -191,7 +196,7 @@ export function showGrafo(on) {
     grafo.dirty = true;
   }
 }
-export function focusNode(rec) {
+export function focusNode(rec: Rec) {
   const n = grafo.nodes.find((x) => x.rec === rec); if (!n) return;
   grafo.view.x = n.x; grafo.view.y = n.y; grafo.view.k = Math.max(grafo.view.k, 1.6); grafo.hover = n; grafo.dirty = true;
 }

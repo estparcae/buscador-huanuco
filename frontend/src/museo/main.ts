@@ -8,15 +8,24 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
-import { S, U, getFull, salaUrl, $, esc, fmt, RM, SRGB, ROLE_COLORS, ROLE_ORDER, FINAL, req, motion, flyCamera, stepTween, nameOf, byKey, announce, colorText, cssOf, store } from "./estado.js";
-import { buildQuipu, STEP, DOWN } from "./quipu3d.js";
-import { createRope, startSim, stopSim, stepRope, pushRope } from "./fisica.js";
-import { buildFluff, buildShells } from "./pelusa.js";
-import { grafo, buildGrafo, showGrafo, frame as grafoFrame, focusNode } from "./grafo.js";
-import { sala, buildSala, salaGo, salaCamera, salaPick, ensureBuilt, NICHE } from "./sala.js";
-import * as UI from "./ui.js";
+import { S, U, getFull, salaUrl, $, esc, RM, SRGB, ROLE_COLORS, ROLE_ORDER, req, motion, flyCamera, stepTween, nameOf, byKey, announce } from "./estado";
+import { buildQuipu, STEP } from "./quipu3d";
+import { createRope, startSim, stopSim, stepRope, pushRope } from "./fisica";
+import { buildFluff, buildShells } from "./pelusa";
+import { buildGrafo, showGrafo, frame as grafoFrame, focusNode } from "./grafo";
+import { sala, buildSala, salaGo, salaCamera, salaPick, ensureBuilt, type Etiqueta } from "./sala";
+import type { Entrada, Quipu, Rec, Registro, Rope, Vista } from "./tipos";
 
-const quipu = { scene: new THREE.Scene(), A: null, B: null, labels: [], rope: null, still: null, hover: null, sel: null, grow: 0, growTo: 0, fluff: null, shells: null, fluffAt: null, fps: [] };
+type Golpe = { Q: Quipu; e: Entrada };
+import * as UI from "./ui";
+
+const quipu = {
+  scene: new THREE.Scene(), A: null as Quipu | null, B: null as Quipu | null, labels: [] as Etiqueta[],
+  rope: null as unknown as Rope, still: null as unknown as Rope, hover: null as Golpe | null, sel: null as Golpe | null,
+  grow: 0, growTo: 0, fluff: null as THREE.Object3D | null, shells: null as THREE.Object3D | null, fluffAt: null as string | null, fps: [] as number[],
+  box: new THREE.Box3(), hoverMark: null as THREE.Mesh | null, selMark: null as THREE.Mesh | null,
+};
+type ConMalla = THREE.Object3D & { geometry?: THREE.BufferGeometry; material?: THREE.Material | THREE.Material[] };
 
 // ---------------------------------------------------------------- motor
 function grainPass() {
@@ -97,7 +106,7 @@ function clearQuipu() {
   const Sc = quipu.scene;
   for (let i = Sc.children.length - 1; i >= 0; i--) {
     const o = Sc.children[i]; Sc.remove(o);
-    o.traverse((n) => { if (n.geometry) n.geometry.dispose(); if (n.material) [].concat(n.material).forEach((m) => m.dispose()); });
+    o.traverse((n: ConMalla) => { if (n.geometry) n.geometry.dispose(); if (n.material) ([] as THREE.Material[]).concat(n.material).forEach((m) => m.dispose()); });
   }
   quipu.labels.forEach((l) => l.el.remove());
   quipu.labels = []; quipu.A = quipu.B = null; quipu.hover = quipu.sel = null; quipu.fluff = quipu.shells = null; quipu.fluffAt = null;
@@ -105,17 +114,17 @@ function clearQuipu() {
 }
 function velvet() {
   const s = 512, cv = document.createElement("canvas"); cv.width = cv.height = s;
-  const ctx = cv.getContext("2d"), img = ctx.createImageData(s, s);
+  const ctx = cv.getContext("2d")!, img = ctx.createImageData(s, s);
   for (let i = 0; i < s * s; i++) { const v = 10 + Math.random() * 7; img.data[i * 4] = v; img.data[i * 4 + 1] = v * 0.95; img.data[i * 4 + 2] = v * 0.9; img.data[i * 4 + 3] = 255; }
   ctx.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(30, 30); t.colorSpace = SRGB; return t;
 }
 // Arcos de color sobre la cuerda principal: los grupos del modelo.
-function groupArcs(Q) {
-  const g = new THREE.Group(), labs = [];
+function groupArcs(Q: Quipu) {
+  const g = new THREE.Group(), labs: Etiqueta[] = [];
   if (!Q.rec.m) return { g, labs };
   ROLE_ORDER.forEach((role) => {
-    const rr = Q.rec.m.roles[role]; if (!rr) return;
+    const rr = Q.rec.m!.roles[role]; if (!rr) return;
     const x0 = Q.xs[rr[0]] - STEP * 0.45, x1 = Q.xs[rr[1]] + STEP * 0.45, pts = [];
     for (let i = 0; i <= 12; i++) { const x = x0 + (x1 - x0) * i / 12; pts.push(new THREE.Vector3(x, Q.pcurve.y(x) + 0.75, 0.2)); }
     const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.09, 6), new THREE.MeshBasicMaterial({ color: ROLE_COLORS[role], toneMapped: false }));
@@ -128,7 +137,7 @@ function groupArcs(Q) {
   g.position.copy(Q.group.position);
   return { g, labs };
 }
-export function renderQuipu(rec) {
+export function renderQuipu(rec: Registro) {
   clearQuipu();
   const Sc = quipu.scene;
   const A = buildQuipu(rec, { calidad: S.quality, rope: quipu.rope });
@@ -162,7 +171,7 @@ export function renderQuipu(rec) {
     if (!Q) continue;
     const { g, labs } = groupArcs(Q); Sc.add(g); quipu.labels.push(...labs);
   }
-  const mk = (c, o) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, toneMapped: false })); m.visible = false; Sc.add(m); return m; };
+  const mk = (c: number, o: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, toneMapped: false })); m.visible = false; Sc.add(m); return m; };
   quipu.hoverMark = mk(0xfff2d6, 0.035); quipu.selMark = mk(0xffd27a, 0.06);
   startSim(quipu.rope, A.rows, A.group.position);
   quipu.growTo = -box.min.y + 40;
@@ -172,7 +181,7 @@ export function renderQuipu(rec) {
   S.bloomPass.strength = 0.1; S.bloomPass.threshold = 0.9;
   return { A, B };
 }
-function frameFor(box) {
+function frameFor(box: THREE.Box3) {
   const ctr = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
   const vf = 2 * Math.tan(THREE.MathUtils.degToRad(S.camera.fov) / 2), asp = S.camera.aspect;
   const wide = innerWidth > 900, fw = 0.86, fh = wide ? 0.74 : 0.6;
@@ -190,7 +199,7 @@ function fluffTick() {
   const key = near ? `${Math.round(t.x / 4)}:${Math.round(t.y / 4)}:${quipu.sel ? quipu.sel.e.row : ""}` : "";
   if (key === quipu.fluffAt) return;
   quipu.fluffAt = key;
-  for (const k of ["fluff", "shells"]) if (quipu[k]) { quipu.scene.remove(quipu[k]); quipu[k].traverse((n) => { n.geometry && n.geometry.dispose(); n.material && n.material.dispose(); }); quipu[k] = null; }
+  for (const k of ["fluff", "shells"] as const) { const o = quipu[k]; if (!o) continue; quipu.scene.remove(o); o.traverse((n: ConMalla) => { n.geometry?.dispose(); if (n.material) ([] as THREE.Material[]).concat(n.material).forEach((m) => m.dispose()); }); quipu[k] = null; }
   if (!near) return;
   const R = d * 0.55;
   const list = S.quality === "alto"
@@ -203,7 +212,7 @@ function fluffTick() {
 }
 
 // ---------------------------------------------------------------- vistas
-export function setView(v) {
+export function setView(v: Vista) {
   S.view = v;
   document.body.dataset.vista = v;
   const c = S.controls;
@@ -223,7 +232,7 @@ export function setView(v) {
   req();
 }
 
-export async function openRecord(rec, opts = {}) {
+export async function openRecord(rec: Rec, opts: { keepFocus?: boolean; direct?: boolean; fast?: boolean } = {}) {
   if (S.busy) return;
   S.busy = true;
   try { if (!rec.cords) rec = await getFull(rec.k); } catch (e) { S.busy = false; announce("No se pudo cargar el registro."); console.error(e); return; }
@@ -234,7 +243,7 @@ export async function openRecord(rec, opts = {}) {
     $("#fade").classList.add("on");
     setTimeout(() => {
       if (!S.alive) return;
-      const { A, B } = renderQuipu(rec);
+      const { A } = renderQuipu(rec as Registro);
       setView("quipu");
       UI.showRecord(rec, A);
       const f = frameFor(quipu.box);
@@ -247,7 +256,7 @@ export async function openRecord(rec, opts = {}) {
     }, RM.matches ? 0 : 300);
   };
   if (S.view === "sala" && !opts.direct) {
-    const i = sala.pieces.findIndex((p) => p.rec === rec);
+    const i = sala.pieces.findIndex((p) => p.rec.k === rec.k);
     if (i >= 0) { salaGo(i); setTimeout(go, RM.matches ? 0 : 450); return; }
   }
   if (S.view === "cosmos" && !opts.direct) {
@@ -256,13 +265,14 @@ export async function openRecord(rec, opts = {}) {
   }
   go();
 }
-export function toSala(i) {
+export function toSala(i?: number) {
   if (!S.alive) return;
   $("#fade").classList.add("on");
   setTimeout(() => {
     if (!S.alive) return;
     clearQuipu(); setView("sala");
-    const k = i ?? Math.max(0, sala.pieces.findIndex((p) => p.rec === S.current));
+    const cur = S.current;
+    const k = i ?? Math.max(0, sala.pieces.findIndex((p) => !!cur && p.rec.k === cur.k));
     salaGo(k, true);
     S.current = null; $("#fade").classList.remove("on");
     try { history.replaceState(null, "", salaUrl(null)); } catch (e) {}
@@ -270,7 +280,7 @@ export function toSala(i) {
     S.renderer.domElement.focus({ preventScroll: true });
   }, RM.matches ? 0 : 300);
 }
-export function toCosmos(opts = {}) {
+export function toCosmos(_opts: { pos?: THREE.Vector3; target?: THREE.Vector3 } = {}) {
   if (!S.alive) return;
   $("#fade").classList.add("on");
   setTimeout(() => {
@@ -285,7 +295,7 @@ export const back = () => (S.from === "cosmos" ? toCosmos() : toSala());
 export function rerender() {
   if (S.view !== "quipu" || !S.current) return;
   const keep = { p: S.camera.position.clone(), t: S.controls.target.clone() }, hadB = !!quipu.B;
-  renderQuipu(S.current); UI.showRecord(S.current, quipu.A, true);
+  renderQuipu(S.current); UI.showRecord(S.current, quipu.A!, true);
   quipu.grow = quipu.growTo; quipu.rope.clip.constant = quipu.grow;
   if (!!quipu.B !== hadB) { const f = frameFor(quipu.box); flyCamera(f.pos, f.target, 900); } else flyCamera(keep.p, keep.t, 0);
 }
@@ -293,14 +303,14 @@ export function rerender() {
 // ---------------------------------------------------------------- puntero y teclado
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 ray.params.Points.threshold = 1.1;
-const lastHit = new THREE.Vector3(); let hasLast = false, drag = null;
+const lastHit = new THREE.Vector3(); let hasLast = false, drag: { x: number; y: number; pos: number; moved: boolean } | null = null;
 const zPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-function castAt(e) {
+function castAt(e: PointerEvent | MouseEvent) {
   const r = S.renderer.domElement.getBoundingClientRect();
   ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, S.camera);
 }
-function quipuHit(e) {
+function quipuHit(e: PointerEvent): Golpe | null {
   castAt(e);
   let best = null;
   for (const Q of [quipu.A, quipu.B]) {
@@ -308,26 +318,26 @@ function quipuHit(e) {
     const h = ray.intersectObject(Q.pick, false)[0];
     if (h && (!best || h.distance < best.h.distance)) best = { h, Q };
   }
-  return best ? { Q: best.Q, e: best.Q.entries[best.h.instanceId] } : null;
+  return best ? { Q: best.Q, e: best.Q.entries[best.h.instanceId!]! } : null;
 }
-function showTip(e, html) {
+function showTip(e: PointerEvent, html: string | null) {
   const tip = $("#tip");
   if (!html) { tip.hidden = true; return; }
   tip.innerHTML = html; tip.hidden = false;
   tip.style.left = Math.min(e.clientX, innerWidth - 300) + "px"; tip.style.top = e.clientY + "px";
 }
-function onDown(e) { drag = { x: e.clientX, y: e.clientY, pos: sala.target, moved: false }; }
-function onUp(e) {
+function onDown(e: PointerEvent) { drag = { x: e.clientX, y: e.clientY, pos: sala.target, moved: false }; }
+function onUp(e: PointerEvent) {
   const d = drag; drag = null;
   if (!d || d.moved) { if (d && S.view === "sala") salaGo(Math.round(sala.target)); return; }
   if (S.view === "sala") {
     castAt(e); const h = salaPick(ray);
     if (!h) return;
     if (h.door) { Math.round(sala.pos) === sala.pieces.length ? toCosmos() : salaGo(h.i); return; }
-    if (h.i === Math.round(sala.pos)) openRecord(h.rec); else salaGo(h.i);
+    if (h.i === Math.round(sala.pos) && h.rec) openRecord(h.rec); else salaGo(h.i);
   } else if (S.view === "quipu") { const hit = quipuHit(e); if (hit) selectCord(hit.Q, hit.e, false); }
 }
-function onPointer(e) {
+function onPointer(e: PointerEvent) {
   if (S.view === "sala") {
     sala.parallax.set((e.clientX / innerWidth - 0.5) * 2, -(e.clientY / innerHeight - 0.5) * 2); req();
     if (drag) {
@@ -356,24 +366,24 @@ function onPointer(e) {
   showTip(e, hit ? UI.cordTip(hit.Q, hit.e) : null);
   UI.hint("cuerdas");
 }
-function onWheel(e) {
+function onWheel(e: WheelEvent) {
   if (S.view !== "sala") return;
   e.preventDefault();
   const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
   sala.wheel = (sala.wheel || 0) + d;
   if (Math.abs(sala.wheel) > 60) { salaGo(Math.round(sala.target) + Math.sign(sala.wheel)); sala.wheel = 0; }
 }
-function markCord(mark, Q, e) {
+function markCord(mark: THREE.Mesh | null, Q: Quipu | null, e: Entrada | null) {
   if (!mark) return;
-  if (!e) { mark.visible = false; req(); return; }
+  if (!e || !Q) { mark.visible = false; req(); return; }
   const dv = e.end.clone().sub(e.top), l = dv.length() + 1.2;
   mark.scale.set(e.info.sub ? 0.4 : STEP * 0.8, l, 1);
   mark.position.set((e.top.x + e.end.x) / 2 + Q.group.position.x, (e.top.y + e.end.y) / 2 + Q.group.position.y, -2.1);
   mark.rotation.z = Math.atan2(dv.x, -dv.y);
   mark.visible = true; req();
 }
-function setHover(hit) { quipu.hover = hit; markCord(quipu.hoverMark, hit && hit.Q, hit && hit.e); }
-export function selectCord(Q, e, fly) {
+function setHover(hit: Golpe | null) { quipu.hover = hit; markCord(quipu.hoverMark, hit && hit.Q, hit && hit.e); }
+export function selectCord(Q: Quipu, e: Entrada, fly: boolean) {
   quipu.sel = { Q, e };
   markCord(quipu.selMark, Q, e);
   UI.showCord(Q, e);
@@ -385,7 +395,7 @@ export function selectCord(Q, e, fly) {
   }
 }
 export function clearCord() { quipu.sel = null; markCord(quipu.selMark, null, null); quipu.fluffAt = null; }
-function onKey(e) {
+function onKey(e: KeyboardEvent) {
   if (e.key === "Escape") { if (UI.closeTop()) return; if (S.view === "quipu") back(); else if (S.view === "cosmos") toSala(); e.preventDefault(); return; }
   if (S.view === "sala") {
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") { salaGo(Math.round(sala.target) + (e.key === "ArrowRight" ? 1 : -1)); e.preventDefault(); }
@@ -412,7 +422,7 @@ function onKey(e) {
 const _v = new THREE.Vector3();
 function placeLabels() {
   const W = innerWidth, H = innerHeight;
-  const place = (l, active, maxD = 1e9) => {
+  const place = (l: Etiqueta, active: boolean, maxD = 1e9) => {
     if (!active) { l.el.hidden = true; return; }
     _v.copy(l.pos); if (l.off) _v.add(l.off);
     const dist = S.camera.position.distanceTo(_v);
@@ -431,13 +441,13 @@ function placeLabels() {
 
 // ---------------------------------------------------------------- arranque
 async function loadData() {
-  const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`); return r.json(); });
+  const get = (u: string) => fetch(u).then((r) => { if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`); return r.json(); });
   const bar = $("#loader-bar");
   const [catalogo, records, matriz, model] = await Promise.all([get("/api/catalogo"), get("/api/registros?filtro=todos"), get("/api/matriz"), getFull("QU1001")]);
   bar.style.width = "100%";
   return { data: { ...catalogo, matriz, records }, model };
 }
-async function start(gen) {
+async function start(gen: number) {
   const { data, model } = await loadData();
   if (gen !== S.gen) return; // se desmontó (o se montó de nuevo) mientras cargaba
   S.DATA = data; S.MODEL = model;
@@ -458,9 +468,10 @@ async function start(gen) {
   $("#loader").classList.add("done");
   // Las flechas recorren la sala aunque el foco no esté en el lienzo (salvo en campos de texto).
   document.addEventListener("keydown", (e) => {
-    if (e.target === S.renderer.domElement || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable) return;
-    if (S.view === "sala" && ["ArrowLeft", "ArrowRight", "Enter"].includes(e.key) && !e.target.closest("button,a")) onKey(e);
-    else if (S.view === "quipu" && ["ArrowLeft", "ArrowRight"].includes(e.key) && !e.target.closest("button,a,details")) onKey(e);
+    const t = e.target as HTMLElement;
+    if (t === S.renderer.domElement || /INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable) return;
+    if (S.view === "sala" && ["ArrowLeft", "ArrowRight", "Enter"].includes(e.key) && !t.closest("button,a")) onKey(e);
+    else if (S.view === "quipu" && ["ArrowLeft", "ArrowRight"].includes(e.key) && !t.closest("button,a,details")) onKey(e);
   }, { signal: S.ctrl.signal });
 }
 export function iniciar() {
@@ -478,5 +489,5 @@ export function destruir() {
   try { clearQuipu(); } catch (e) {}
   if (S.composer) S.composer.dispose();
   if (S.renderer) { S.renderer.dispose(); S.renderer.forceContextLoss(); S.renderer.domElement.remove(); }
-  S.renderer = S.composer = null; S.busy = false; S.tween = null; S.view = "sala"; S.current = null;
+  S.renderer = null as unknown as typeof S.renderer; S.composer = null as unknown as typeof S.composer; S.busy = false; S.tween = null; S.view = "sala"; S.current = null;
 }

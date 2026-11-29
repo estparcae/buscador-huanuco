@@ -98,9 +98,9 @@ La plataforma ya no son páginas estáticas: es una API con un frontend aparte.
 
 - `backend/` (FastAPI, Python): lee el JSON que genera `analysis/run.py` y lo sirve por partes, en lugar de mandar al navegador 8,5 MB de una vez. Rutas: `/api/salud`, `/api/catalogo`, `/api/registros?filtro=&q=` (resúmenes), `/api/registros/{K|KH|QU}` (registro completo), `/api/sala`, `/api/matriz`, `/api/datos/{archivo}` (resultados de la validación, con lista blanca); documentación en `/api/docs`. Sirve también el frontend compilado.
 - `frontend/` (React + TypeScript + Vite, three.js por npm). Rutas: `/` inicio, `/sala` y `/sala/KH0494` (sala, quipu y grafo del corpus), `/validacion`, `/metodo`, `/procedencia`, `/glosario`, `/presentacion`, `/clasico`. Cada página se carga aparte.
-  - `src/museo/`: el motor 3D de la sala (lee de la API; se monta y desmonta con la ruta).
+  - `src/museo/` (TypeScript estricto): el motor 3D de la sala; lee de la API y se monta y desmonta con la ruta. Los tipos del dominio (registro, cuerda, nudo, firma, física) están en `src/museo/tipos.ts`.
   - `src/paginas/contenido/*.html` + `src/paginas/scripts/*.js` + `src/estilos/*.css`: las páginas de lectura, portadas de `plataforma/` con un script de migración. El HTML va como fragmento, el CSS con alcance por página (`.pg-<página>`) y el script se ejecuta al montar; sus oyentes globales se quitan al salir (`src/oyentes.ts`).
-  - Pendiente: tipar en TypeScript el motor 3D y los scripts de las páginas (hoy JavaScript con `allowJs`).
+  - Pendiente: tipar los scripts de las páginas de lectura (`src/paginas/scripts/*.js`, todavía JavaScript con `allowJs`).
 - `plataforma/` queda como respaldo estático (la sirve `deploy/deploy.sh` y el backend en `/p/`). Los cambios nuevos van en `frontend/`; cuando el despliegue nuevo esté validado se puede retirar.
 
 Desarrollo:
