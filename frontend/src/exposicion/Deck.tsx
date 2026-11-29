@@ -49,7 +49,7 @@ export function Cuenta({ v, dec = 0, pct = false, delay = 200 }: { v: number; de
 
 const desdeHash = (n: number) => { const k = parseInt(location.hash.slice(1), 10); return Number.isFinite(k) ? Math.max(0, Math.min(n - 1, k - 1)) : 0; };
 
-export default function Deck({ laminas }: { laminas: Lamina[] }) {
+export default function Deck({ laminas, alternar }: { laminas: Lamina[]; alternar?: { href: string; texto: string } }) {
   const raiz = useRef<HTMLDivElement>(null);
   const escenario = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(() => desdeHash(laminas.length));
@@ -129,6 +129,7 @@ export default function Deck({ laminas }: { laminas: Lamina[] }) {
           const primera = laminas.findIndex((l) => l.capitulo === c);
           return <button key={c} type="button" aria-current={actual.capitulo === c} onClick={() => ir(primera)}>{c}</button>;
         })}
+        {alternar && <a className="alternar" href={alternar.href}>{alternar.texto}</a>}
       </nav>
       <div id="prog" style={{ width: `${((i + 1) / laminas.length) * 100}%` }} />
       <section id="notas" hidden={!notas} aria-label="Notas del orador">

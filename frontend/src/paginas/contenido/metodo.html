@@ -17,8 +17,10 @@
         <li><a href="#cuerda-a-cuerda">Cuerda a cuerda</a></li>
         <li><a href="#sin-nudos">Sin nudos = 0</a></li>
         <li><a href="#sin-clustering">Por qué no clustering</a></li>
+        <li><a href="#categorias">Grupos y categorías</a></li>
         <li><a href="#pruebas">Pruebas</a></li>
         <li><a href="#limites">Límites</a></li>
+        <li><a href="#v4">Siguiente paso: v4</a></li>
         <li><a href="#ia">Uso de IA</a></li>
         <li><a href="#preregistro">Texto del preregistro</a></li>
       </ol>
@@ -183,6 +185,21 @@
         </div>
       </section>
 
+      <section id="categorias">
+        <h2>Grupos y categorías: hasta dónde comparamos</h2>
+        <div class="prose">
+          <p>El protocolo del modelo ordena los servicios en tres niveles: <b>2 bloques</b> (estatal y local), <b>7 grupos</b> (racimos de cuerdas separados por espacios) y <b>12 categorías</b> dentro de los grupos. Por ejemplo, el grupo 3 (800) reúne a los extractores (oro, plata, plumas y miel: 360) y a los tejedores (tejido y tintes: 440). La firma compara en los dos primeros niveles.</p>
+          <p><b>Por qué no bajamos a las categorías.</b> En el corpus, los grupos están registrados (el espaciado, <code>okr_group_id</code>); las categorías dentro de un grupo no. En la ficha se distinguen por el color, pero el color de la ficha es una elección de la reconstrucción y, según el autor del modelo, el color cambia de una localidad a otra.</p>
+          <p><b>Lo probamos igual</b> (exploratorio, después de ver los resultados; no ordena candidatos): dentro de los grupos de la mejor ventana de cada registro buscamos los cortes por orden que mejor reproducen las categorías.</p>
+          <ul>
+            <li>Solo <b>45 de 103</b> registros evaluables tienen cuerdas suficientes para partir todos sus grupos.</li>
+            <li>Con cortes libres casi cualquier grupo se ajusta (mediana del corpus 0,90 sobre 1): ese ajuste no distingue.</li>
+            <li>En la ficha, <b>5 de 6</b> cortes caen en un cambio de color. En el corpus, el 46 % (la tasa base entre cuerdas vecinas es 38 %); en los candidatos, <b>0 a 2 de 6</b>.</li>
+          </ul>
+          <p>El nivel de categorías, tal como lo marca la ficha, no aparece en el corpus. Detalle en <code>results/categorias_protocolo.md</code> (<code>analysis/explore/categorias_protocolo.py</code>).</p>
+        </div>
+      </section>
+
       <section id="pruebas">
         <h2>Pruebas</h2>
         <div class="prose">
@@ -215,6 +232,23 @@
             <li>Las cuatro fichas del objeto de Berlín VA 42607 (KH0479 a KH0482) son un solo objeto y cuentan como un candidato.</li>
             <li><b>Plan frente a ejecución.</b> El modelo es un plan: bloques casi iguales y pares como 400 + 400, que según la organización son típicos de un plan inca de la sierra. La organización espera que el corpus sea sobre todo de quipus de ejecución de la costa, salvo los de Leymebamba y Arica. Como comparamos contra un plan, es esperable que ningún quipu costeño lo calque. KH0246, de Leymebamba, es uno de los que suben con la corrección v3.1.</li>
           </ul>
+        </div>
+      </section>
+
+      <section id="v4">
+        <h2>Siguiente paso: v4</h2>
+        <div class="prose">
+          <p>Ya recorrimos todo el corpus, así que cualquier regla nueva que armemos ahora estaría influida por lo que vimos. Para confirmar o descartar el nivel de categorías haría falta un estudio nuevo:</p>
+          <ol>
+            <li><b>Definiciones fijadas antes:</b> qué marca una categoría (orden, color o cambio de valor) y cuánto desvío se tolera, por escrito y con el autor del modelo.</li>
+            <li><b>Una v4 preregistrada</b> con modelo jerárquico (bloques, grupos, categorías), donde el nivel de categorías sea una hipótesis con criterios de éxito y de fracaso.</li>
+            <li><b>Datos no vistos para confirmar:</b> las fichas del Open Khipu Repository que no están en este corpus (por ejemplo, Incahuasi KH0608–KH0630), usadas después del evento.</li>
+            <li><b>Potencia medida antes de correr:</b> Huánucos plantados con sus categorías, limpios y con ruido.</li>
+            <li><b>La mezcla de grupos enteros como prueba principal</b>, porque el orden de los grupos es lo más determinante.</li>
+            <li><b>Quipus de referencia</b> con lectura documental (Santa, Incahuasi, Leymebamba), con una regla que también lea fichas cortas: hoy la firma evalúa 1 de las 8 de Santa.</li>
+            <li><b>Sensibilidades escritas desde el inicio</b>, como «sin nudos = 0».</li>
+          </ol>
+          <p>Además, revisión de una persona de etnohistoria andina y de una de estadística, y consulta con las instituciones custodias y las comunidades antes de publicar resultados sobre piezas concretas.</p>
         </div>
       </section>
 

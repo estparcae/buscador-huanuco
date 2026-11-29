@@ -1,8 +1,18 @@
-# Visor de quipus
+# Buscador de Huánuco
 
-Visor de **Binary Warmis** para la Hackatón Global del Quipu. Permite buscar un quipu por ID, recorrer sus cuerdas en el orden registrado y consultar su posición, valor y código de color. Cuando el dibujo supera el ancho de la pantalla, aparece una miniatura para navegar por las cuerdas.
+**Binary Warmis** · Hackatón Global del Quipu 2026.
 
-## Ejecutar el visor
+**Pregunta principal: nivel 2** (los cinco quipus del corpus Open Quipu que mejor representan el género del modelo de Huánuco de 1549), **con respaldo de nivel 3** (pruebas de que los parecidos no son casualidad).
+
+- **Candidatos condicionales**, por robustez: KH0494 (Incahuasi), KH0008 (sin procedencia), KH0480 (Pachacamac), KH0131 (Ica) y KH0408 (cerca de Callango). Cada uno con su punto débil; ninguno resiste todas las pruebas.
+- **Respuesta en una frase:** en el corpus hay estructura numérica que no se explica por azar (9 coincidencias frente a 3,8 en mezclas, p 0,004), pero no es propia de Huánuco (12.º de 21 frente a modelos falsos), y la prueba preregistrada no cumplió sus criterios.
+- **Dónde verlo:** la plataforma (`frontend/` + `backend/`, abajo), la exposición en `/exposicion` (recorrido de 3 minutos en `/exposicion?ruta=pitch`), el análisis en `analysis/` y `docs/ANALISIS.md`, y las fichas de cada candidato en `results/fichas/`.
+
+## Visor original
+
+Visor del equipo para recorrer un quipu por ID: sus cuerdas en el orden registrado, con posición, valor y código de color. Cuando el dibujo supera el ancho de la pantalla, aparece una miniatura para navegar por las cuerdas.
+
+### Ejecutar el visor
 
 Necesitas Node.js 22.12 o posterior con npm. También funciona con Node.js 20 a partir de la versión 20.19.
 

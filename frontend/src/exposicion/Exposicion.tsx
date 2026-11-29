@@ -220,7 +220,7 @@ export default function Exposicion() {
         <p className="bajo">Hay estructura que no es azar.</p>
         <p className="dato">Coincidencias en el corpus frente a la media de sus mezclas · p 0,004.</p>
       </>,
-      notas: <>Con el umbral del quinto puesto, el corpus da nueve coincidencias; sus mezclas, 3,8 de media, p 0,004; con un umbral fijo de 0,60, cuarenta frente a 25,8. <span className="cue">Si preguntan:</span> con la corrección posterior (v3.1), el 29,6 % de los registros queda por encima del percentil 95 de doscientos quipus sintéticos, donde se esperaría un cinco por ciento. <span className="cue">Anexo B si preguntan por el histograma.</span></>,
+      notas: <>Con el umbral del quinto puesto, el corpus da nueve coincidencias; sus mezclas, 3,8 de media, p 0,004; con un umbral fijo de 0,60, cuarenta frente a 25,8. <span className="cue">Si preguntan:</span> con la corrección posterior (v3.1), el 29,6 % de los registros queda por encima del percentil 95 de doscientos quipus sintéticos, donde se esperaría un cinco por ciento. <span className="cue">Anexo B si preguntan por el histograma.</span> <span className="cue">Si preguntan por la sensibilidad:</span> con «sin nudos = 0» entran 294 registros; el exceso baja a 15 frente a 10,6 (p 0,086), pero la señal pasa a ser propia de Huánuco: queda 1.º de 21 frente a los modelos falsos. Los cinco candidatos superan sus mezclas en las dos lecturas.</>,
     },
     {
       id: "no-hay", capitulo: "La evidencia",
@@ -266,7 +266,7 @@ export default function Exposicion() {
           ))}
         </div>
       </>,
-      notas: <><span className="cue">Plataforma (opcional, 20 s): /sala/KH0494, «Saber más» y «Comparar con Huánuco».</span> KH0494, excavado en Incahuasi y el único de su lote que valida: supera dos mil mezclas y casi todos los modelos falsos, pero sin color deja de ser específico. KH0008: específico, pero sin color ya no supera a sus mezclas. KH0480 y KH0131 resisten el color grueso, pero su especificidad queda en el límite. KH0408 es quinto: en el desempate con KH0321, 51 de 179 modelos falsos lo igualan, frente a 123. <span className="cue">Si preguntan:</span> con la corrección posterior (v3.1) suben KH0246 y KH0104, pero muchos modelos falsos puntúan igual.</>,
+      notas: <><span className="cue">Plataforma (opcional, 20 s): /sala/KH0494, «Saber más» y «Comparar con Huánuco».</span> KH0494, excavado en Incahuasi y el único de su lote que valida: supera dos mil mezclas y casi todos los modelos falsos, pero sin color deja de ser específico. KH0008: específico, pero sin color ya no supera a sus mezclas. KH0480 y KH0131 resisten el color grueso, pero su especificidad queda en el límite. KH0408 es quinto: en el desempate con KH0321, 51 de 179 modelos falsos lo igualan, frente a 123. <span className="cue">Si preguntan:</span> con la corrección posterior (v3.1) suben KH0246 y KH0104, pero muchos modelos falsos puntúan igual. <span className="cue">Si preguntan por las 12 categorías del protocolo:</span> comparamos bloques y grupos. Bajamos al nivel de categorías como exploración: solo 45 de 103 fichas alcanzan y en los candidatos los cortes casi no coinciden con cambios de color (en la ficha, 5 de 6). Confirmarlo exige un estudio nuevo, preregistrado, con datos no vistos. <span className="cue">Si preguntan por qué otros equipos tienen otros candidatos:</span> midieron otras cosas (el orden de los grupos, valores sueltos); ningún método encuentra una coincidencia que sobreviva a todas las pruebas.</>,
     },
     {
       id: "cuerda-a-cuerda", capitulo: "Los candidatos",
@@ -350,5 +350,10 @@ export default function Exposicion() {
     },
   ];
 
-  return <Deck laminas={laminas} />;
+  // Recorrido del pitch (3 minutos de exposición): ocho láminas, unos 20 segundos cada una. El resto queda para las preguntas.
+  const pitch = new URLSearchParams(location.search).get("ruta") === "pitch";
+  const PITCH = ["pregunta", "modelo", "pruebas", "si-hay", "no-hay", "candidatos", "preregistro", "cierre"];
+  const visibles = pitch ? PITCH.map((id) => laminas.find((l) => l.id === id)!).filter(Boolean) : laminas;
+  return <Deck key={pitch ? "pitch" : "completa"} laminas={visibles}
+               alternar={pitch ? { href: "/exposicion", texto: "Versión completa" } : { href: "/exposicion?ruta=pitch", texto: "Pitch · 3 min" }} />;
 }

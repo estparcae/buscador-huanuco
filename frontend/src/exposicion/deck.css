@@ -146,3 +146,6 @@ html.modo-expo, html.modo-expo body { overflow: hidden; height: 100%; background
 
 /* el radar limita su alto a 480 px; en el escenario va más grande */
 .deck .radar .match-radar-chart { max-height: none; width: 560px; }
+
+/* enlace entre el recorrido del pitch y la versión completa */
+.deck .capitulos .alternar { font: 600 13px var(--f-body); color: var(--bg); background: var(--cochinilla); border-radius: 999px; padding: 6px 12px; text-decoration: none; margin-left: 4px; }
