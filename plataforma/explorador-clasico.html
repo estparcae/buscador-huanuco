@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,7 +7,7 @@
 <link rel="icon" href="assets/marca/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Explorador 3D de los quipus del corpus Open Quipu frente al modelo de Huánuco 1549 (QU1001).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
 /* Layout: barra de página | lista de registros · escena (3D o esquema) con franja enlazada · ficha.
@@ -153,6 +153,38 @@ kbd { font: 500 11px var(--f-mono); border: 1px solid var(--line); border-bottom
   #article { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 62%; }
   .kv b { font-size: 15px; }
 }
+
+/* Sistema de sala en la vista clásica: encabezado en el flujo, botones píldora, paneles de vidrio oscuro. */
+body > .sitehead { position: relative !important; background: var(--bg) !important; border-bottom: 1px solid var(--line) !important; }
+.pagebar { border-bottom-color: var(--line); padding-block: 14px; }
+.pagebar h1 { font-size: clamp(22px, 2.4vw, 30px); }
+.pagebar p { font: italic 400 16px var(--f-serif); color: var(--muted); }
+.btn, .seg button, .tg { font: 500 11.5px var(--f-display); text-transform: uppercase; letter-spacing: .04em; }
+.btn { border: 1px solid rgba(255,255,255,.28); padding: 8px 14px; color: var(--ink); }
+.btn:hover { background: rgba(255,255,255,.08); }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.seg { border-color: rgba(255,255,255,.28); background: transparent; }
+.seg button { padding: 6px 12px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.tg { background: transparent; border-color: rgba(255,255,255,.28); }
+.stage-bar { background: var(--bg); border-bottom-color: var(--line); }
+.stage-bar .title { font: 800 15px var(--f-display); letter-spacing: -0.01em; }
+aside.list, aside.detail { background: #0d0d0d; border-color: var(--line); }
+.filters input, .filters select { background: #111; border-color: var(--line); border-radius: 999px; padding: 8px 12px; }
+ul#records li { border-bottom-color: #1a1a1a; }
+ul#records li[aria-current="true"] { background: rgba(255,255,255,.05); box-shadow: inset 2px 0 0 var(--accent); }
+.nm { font: 800 13.5px var(--f-display); }
+.sub { font: italic 400 13px var(--f-serif); }
+aside.detail h2 { font-size: 30px; }
+aside.detail h3 { font: 600 11px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.meta { font: italic 400 15px/1.4 var(--f-serif); }
+.kv > div, .attk, .prov, ol.annos button { border-color: var(--line); background: #0f0f0f; }
+.kv b { font: 800 19px var(--f-display); }
+#strip, #schem, .vp-tag, .legend span, #article, .hint { background: #0d0d0d !important; border-color: var(--line) !important; }
+#tour { background: rgba(10,10,10,.92); color: var(--ink); border: 1px solid var(--line); border-radius: 0; }
+#tour h2 { font: 800 20px var(--f-display); }
+#tour p { font: italic 400 16px/1.45 var(--f-serif); }
+#tour button { border-color: rgba(255,255,255,.28); }
 </style>
 <script type="importmap">
 { "imports": {
@@ -169,7 +201,7 @@ kbd { font: 500 11px var(--f-mono); border: 1px solid var(--line); border-bottom
   <p>Cada registro del corpus Open Quipu frente al modelo de Huánuco 1549 (QU1001)</p>
   <div class="acts">
     <button class="btn primary" id="tour-btn" type="button">Recorrido guiado</button>
-    <a class="btn" href="explorador.html">Volver a la constelación</a> <a class="btn" href="validacion.html">¿Es casualidad? →</a>
+    <a class="btn" href="explorador.html">Volver a la sala</a> <a class="btn" href="validacion.html">¿Es casualidad? →</a>
   </div>
 </div>
 

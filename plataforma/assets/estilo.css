@@ -171,3 +171,6 @@ section.abierta .pliegue-btn::after { transform: rotate(45deg); }
 
 .brand { white-space: nowrap; }
 @media (max-width: 760px) { .head-acts .pill { display: none; } .brand .b1 { display: none; } }
+
+/* insignias: .pill.ok / .no / .na y las de procedencia siguen siendo chicas (no son botones) */
+.pill.ok, .pill.no, .pill.na, td .pill, li .pill:not(button):not(a) { padding: 2px 8px; font: 600 10px var(--f-body); letter-spacing: .05em; border: 0; }
