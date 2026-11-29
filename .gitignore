@@ -4,6 +4,9 @@ dist/
 /visor-quipus.html
 npm-debug.log*
 
+# Corpus crudo: no se redistribuye (bases §8). Se genera con scripts/export_cords.py
+public/quipus.json
+
 # Configuración y archivos locales
 .env
 .env.*
