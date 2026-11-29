@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Abre [http://localhost:5173](http://localhost:5173) o la dirección que indique Vite en la terminal. El proyecto incluye `public/quipus.json` con los datos de la base Medium, así que para este paso basta con Node.js.
+Abre [http://localhost:5173](http://localhost:5173) o la dirección que indique Vite en la terminal. Antes, genera `public/quipus.json` con `python3 scripts/export_cords.py --db analysis/data/open-quipu/medium/quipus.sqlite`. Ese archivo es el corpus crudo y no se sube al repo: las bases prohíben redistribuir el dataset fuera del evento (§8).
 
 Pulsa **Reconstrucción** en los quipus con datos estructurales de Medium. Cuando un ID QU reúne varias fichas, selecciona el código KH para ver cada una por separado. El esquema sigue las conexiones y el orden registrados y muestra las separaciones en centímetros. En los esquemas anchos puedes desplazarte horizontalmente.
 
