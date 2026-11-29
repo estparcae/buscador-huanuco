@@ -175,12 +175,12 @@ body.cajon-on .cartela { opacity: 0; pointer-events: none; }
 #grafo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; background: #0a0a0a; cursor: grab; touch-action: none; }
 #grafo[hidden] { display: none; }
 
-/* Comparador de Loren dentro del cajón: sin marco propio, una o dos columnas, tablas con scroll. */
-#cajon .pg-melissa { min-width: 0; max-width: 100%; }
-#cajon .pg-melissa .comparator-panel { padding: 0 0 12px; margin: 0; border: 0; background: none; box-shadow: none; }
-#cajon .pg-melissa .comparator-panel h2 { font-size: 20px; }
-#cajon .pg-melissa .comparison-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-#cajon .pg-melissa .comparison-list { grid-template-columns: minmax(0, 1fr); }
-#cajon .pg-melissa .comparison-list li { min-width: 0; gap: 8px; }
-#cajon .pg-melissa .comparator-tabs { flex-wrap: wrap; }
-#cajon .pg-melissa .alignment-table-wrapper, #cajon .pg-melissa table { display: block; max-width: 100%; overflow-x: auto; }
+/* Comparador cuerda a cuerda dentro del cajón: sin marco propio, una o dos columnas, tablas con scroll. */
+#cajon .pg-huanuco { min-width: 0; max-width: 100%; }
+#cajon .pg-huanuco .comparator-panel { padding: 0 0 12px; margin: 0; border: 0; background: none; box-shadow: none; }
+#cajon .pg-huanuco .comparator-panel h2 { font-size: 20px; }
+#cajon .pg-huanuco .comparison-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#cajon .pg-huanuco .comparison-list { grid-template-columns: minmax(0, 1fr); }
+#cajon .pg-huanuco .comparison-list li { min-width: 0; gap: 8px; }
+#cajon .pg-huanuco .comparator-tabs { flex-wrap: wrap; }
+#cajon .pg-huanuco .alignment-table-wrapper, #cajon .pg-huanuco table { display: block; max-width: 100%; overflow-x: auto; }

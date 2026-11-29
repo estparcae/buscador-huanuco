@@ -6,8 +6,8 @@ import "../estilos/museo.css";
 import { iniciar, destruir } from "../museo/main";
 import { extras } from "../museo/ui";
 
-// El comparador de Loren se baja solo cuando alguien abre esa sección del cajón.
-const ComparadorSala = lazy(() => import("../melissa/ComparadorSala"));
+// El comparador cuerda a cuerda se baja solo cuando alguien abre esa sección del cajón.
+const ComparadorSala = lazy(() => import("../huanuco/ComparadorSala"));
 
 // La sala de quipus: el motor 3D (three.js) se monta sobre la interfaz fija de hud.html.
 export default function Sala() {

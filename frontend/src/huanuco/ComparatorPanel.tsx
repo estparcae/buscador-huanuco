@@ -1,7 +1,7 @@
 
 import { useMemo, useState } from "react";
 import type { CuerdaCruda, ReferenciaHuanuco } from "./tipos";
-import { compareQuipus } from "../loren/patternMatcher";
+import { compareQuipus } from "../comparador/patternMatcher";
 
 export default function ComparatorPanel({
   reference,

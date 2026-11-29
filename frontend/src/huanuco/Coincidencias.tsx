@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from "react";
 import { coincidencias } from "./datos";
 import type { Coincidencia } from "./tipos";
 
-// Las seis coincidencias altas en un radar frente a Huánuco y su detalle por grupo (Melissa).
+// Las seis coincidencias altas en un radar frente a Huánuco y su detalle por grupo.
 
 const formatShare = new Intl.NumberFormat("es", {
   style: "percent",

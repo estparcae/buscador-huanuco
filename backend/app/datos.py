@@ -18,7 +18,7 @@ ARCHIVOS_PUBLICOS = {
     "validacion_v2.json", "validacion_v3.json", "validacion_v31.json", "validacion_loren.json",
     "matriz_robustez.json", "correlaciones_metodos.json", "consenso.json",
     "ranking_v2.csv", "ranking_v3.csv", "ranking_v31.csv", "ranking_loren.csv",
-    # Melissa y Loren (melissahuertadev/visor-quipus): coincidencias por grupo, referencia de Huánuco y auditorías.
+    # Coincidencias por grupo, referencia de Huánuco y auditorías.
     "coincidencias.json", "huanuco_reference.json", "corpus_profiles.json", "attributes_audit.json", "hierarchy_audit.json",
 }
 MEDIUM = DIR_DATOS / "quipus_medium.json"  # cuerdas crudas de la edición Medium (scripts/export_cords.py)
@@ -101,7 +101,7 @@ class Corpus:
 
 
 class Medium:
-    """Cuerdas crudas de la edición Medium, como las usa el comparador de Loren (se cargan al primer pedido)."""
+    """Cuerdas crudas de la edición Medium, como las usa el comparador cuerda a cuerda (se cargan al primer pedido)."""
 
     def __init__(self, ruta: Path = None):
         self.ruta = Path(ruta or MEDIUM)
@@ -118,7 +118,7 @@ class Medium:
 
 
 class Auditorias:
-    """Perfil y auditorías de un registro (Loren: corpus_profiles, attributes_audit, hierarchy_audit), por QU e índice."""
+    """Perfil y auditorías de un registro (corpus_profiles, attributes_audit, hierarchy_audit), por QU e índice."""
 
     ARCHIVOS = {"perfil": "corpus_profiles.json", "atributos": "attributes_audit.json", "jerarquia": "hierarchy_audit.json"}
 

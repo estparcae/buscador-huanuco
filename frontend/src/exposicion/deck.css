@@ -1,5 +1,5 @@
 /* Exposición: escenario de 1920 × 1080 escalado a la ventana, láminas sobre negro, una idea por lámina.
-   Hereda el deck de la presentación (antes estilos/presentacion.css) y aloja las láminas de Melissa:
+   Hereda el deck de la presentación (antes estilos/presentacion.css) y aloja las láminas del método:
    los tokens del sitio se fijan en oscuro para que sus componentes (radar, tablas, gráficos) sigan el negro. */
 html.modo-expo, html.modo-expo body { overflow: hidden; height: 100%; background: #0a0a0a; }
 .deck {
@@ -76,7 +76,7 @@ html.modo-expo, html.modo-expo body { overflow: hidden; height: 100%; background
 .deck .barra i { display: block; height: 100%; background: var(--cochinilla); transition: width .9s cubic-bezier(.2,.7,.2,1) .2s; }
 .deck .s:not(.on) .barra i { width: 0 !important; }
 
-/* componentes de Melissa, escalados */
+/* componentes de las páginas de Huánuco, escalados */
 .deck .fig { max-width: none; }
 .deck .fig .huanuco-group-table-scroll { overflow: visible; }
 .deck .fig details { display: none; }
@@ -97,7 +97,7 @@ html.modo-expo, html.modo-expo body { overflow: hidden; height: 100%; background
 .deck .piezas-deck .db { font: 400 24px/1.3 var(--f-body); color: var(--tenue); letter-spacing: 0; }
 .deck .nombres { margin-top: 30px !important; font: 600 36px var(--f-mono); color: var(--tenue); }
 
-/* comparador de Loren */
+/* comparación cuerda a cuerda */
 .deck .metodos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; max-width: 1600px; }
 .deck .metodo { border-top: 3px solid var(--ink); padding-top: 24px; }
 .deck .metodo h3 { font: 800 44px var(--f-display); letter-spacing: -0.02em; text-transform: none; color: var(--ink); margin: 0; }
@@ -144,5 +144,5 @@ html.modo-expo, html.modo-expo body { overflow: hidden; height: 100%; background
   .deck .s:not(.on) .barra i { width: auto; }
 }
 
-/* el radar de Melissa limita su alto a 480 px; en el escenario va más grande */
+/* el radar limita su alto a 480 px; en el escenario va más grande */
 .deck .radar .match-radar-chart { max-height: none; width: 560px; }

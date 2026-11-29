@@ -1,4 +1,4 @@
-// Tipos de los datos de Melissa y Loren (melissahuertadev/visor-quipus).
+// Tipos de los datos de Huánuco: referencia, coincidencias por grupo y cuerdas crudas.
 
 /** Cuerda cruda de la edición Medium de Open Quipu (scripts/export_cords.py). */
 export interface CuerdaCruda {

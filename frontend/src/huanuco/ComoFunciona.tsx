@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cordOrders, MatchRadarChart } from "./Coincidencias";
 import type { Coincidencia, PruebaTramo, ReferenciaHuanuco } from "./tipos";
 
-// «Cómo funciona» (Melissa): el método contado con el ejemplo de KH0408, paso a paso.
+// «Cómo funciona»: el método contado con el ejemplo de KH0408, paso a paso.
 import QuipuReconstruction from "./QuipuReconstruction";
 import { coincidencias } from "./datos";
 import "./como-funciona.css";

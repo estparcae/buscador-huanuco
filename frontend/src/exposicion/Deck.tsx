@@ -113,7 +113,7 @@ export default function Deck({ laminas }: { laminas: Lamina[] }) {
   const actual = laminas[i]!;
 
   return (
-    <div ref={raiz} className={`deck pg-melissa${cursor ? " cursor" : ""}`} onClick={clic}>
+    <div ref={raiz} className={`deck pg-huanuco${cursor ? " cursor" : ""}`} onClick={clic}>
       <a id="salir" href="/">← Salir</a>
       <div id="stage" ref={escenario}>
         {laminas.map((l, j) => (

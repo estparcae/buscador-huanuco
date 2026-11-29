@@ -250,7 +250,7 @@ function loren(D: Datos) {
 
   // largo
   const LG = D.cor.spearman_con_largo_filtrado;
-  const lrows = [["loren_global_filtrado", "Loren global"], ["loren_atributos_filtrado", "Loren atributos"], ["loren_posicional_filtrado", "Loren posicional"], ["v2_firma", "Firma v2"], ["v3_lr", "LR v3.1"]]
+  const lrows = [["loren_global_filtrado", "alineamiento global"], ["loren_atributos_filtrado", "por atributos"], ["loren_posicional_filtrado", "por posición"], ["v2_firma", "Firma v2"], ["v3_lr", "LR v3.1"]]
     .map(([k, l]) => ({ l, v: LG[k].distancia_a_26 }));
   chart($("#ch-largo"), (box, W) => {
     const rh = 30, m = { l: 112, r: 16, t: 8, b: 36 }, iw = W - m.l - m.r, H = lrows.length * rh + m.t + m.b;
@@ -288,7 +288,7 @@ function loren(D: Datos) {
 function consenso(D: Datos) {
   const C = D.con, cor = D.cor.spearman;
   $("#con-res").textContent = C.consenso.length ? C.consenso.map((c: J) => c.kh).join(", ") : "Ninguno";
-  const famName: Record<string, string> = { loren_global_filtrado: "Loren global", loren_atributos_filtrado: "Loren atributos", v2: "firma v2", v3: "firma v3" };
+  const famName: Record<string, string> = { loren_global_filtrado: "alineamiento global", loren_atributos_filtrado: "por atributos", v2: "firma v2", v3: "firma v3" };
   const rl = Object.fromEntries(D.rl.map((r) => [r.kh, r]));
   $("#con-dos").innerHTML = C.en_dos_familias.length ? `En el top 10 de dos familias: ` + C.en_dos_familias.map((d: J) => {
     const r = rl[d.kh] || {};
@@ -301,31 +301,31 @@ function consenso(D: Datos) {
   }).join("; ") + "." : "Ningún registro queda en el top 10 de dos familias.";
 
   // heatmap
-  const keys = [["loren_global_filtrado", "Loren global"], ["loren_atributos_filtrado", "Loren atributos"], ["loren_posicional_filtrado", "Loren posicional"], ["v2_firma", "Firma v2"], ["v3_lr", "LR v3.1"]];
+  const keys = [["loren_global_filtrado", "alineamiento global"], ["loren_atributos_filtrado", "por atributos"], ["loren_posicional_filtrado", "por posición"], ["v2_firma", "Firma v2"], ["v3_lr", "LR v3.1"]];
   const bg = (r: number) => { const a = Math.round(Math.min(1, Math.abs(r)) * 62); return `color-mix(in srgb, ${r >= 0 ? "var(--accent)" : "var(--neg)"} ${a}%, var(--panel))`; };
   $("#tb-heat").innerHTML = `<caption class="note" style="caption-side:bottom;text-align:left;padding-top:6px">ρ de Spearman y n (registros en común). Mayor = mejor en todos; el global va con el signo cambiado. «LR v3.1»: los archivos la llaman v3 (ver la nota de abajo).</caption><thead><tr><td></td>${keys.map(([, l]) => `<th scope="col">${l}</th>`).join("")}</tr></thead><tbody>` +
     keys.map(([ki, li]) => `<tr><th scope="row">${li}</th>` + keys.map(([kj, lj]) => { const c = cor[ki][kj];
       return ki === kj ? `<td class="diag" aria-label="${li} consigo mismo">1</td>` :
         `<td style="background:${bg(c.rho)}" aria-label="${li} con ${lj}: rho ${num(c.rho, 2)}, n ${c.n}">${num(c.rho, 2)}<small>n ${num(c.n)}</small></td>`; }).join("") + "</tr>").join("") + "</tbody>";
   const v2v3 = cor.v2_firma.v3_lr.rho;
-  $("#cap-heat").innerHTML = `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${bg(0.6)}"></span> positiva · <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${bg(-0.6)}"></span> negativa. Los métodos de Loren se parecen entre sí (atributos y posicional ${num(cor.loren_atributos_filtrado.loren_posicional_filtrado.rho, 2)}), v2 y v3 se parecen entre sí (${num(v2v3, 2)}), y entre los dos bloques la correlación está entre ${num(Math.min(...["v2_firma", "v3_lr"].flatMap((a) => ["loren_global_filtrado", "loren_atributos_filtrado", "loren_posicional_filtrado"].map((b) => cor[a][b].rho))), 2)} y ${num(Math.max(...["v2_firma", "v3_lr"].flatMap((a) => ["loren_global_filtrado", "loren_atributos_filtrado", "loren_posicional_filtrado"].map((b) => cor[a][b].rho))), 2)}: miden cosas distintas. Las variantes originales de Loren dan casi lo mismo que las filtradas (ρ ≥ ${num(Math.min(D.lor.efecto_filtro.global.rho_original_filtrado, D.lor.efecto_filtro.atributos.rho_original_filtrado, D.lor.efecto_filtro.posicional.rho_original_filtrado), 3)}).`;
+  $("#cap-heat").innerHTML = `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${bg(0.6)}"></span> positiva · <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${bg(-0.6)}"></span> negativa. Los métodos cuerda a cuerda se parecen entre sí (atributos y posicional ${num(cor.loren_atributos_filtrado.loren_posicional_filtrado.rho, 2)}), v2 y v3 se parecen entre sí (${num(v2v3, 2)}), y entre los dos bloques la correlación está entre ${num(Math.min(...["v2_firma", "v3_lr"].flatMap((a) => ["loren_global_filtrado", "loren_atributos_filtrado", "loren_posicional_filtrado"].map((b) => cor[a][b].rho))), 2)} y ${num(Math.max(...["v2_firma", "v3_lr"].flatMap((a) => ["loren_global_filtrado", "loren_atributos_filtrado", "loren_posicional_filtrado"].map((b) => cor[a][b].rho))), 2)}: miden cosas distintas. Las variantes originales dan casi lo mismo que las filtradas (ρ ≥ ${num(Math.min(D.lor.efecto_filtro.global.rho_original_filtrado, D.lor.efecto_filtro.atributos.rho_original_filtrado, D.lor.efecto_filtro.posicional.rho_original_filtrado), 3)}).`;
 
-  // nota de versión: la "v3" de los archivos de Loren es el ranking v3.1
+  // nota de versión: la "v3" de estos archivos es el ranking v3.1
   const r3 = Object.fromEntries(D.r3.map((r) => [r.kh, r])), r31 = Object.fromEntries(D.r31.map((r) => [r.kh, r]));
   let m31 = 0, m3 = 0, nv = 0;
   D.rl.forEach((r) => { if (!r.puesto_v3) return; nv++; if (r31[r.kh] && r31[r.kh].puesto === r.puesto_v3) m31++; if (r3[r.kh] && r3[r.kh].puesto === r.puesto_v3) m3++; });
   const ev3 = D.r3.filter((r) => r.evaluable === "1").length;
   // consenso recalculado con el ranking v3 preregistrado
   const fams = (kh: string) => { const r = rl[kh], s: string[] = [];
-    if (r.puesto_global_filtrado && +r.puesto_global_filtrado <= 10) s.push("Loren global");
-    if (r.puesto_atributos_filtrado && +r.puesto_atributos_filtrado <= 10) s.push("Loren atributos");
+    if (r.puesto_global_filtrado && +r.puesto_global_filtrado <= 10) s.push("alineamiento global");
+    if (r.puesto_atributos_filtrado && +r.puesto_atributos_filtrado <= 10) s.push("por atributos");
     if (r.puesto_v2 && +r.puesto_v2 <= 10) s.push("v2");
     const p3 = r3[kh]; if (p3 && p3.evaluable === "1" && +p3.puesto <= 10) s.push("v3");
     return s; };
   const alt = D.rl.map((r): [string, string[]] => [r.kh!, fams(r.kh!)]).filter(([, s]) => s.length >= 2);
   const alt3 = alt.filter(([, s]) => s.length >= 3);
   $("#con-nota").innerHTML = `<p><b>Qué ranking es «v3» aquí.</b> Los archivos del consenso y de las correlaciones llaman «v3» a un ranking con ${num(nv)} registros: ${num(m31)} de sus puestos coinciden con ranking_v31.csv y ${num(m3)} con ranking_v3.csv (la v3 preregistrada evaluó ${num(ev3)}). Es decir, el consenso usa la v3.1 corregida.</p>
-    <p>Recalculado aquí con la v3 preregistrada, ${alt3.length ? `${alt3.map(([k]) => k).join(", ")} cumple${alt3.length > 1 ? "n" : ""} la regla` : "tampoco hay consenso"}; quedan en dos familias ${alt.map(([k, s]) => `${khLink(k)} (${s.join(" y ")})`).join(", ")}. Los que comparten v2 y v3 no aparecen en los métodos de Loren, y el que comparten los dos métodos de Loren no supera ni sus mezclas ni los modelos permutados.</p>`;
+    <p>Recalculado aquí con la v3 preregistrada, ${alt3.length ? `${alt3.map(([k]) => k).join(", ")} cumple${alt3.length > 1 ? "n" : ""} la regla` : "tampoco hay consenso"}; quedan en dos familias ${alt.map(([k, s]) => `${khLink(k)} (${s.join(" y ")})`).join(", ")}. Los que comparten v2 y v3 no aparecen en los métodos cuerda a cuerda, y el que comparten los dos métodos cuerda a cuerda no supera ni sus mezclas ni los modelos permutados.</p>`;
 }
 
 /* ---------- 7 ---------- */
@@ -336,7 +336,7 @@ function limites(D: Datos) {
     `No afirmamos que la estructura encontrada sea propia de Huánuco: ${num(v2.controles.n_controles)} modelos falsos con las mismas sumas en otro orden la reproducen.`,
     "Los colores de QU1001 son elecciones de la reconstrucción moderna; el testimonio de 1549 no registra colores. La especificidad de los candidatos de v2 depende en parte de esos colores.",
     `No evaluamos todo el corpus. v2 evaluó ${num(v2.registros_evaluados)} de ${num(v2.registros_total)} registros (${Object.entries(v2.no_evaluados).map(([k, n]: [string, J]) => `${num(n)} con ${k}`).join(", ")}); v3.1 evalúa ${num(B.evaluables)}. Faltan además KH0608–KH0630 de Incahuasi, que no están en el corpus.`,
-    `Ningún registro tiene q < 0,10 en v3 (${num(D.v3.mezclas.q_lt_010)}), en v3.1 (${num(B.mezclas.q_lt_010)}) ni en los métodos de Loren. En v2 sí hay registros con q < 0,1 (${num(v2.q_menor_0_1)} con ${num(v2.reps)} mezclas), pero ninguno supera los ${num(D.mat.candidatos[0].ataques_total)} ataques.`,
+    `Ningún registro tiene q < 0,10 en v3 (${num(D.v3.mezclas.q_lt_010)}), en v3.1 (${num(B.mezclas.q_lt_010)}) ni en los métodos cuerda a cuerda. En v2 sí hay registros con q < 0,1 (${num(v2.q_menor_0_1)} con ${num(v2.reps)} mezclas), pero ninguno supera los ${num(D.mat.candidatos[0].ataques_total)} ataques.`,
     `v3.1 es una corrección posterior al preregistro. El resultado preregistrado es el de v3, que cumple ${critOk(D.v3)} de sus 5 criterios.`,
     "Los pesos de la firma v2 son una decisión del equipo; por eso publicamos la matriz completa, con el ataque de pesos incluido.",
     "El control positivo falló: los quipus administrativos conocidos (Puruchuco, Incahuasi, Santa) no puntúan ni validan más que el resto.",

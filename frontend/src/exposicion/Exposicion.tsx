@@ -1,16 +1,16 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import Deck, { Cuenta, type Lamina } from "./Deck";
 import ModeloQU1001 from "./ModeloQU1001";
-import { HuanucoShareChart } from "../melissa/HuanucoReference";
-import { MatchRadarChart } from "../melissa/Coincidencias";
-import { bestHuanucoTrial, HuanucoDistribution, HuanucoLayoutCards, HuanucoPairingsTable, HuanucoTrialsTable } from "../melissa/ComoFunciona";
-import { coincidencias, cuerdasCrudas, referencia } from "../melissa/datos";
-import { compareQuipus } from "../loren/patternMatcher";
-import type { Coincidencia } from "../melissa/tipos";
+import { HuanucoShareChart } from "../huanuco/HuanucoReference";
+import { MatchRadarChart } from "../huanuco/Coincidencias";
+import { bestHuanucoTrial, HuanucoDistribution, HuanucoLayoutCards, HuanucoPairingsTable, HuanucoTrialsTable } from "../huanuco/ComoFunciona";
+import { coincidencias, cuerdasCrudas, referencia } from "../huanuco/datos";
+import { compareQuipus } from "../comparador/patternMatcher";
+import type { Coincidencia } from "../huanuco/tipos";
 
 // La exposición del proyecto: el deck de la presentación (narrativa y resultados de la validación) unido a
-// las láminas de Melissa (el método contado con KH0408) y enriquecido con datos vivos: el reparto de Huánuco,
-// el radar de las seis coincidencias, la auditoría del corpus y el comparador de Loren sobre KH0494.
+// las láminas del método (contado con KH0408) y enriquecido con datos vivos: el reparto de Huánuco,
+// el radar de las seis coincidencias, la auditoría del corpus y la comparación cuerda a cuerda sobre KH0494.
 
 const ejemplo: Coincidencia = coincidencias.find(({ kh }) => kh === "KH0408")!;
 const pct = new Intl.NumberFormat("es", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -26,7 +26,7 @@ const CANDIDATOS: [kh: string, lugar: string, pruebas: number, debil: string][] 
   ["KH0408", "cerca de Callango", 4, "51 de 179 modelos falsos lo igualan."],
 ];
 
-/** Escala los componentes de Melissa (pensados para ~1000 px) al escenario de 1920. */
+/** Escala los componentes de las páginas (pensados para ~1000 px) al escenario de 1920. */
 const Fig = ({ z = 1.6, children, ancho }: { z?: number; children: ReactNode; ancho?: number }) =>
   <div className="fig" style={{ zoom: z, width: ancho } as CSSProperties}>{children}</div>;
 
@@ -42,7 +42,7 @@ function useAuditoria() {
 }
 
 type Comparacion = ReturnType<typeof compareQuipus>;
-function useLoren(kh: string) {
+function useComparador(kh: string) {
   const [r, setR] = useState<Comparacion | null>(null);
   useEffect(() => {
     let vivo = true;
@@ -75,7 +75,7 @@ export default function Exposicion() {
   const g1Modelo = ref.blocks.find(({ start_order }) => start_order === 1)!.calculated_total;
   const cercanos = ejemplo.grupos.filter(({ coincide }) => coincide).length;
   const aud = useAuditoria();
-  const loren = useLoren("KH0494");
+  const cuerdas = useComparador("KH0494");
   const radar = coincidencias.map((c, k) => ({ ...c, color: serie[k]!, n: c.grupos.filter(({ coincide }) => coincide).length }))
     .sort((a, b) => b.n - a.n);
 
@@ -116,7 +116,7 @@ export default function Exposicion() {
         <Fig z={1.75} ancho={900}><HuanucoShareChart reference={ref} labelledBy="l-reparto-modelo" /></Fig>
         <p className="dato chico">Total de los seis grupos: <b><Cuenta v={totalModelo} /></b>. El grupo 5 registra otros servicios y queda fuera de la suma.</p>
       </>,
-      notas: <>Lo que buscamos no son las cantidades, que cambian de un pueblo a otro, sino el reparto: cuánto aporta cada grupo al total. Grupos 1, 2 y 6 son servicios estatales; 3, 4 y 7, locales. El grupo 5, «otros servicios», queda fuera. Esa huella de seis porcentajes es la que comparamos con cada quipu. (Lámina de Melissa.)</>,
+      notas: <>Lo que buscamos no son las cantidades, que cambian de un pueblo a otro, sino el reparto: cuánto aporta cada grupo al total. Grupos 1, 2 y 6 son servicios estatales; 3, 4 y 7, locales. El grupo 5, «otros servicios», queda fuera. Esa huella de seis porcentajes es la que comparamos con cada quipu.</>,
     },
     {
       id: "vacios", capitulo: "Los datos",
@@ -130,7 +130,7 @@ export default function Exposicion() {
         </div>
         <p className="dato chico">Una cuerda sin nudos no vale cero: no sabemos cuánto vale. Un grupo incompleto no se evalúa o se trata como desconocido.</p>
       </>,
-      notas: <>Auditoría del corpus Medium hecha por Loren: de casi cincuenta y tres mil cuerdas, un tercio no tiene valor que sumar, casi siempre porque no tiene nudos, y mil trescientas no tienen color. Si contáramos esos vacíos como ceros, inventaríamos repartos. Por eso un bloque incompleto no se evalúa o se trata como desconocido. <span className="cue">Cifras leídas en vivo de attributes_audit.json.</span></>,
+      notas: <>La auditoría del corpus Medium: de casi cincuenta y tres mil cuerdas, un tercio no tiene valor que sumar, casi siempre porque no tiene nudos, y mil trescientas no tienen color. Si contáramos esos vacíos como ceros, inventaríamos repartos. Por eso un bloque incompleto no se evalúa o se trata como desconocido. <span className="cue">Cifras leídas en vivo de attributes_audit.json.</span></>,
     },
     {
       id: "disposiciones", capitulo: "El método",
@@ -269,30 +269,30 @@ export default function Exposicion() {
       notas: <><span className="cue">Plataforma (opcional, 20 s): /sala/KH0494, «Saber más» y «Comparar con Huánuco».</span> KH0494, excavado en Incahuasi y el único de su lote que valida: supera dos mil mezclas y casi todos los modelos falsos, pero sin color deja de ser específico. KH0008: específico, pero sin color ya no supera a sus mezclas. KH0480 y KH0131 resisten el color grueso, pero su especificidad queda en el límite. KH0408 es quinto: en el desempate con KH0321, 51 de 179 modelos falsos lo igualan, frente a 123. En la versión 3.1 suben KH0246 y KH0104.</>,
     },
     {
-      id: "loren", capitulo: "Los candidatos",
+      id: "cuerda-a-cuerda", capitulo: "Los candidatos",
       cuerpo: <>
         <p className="titulo">Otra mirada: KH0494 cuerda a cuerda.</p>
-        {loren ? (
+        {cuerdas ? (
           <>
             <div className="metodos">
-              <Metodo nombre="Alineamiento global" que="Empareja en orden, con huecos" s={loren.sequenceGlobal} />
-              <Metodo nombre="Por posición" que="Compara la misma posición relativa" s={loren.sequencePositional} />
-              <Metodo nombre="Por atributos" que="Busca la pareja más parecida" s={loren.sequenceAttributes} />
+              <Metodo nombre="Alineamiento global" que="Empareja en orden, con huecos" s={cuerdas.sequenceGlobal} />
+              <Metodo nombre="Por posición" que="Compara la misma posición relativa" s={cuerdas.sequencePositional} />
+              <Metodo nombre="Por atributos" que="Busca la pareja más parecida" s={cuerdas.sequenceAttributes} />
             </div>
-            <p className="dato chico">Topología: {loren.topology.candidate.mainCords} colgantes y {loren.topology.candidate.totalDescendants} subsidiarias, frente a {loren.topology.reference.mainCords} y {loren.topology.reference.totalDescendants} de Huánuco.</p>
+            <p className="dato chico">Topología: {cuerdas.topology.candidate.mainCords} colgantes y {cuerdas.topology.candidate.totalDescendants} subsidiarias, frente a {cuerdas.topology.reference.mainCords} y {cuerdas.topology.reference.totalDescendants} de Huánuco.</p>
           </>
         ) : <p className="dato">Cargando el comparador…</p>}
       </>,
-      notas: <>Loren, de nuestro equipo, compara cuerda a cuerda en lugar de grupo a grupo, con tres métodos: alineamiento global, por posición y por atributos. Con KH0494, el mejor de la firma v2, los colores casi nunca coinciden y los valores se apartan bastante: su parecido con Huánuco está en el reparto, no en las cuerdas. Por eso los métodos no se ponen de acuerdo, que es la lámina siguiente. <span className="cue">Calculado en vivo con patternMatcher.</span></>,
+      notas: <>Aquí comparamos cuerda a cuerda en lugar de grupo a grupo, con tres métodos: alineamiento global, por posición y por atributos. Con KH0494, el mejor de la firma v2, los colores casi nunca coinciden y los valores se apartan bastante: su parecido con Huánuco está en el reparto, no en las cuerdas. Por eso los métodos no se ponen de acuerdo, que es la lámina siguiente. <span className="cue">Calculado en vivo con patternMatcher.</span></>,
     },
     {
       id: "consenso", capitulo: "Los límites", clase: "acento",
       cuerpo: <>
         <p className="grande xl"><Cuenta v={0} /></p>
         <p className="bajo">consensos entre 4 métodos.</p>
-        <p className="dato">Firma v2, firma v3 y los métodos global y de atributos de Loren. Ningún khipu queda en el top 10 de 3 de los 4.</p>
+        <p className="dato">Firma v2, firma v3 y los métodos de alineamiento global y por atributos. Ningún khipu queda en el top 10 de 3 de los 4.</p>
       </>,
-      notas: <>Comparamos cuatro familias: nuestra firma v2, la v3 y los métodos global y de atributos de Loren. Regla: top diez en tres de las cuatro. Ningún khipu la cumple; con la v3.1 solo KH0250 queda en dos.</>,
+      notas: <>Comparamos cuatro familias: nuestra firma v2, la v3 y los métodos de alineamiento global y por atributos. Regla: top diez en tres de las cuatro. Ningún khipu la cumple; con la v3.1 solo KH0250 queda en dos.</>,
     },
     {
       id: "preregistro", capitulo: "Los límites",

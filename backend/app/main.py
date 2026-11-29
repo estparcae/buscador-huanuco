@@ -8,9 +8,9 @@ Rutas:
   /api/sala                  las piezas de la sala, en orden
   /api/matriz                matriz de ataques de los candidatos
   /api/datos/{archivo}       resultados de la validación (validacion_*.json, ranking_*.csv, consenso…),
-                             coincidencias, referencia de Huánuco y auditorías del corpus (Melissa y Loren)
-  /api/medium/{clave}        cuerdas crudas de un registro (edición Medium), para el comparador de Loren
-  /api/auditoria/{clave}     perfil, atributos y jerarquía de un registro (auditorías del corpus de Loren)
+                             coincidencias, referencia de Huánuco y auditorías del corpus
+  /api/medium/{clave}        cuerdas crudas de un registro (edición Medium), para el comparador cuerda a cuerda
+  /api/auditoria/{clave}     perfil, atributos y jerarquía de un registro (auditorías del corpus)
   /p/...                     las páginas estáticas de la plataforma que aún no se portaron a React
   /...                       el frontend compilado (SPA: cualquier ruta sin archivo cae en index.html)
 """

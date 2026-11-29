@@ -127,7 +127,7 @@ function physical(rec: Registro, A: Quipu) {
   </dl>
   <p class="note">Datos de Open Quipu (edición Large, OKR 2.1.0, MIT): largo, posición y tipo de cada nudo, torsión, fibra, punta, amarre y color Ascher. Convenciones del visor: grosor, la curva de la cuerda principal, el abanico, el movimiento, la pelusa y la luz.</p>`;
 }
-/** Lo que la página monta dentro del cajón con React (el comparador de Loren; ver Sala.tsx). Devuelve cómo desmontarlo. */
+/** Lo que la página monta dentro del cajón con React (el comparador cuerda a cuerda; ver Sala.tsx). Devuelve cómo desmontarlo. */
 export const extras: { comparador: ((el: HTMLElement, rec: Registro) => () => void) | null } = { comparador: null };
 let desmontarExtras: (() => void) | null = null;
 
@@ -145,7 +145,7 @@ function auditoriaHtml(a: Auditoria) {
     ${t ? `<dt>Color</dt><dd>${t.colorsAvailable} con color · ${t.colorsMissing} sin dato</dd>
     <dt>Valor</dt><dd>${Object.entries(t.valueStatus).map(([k, n]) => `${n} ${esc(ESTADO_VALOR[k] || k)}`).join(" · ")}</dd>` : ""}
     ${j ? `<dt>Jerarquía</dt><dd>${fallas === 0 ? "Sin problemas: todas las cuerdas cuelgan de una madre registrada." : `${j.missingParents} sin madre · ${j.duplicateIds} IDs repetidos · ${j.cycles} ciclos · ${j.unreachable} inalcanzables`}</dd>` : ""}
-  </dl><p class="note">Auditoría del corpus Medium (Loren). Las cuerdas «sin nudos» no tienen valor que sumar; no son un error de transcripción.</p>`;
+  </dl><p class="note">Auditoría del corpus Medium. Las cuerdas «sin nudos» no tienen valor que sumar; no son un error de transcripción.</p>`;
 }
 async function cargarAuditoria(el: HTMLElement, rec: Registro) {
   el.innerHTML = `<p class="note">Cargando…</p>`;
@@ -185,7 +185,7 @@ function renderDrawer(rec: Registro, A: Quipu) {
     <dt>Comunidad</dt><dd>Sin dato. Las etiquetas de Local Contexts las asigna la comunidad; este espacio queda reservado.</dd></dl></details>`;
   if (rec.k !== "QU1001") {
     h += `<details class="vit" id="d-auditoria"><summary>Calidad del registro</summary><div></div></details>`;
-    if (extras.comparador) h += `<details class="vit" id="d-comparador"><summary>Comparar con Huánuco · método de Loren</summary><div></div></details>`;
+    if (extras.comparador) h += `<details class="vit" id="d-comparador"><summary>Comparar con Huánuco · cuerda a cuerda</summary><div></div></details>`;
   }
   h += `<p class="note"><a href="/validacion">¿Puede ser casualidad? ↗</a> · <a href="/clasico#${esc(nameOf(rec))}">Vista clásica ↗</a></p>`;
   $("#cajon").innerHTML = h;

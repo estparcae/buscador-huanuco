@@ -1,4 +1,4 @@
-// Datos de las páginas de Melissa: se piden a la API antes de importar sus componentes
+// Datos de las páginas de Huánuco: se piden a la API antes de importar sus componentes
 // (algunos calculan con las coincidencias al cargarse; ver App.tsx).
 import type { Coincidencia, CuerdaCruda, ReferenciaHuanuco } from "./tipos";
 
@@ -11,11 +11,11 @@ async function json<T>(u: string): Promise<T> {
   if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`);
   return r.json() as Promise<T>;
 }
-export function cargarDatosMelissa(): Promise<void> {
+export function cargarDatosHuanuco(): Promise<void> {
   cargando ||= Promise.all([json<Coincidencia[]>("/api/datos/coincidencias.json"), json<ReferenciaHuanuco>("/api/datos/huanuco_reference.json")])
     .then(([c, r]) => { coincidencias = c; referencia = r; })
     .catch((e) => { cargando = null; throw e; });
   return cargando;
 }
-/** Cuerdas crudas de un registro (para el comparador de Loren). */
+/** Cuerdas crudas de un registro (para el comparador cuerda a cuerda). */
 export const cuerdasCrudas = (clave: string) => json<{ k: string; kh: string | null; qu: string; record_index: number; cords: CuerdaCruda[] }>(`/api/medium/${encodeURIComponent(clave)}`);

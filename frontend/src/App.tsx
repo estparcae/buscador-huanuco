@@ -9,11 +9,11 @@ const Metodo = lazy(() => import("./paginas/lectura/Metodo"));
 const Procedencia = lazy(() => import("./paginas/lectura/Procedencia"));
 const Glosario = lazy(() => import("./paginas/lectura/Glosario"));
 const Clasico = lazy(() => import("./paginas/lectura/Clasico"));
-// Páginas de Melissa: sus componentes leen las coincidencias al cargarse, así que los datos van antes del import.
-const conDatos = <T,>(f: () => Promise<T>) => () => import("./melissa/datos").then((d) => d.cargarDatosMelissa()).then(f);
-const CoincidenciasPagina = lazy(conDatos(() => import("./paginas/melissa/CoincidenciasPagina")));
-const ComoFuncionaPagina = lazy(conDatos(() => import("./paginas/melissa/ComoFuncionaPagina")));
-const ExposicionPagina = lazy(conDatos(() => import("./paginas/melissa/ExposicionPagina")));
+// Páginas de Huánuco (coincidencias, cómo funciona, exposición): sus componentes leen las coincidencias al cargarse, así que los datos van antes del import.
+const conDatos = <T,>(f: () => Promise<T>) => () => import("./huanuco/datos").then((d) => d.cargarDatosHuanuco()).then(f);
+const CoincidenciasPagina = lazy(conDatos(() => import("./paginas/huanuco/CoincidenciasPagina")));
+const ComoFuncionaPagina = lazy(conDatos(() => import("./paginas/huanuco/ComoFuncionaPagina")));
+const ExposicionPagina = lazy(conDatos(() => import("./paginas/huanuco/ExposicionPagina")));
 
 // La presentación vive ahora en la exposición (se conserva el número de lámina del enlace).
 function APresentacion() {

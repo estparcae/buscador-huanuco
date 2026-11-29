@@ -13,7 +13,7 @@ const NOTAS: Record<string, string> = {
   KH0321: "No es de Santa (corregido en el loop).",
   KH0507: "Específico sin color, pero no resiste la corrección por comparaciones múltiples.",
   KH0583: "El registrador anota que los nudos no se leen en decimal: su puntaje no es interpretable.",
-  KH0250: "Solo en los dos métodos de Loren; no pasa sus mezclas ni los modelos permutados.",
+  KH0250: "Solo en los dos métodos cuerda a cuerda; no pasa sus mezclas ni los modelos permutados.",
   KH0168: "Del mismo lote que KH0123 y KH0466.",
   KH0550: "Único con p de mezcla ≤ 0,05 y p_esp < 0,05 a la vez, solo en el método posicional (q 0,50)."
   };
@@ -42,12 +42,12 @@ export function iniciar() {
     V2.forEach(k => add(k, '<span class="src v2">v2</span>', 2));
     v3.filter(r => r.puesto !== "" && +r.puesto <= 10).forEach(r => add(r.kh, `<span class="src">v3 ${r.puesto}.º</span>`, 1));
     v31.filter(r => r.puesto !== "" && +r.puesto <= 10).forEach(r => add(r.kh, `<span class="src">v3.1 ${r.puesto}.º</span>`, 1));
-    const metodos: [string, string][] = [["global", "global"], ["atributos", "atributos"], ["posicional", "posicional"]];
+    const metodos: [string, string][] = [["global", "Alineamiento global"], ["atributos", "Por atributos"], ["posicional", "Por posición"]];
     metodos.forEach(([m, name]) => {
       lo.filter(r => r["puesto_" + m + "_filtrado"] !== "" && +r["puesto_" + m + "_filtrado"] <= 3)
-        .forEach(r => add(r.kh, `<span class="src">Loren ${name} ${r["puesto_" + m + "_filtrado"]}.º</span>`, 1));
+        .forEach(r => add(r.kh, `<span class="src">${name} ${r["puesto_" + m + "_filtrado"]}.º</span>`, 1));
     });
-    if (!tags.KH0550) add("KH0550", '<span class="src">Loren posicional 2.º</span>', 1);
+    if (!tags.KH0550) add("KH0550", '<span class="src">Por posición 2.º</span>', 1);
     CONS.forEach(k => add(k, '<span class="src cons">2 familias</span>', 2));
 
     const khs = Object.keys(tags).sort((a, b) => tags[b].w - tags[a].w || a.localeCompare(b));

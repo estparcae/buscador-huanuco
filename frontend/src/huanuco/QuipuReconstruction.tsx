@@ -1,7 +1,7 @@
 import { useMemo, type CSSProperties } from "react";
 import type { CuerdaCruda, EspaciadoGrupo } from "./tipos";
 
-// Esquema 2D de la reconstrucción (Melissa): cuerda principal, colgantes y ramas subsidiarias.
+// Esquema 2D de la reconstrucción: cuerda principal, colgantes y ramas subsidiarias.
 interface Nodo { cord: CuerdaCruda; x: number; startY: number; endY: number; direction: number; path: string; orderPath: string }
 
 const formatSpacing = new Intl.NumberFormat("es", { maximumFractionDigits: 2 });

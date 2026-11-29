@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Despliega la plataforma en Cloud Run, privada con IAP hasta que se decida abrirla.
 # Uso (desde Cloud Shell, en la raíz del repo, rama feat/plataforma):
-#   PROJECT_ID=mi-proyecto REGION=us-central1 ALLOWED="user:ana@gmail.com,user:loren@gmail.com" bash deploy/deploy.sh
+#   PROJECT_ID=mi-proyecto REGION=us-central1 ALLOWED="user:ana@gmail.com,user:otra@gmail.com" bash deploy/deploy.sh
 # Para abrirla al público después del 30-nov:  PUBLICO=1 bash deploy/deploy.sh
 set -euo pipefail
 : "${PROJECT_ID:?Falta PROJECT_ID}"

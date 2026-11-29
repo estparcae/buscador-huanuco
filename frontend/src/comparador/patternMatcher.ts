@@ -1,7 +1,7 @@
-// Comparador de patrones de Loren (evlorele1), traído de melissahuertadev/visor-quipus (src/patternMatcher.js).
+// Comparador de patrones cuerda a cuerda: alineamiento global, por posición y por atributos, topología y grupos.
 // El algoritmo no cambia: solo se agregaron tipos. Compara las cuerdas crudas de un registro con la referencia de Huánuco
 // por tres métodos de secuencia (global, posicional, por atributos), topología y distribución de grupos.
-import type { Bloque, CuerdaCruda } from "../melissa/tipos";
+import type { Bloque, CuerdaCruda } from "../huanuco/tipos";
 
 type C = CuerdaCruda;
 export interface Opciones { gapCost?: number; attributeMatchThreshold?: number; referenceBlocks?: (Bloque & { block_id?: string })[] }

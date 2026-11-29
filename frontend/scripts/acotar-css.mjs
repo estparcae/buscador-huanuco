@@ -1,13 +1,13 @@
-// Adapta los estilos de Melissa (melissahuertadev/visor-quipus) al sistema de diseño:
-// - cada regla queda acotada a .pg-melissa (no toca el resto del sitio);
+// Adapta los estilos originales de las páginas de Huánuco al sistema de diseño:
+// - cada regla queda acotada a .pg-huanuco (no toca el resto del sitio);
 // - se quitan las reglas globales (:root, body, #root, h1/h2, button…), que ya da estilo.css;
 // - los colores fijos pasan a los tokens (--ink, --muted, --line, --panel, --bg, --accent, --ok),
 //   así la página sigue el tema claro y el oscuro.
-// Uso: node scripts/acotar-css-melissa.mjs (lee src/melissa/*.orig.css, escribe src/melissa/*.css).
+// Uso: node scripts/acotar-css.mjs (lee src/melissa/*.orig.css, escribe src/melissa/*.css).
 import fs from "node:fs";
 import postcss from "postcss";
 
-const PREFIJO = ".pg-melissa";
+const PREFIJO = ".pg-huanuco";
 const GLOBALES = /^(:root|\*|body|html|#root|h1|h2|h3|p|button|input|:focus-visible)(\s*,|$)/;
 
 function hsl(hex) {
@@ -39,7 +39,7 @@ function token(hex) {
 const enKeyframes = (n) => { for (let p = n.parent; p; p = p.parent) if (p.type === "atrule" && /keyframes$/.test(p.name)) return true; return false; };
 
 const plugin = {
-  postcssPlugin: "acotar-melissa",
+  postcssPlugin: "acotar-estilos",
   Once(root) {
     root.walkRules((regla) => {
       if (enKeyframes(regla)) return;
@@ -54,13 +54,13 @@ const plugin = {
   },
 };
 
-const MAPA = `/* Generado por scripts/acotar-css-melissa.mjs desde ${"<archivo>"}.orig.css: no editar a mano. */
+const MAPA = `/* Generado por scripts/acotar-css.mjs desde ${"<archivo>"}.orig.css: no editar a mano. */
 ${PREFIJO} { --surface: var(--panel); --inset: var(--bg); --border: var(--line); --reconstruction-accent: var(--accent); }
 `;
 for (const nombre of ["estilos-originales", "como-funciona"]) {
-  const ruta = new URL(`../src/melissa/${nombre}.orig.css`, import.meta.url);
+  const ruta = new URL(`../src/huanuco/${nombre}.orig.css`, import.meta.url);
   const css = fs.readFileSync(ruta, "utf8");
   const out = await postcss([plugin]).process(css, { from: undefined });
-  const cabecera = nombre === "estilos-originales" ? MAPA.replace("<archivo>", nombre) : `/* Generado por scripts/acotar-css-melissa.mjs desde ${nombre}.orig.css: no editar a mano. */\n`;
-  fs.writeFileSync(new URL(`../src/melissa/${nombre}.css`, import.meta.url), cabecera + out.css);
+  const cabecera = nombre === "estilos-originales" ? MAPA.replace("<archivo>", nombre) : `/* Generado por scripts/acotar-css.mjs desde ${nombre}.orig.css: no editar a mano. */\n`;
+  fs.writeFileSync(new URL(`../src/huanuco/${nombre}.css`, import.meta.url), cabecera + out.css);
 }

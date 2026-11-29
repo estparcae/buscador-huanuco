@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import QuipuReconstruction from "./QuipuReconstruction";
 import type { Bloque, EspaciadoGrupo, ReferenciaHuanuco } from "./tipos";
 
-// Modelo de Huánuco por bloques y grupos (Melissa), desde huanuco_reference.json (Loren).
+// Modelo de Huánuco por bloques y grupos , desde huanuco_reference.json.
 type GrupoModelo = EspaciadoGrupo & { block?: Bloque };
 
 const formatNumber = new Intl.NumberFormat("es-PE");

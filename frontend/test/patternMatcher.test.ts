@@ -1,9 +1,9 @@
-// Pruebas del comparador de Loren (antes scripts/test_comparator.mjs y test_matcher.mjs, que solo imprimían).
+// Pruebas del comparador cuerda a cuerda.
 // Leen los datos generados en plataforma/datos/; si faltan (sin análisis corrido), se saltan.
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import { compareQuipus } from "../src/loren/patternMatcher";
-import type { CuerdaCruda, ReferenciaHuanuco } from "../src/melissa/tipos";
+import { compareQuipus } from "../src/comparador/patternMatcher";
+import type { CuerdaCruda, ReferenciaHuanuco } from "../src/huanuco/tipos";
 
 const DATOS = new URL("../../plataforma/datos/", import.meta.url);
 const leer = <T>(f: string): T | null => {
