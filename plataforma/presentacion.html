@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/marca/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=block">
 <link rel="stylesheet" href="assets/marca/marca.css">
 <style>
 /* Vista de presentador: escenario de 1920 × 1080 escalado a la ventana, fondo sólido por lámina,
@@ -27,7 +27,7 @@ body.cursor { cursor: default; }
 .grande { font-size: 250px; font-weight: 800; line-height: .9; letter-spacing: -0.05em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .grande.xl { font-size: 340px; }
 .bajo { font-size: 72px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.08; margin-top: 48px; max-width: 1500px; text-wrap: balance; }
-.dato { font: 500 34px/1.35 Inter, system-ui, sans-serif; color: var(--m-tenue); margin-top: 40px; max-width: 1500px; }
+.dato { font: italic 400 44px/1.25 var(--m-f-serif); color: var(--m-tenue); margin-top: 40px; max-width: 1500px; }
 .marca-txt { font-size: 120px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
 .kicker { font: 600 30px Inter, system-ui, sans-serif; letter-spacing: .02em; color: var(--m-tenue); margin-bottom: 36px; }
 .mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
@@ -111,6 +111,24 @@ aside.notes { display: none; }
   .s:last-child { break-after: auto; page-break-after: auto; }
   #prog, #salir, #notas, .num-l { display: none !important; }
 }
+
+/* Sistema de sala: todas las láminas sobre negro; la cochinilla queda como acento (emblema, cifras clave). */
+.s.m-cochinilla, .s.m-indigo, .s.m-algodon, .s.m-negro { background: #0a0a0a; color: #f2efe9; --m-tenue: rgb(242 239 233 / .58); }
+.portada svg.tejido { color: var(--m-cochinilla); }
+.s.m-cochinilla .grande, .s.m-cochinilla .frase em, .s .acento { color: #e0577a; }
+.kicker { font: italic 400 34px var(--m-f-serif); letter-spacing: 0; }
+.paginas a { border: 2px solid rgb(255 255 255 / .3); font-weight: 600; text-transform: uppercase; font-size: 30px; letter-spacing: .03em; }
+.paginas a:hover { background: #f2efe9; color: #0a0a0a; border-color: #f2efe9; }
+.svgm text { fill: #f2efe9; } .svgm .mut, .svgm .oth { fill: rgb(242 239 233 / .5); }
+.svgm .knot { stroke: #0a0a0a; } .svgm .cordo { stroke: rgb(242 239 233 / .4); }
+.svgm .prim { stroke: #f2efe9; } .svgm .loc { fill: #f2efe9; } .svgm .br-loc { stroke: #f2efe9; } .svgm .br-oth { stroke: rgb(242 239 233 / .5); }
+.svgm .est { fill: #e0577a; } .svgm .br-est { stroke: #e0577a; } .modelo-pie .sumas .est { color: #e0577a; }
+.shot, .anexo img, .anexo img.ancha { border-radius: 2px; box-shadow: none; }
+.cand .piezas-deck { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin-top: 40px; }
+.cand .piezas-deck figure { margin: 0; }
+.cand .piezas-deck img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.cand .piezas-deck figcaption { margin-top: 16px; font: 800 40px var(--m-f-display); letter-spacing: -0.02em; }
+.cand .piezas-deck figcaption i { display: block; font: italic 400 28px var(--m-f-serif); color: var(--m-tenue); letter-spacing: 0; }
 </style>
 </head>
 <body>
@@ -119,10 +137,10 @@ aside.notes { display: none; }
 
 <!-- 1 · emblema -->
 <section class="s portada m-cochinilla" aria-label="Buscador de Huánuco">
-  <svg class="tejido" role="img" aria-label="Emblema: un cordón anudado en flor, con tres lazos y un tallo"><title>Buscador de Huánuco</title></svg>
+  <svg class="tejido" role="img" aria-label="Emblema: la K de khipu, un cordón anudado a una cuerda colgante"><title>Buscador de Huánuco</title></svg>
   <p class="marca-txt">Buscador de Huánuco</p>
   <p class="pie">Binary Warmis · Hackatón Global del Quipu 2026</p>
-  <aside class="notes">Somos Binary Warmis. <span class="cue">(El emblema: un solo cordón que se anuda en flor; el tallo es la cuerda colgante, la que en el quipu lleva los nudos.)</span></aside>
+  <aside class="notes">Somos Binary Warmis. <span class="cue">(El emblema: la K de khipu. El palo es una cuerda colgante y el cordón se anuda a ella, como los nudos que guardan los números.)</span></aside>
 </section>
 
 <!-- 2 · pregunta -->
@@ -181,18 +199,22 @@ aside.notes { display: none; }
 <!-- 8 · candidatos -->
 <section class="s cand m-algodon" aria-label="Candidatos condicionales">
   <p class="frase">Candidatos, con su punto débil.</p>
-  <img class="shot" src="assets/img/kh0494-lado-a-lado.jpg" alt="Explorador 3D: KH0494 junto a QU1001, lado a lado, con la cámara compartida y los grupos del modelo coloreados." width="1904" height="420">
-  <img class="shot esq" src="assets/img/kh0494-esquema.jpg" alt="Vista esquemática de KH0494: cuerdas como líneas verticales, nudos por posición decimal y código de color bajo cada cuerda." width="1920" height="400">
-  <p class="nombres"><span>KH0494</span><span>KH0008</span><span>KH0480</span><span>KH0131</span><span class="v31">v3.1: KH0246 · KH0104</span></p>
-  <aside class="notes"><span class="cue">Plataforma (opcional, 20 s): explorador.html#KH0494, botón «Lado a lado».</span> Por eso damos candidatos, cada uno con su punto débil. KH0494, excavado en Incahuasi y el único de su lote que valida: supera dos mil mezclas y casi todos los modelos falsos, pero sin color deja de ser específico. KH0008: específico, pero sin color ya no supera a sus mezclas. KH0480, de Pachacamac, y KH0131, de un lote rotulado «Ica»: resisten el color grueso, pero su especificidad queda en el límite, 0,050. En la versión 3.1 suben KH0246, de Leymebamba, y KH0104: superan a sus mezclas, pero muchos modelos falsos puntúan igual.</aside>
+  <div class="piezas-deck">
+    <figure><img src="assets/img/piezas/kh0494.jpg" alt="Reconstrucción 3D de KH0494"><figcaption>KH0494<i>Incahuasi</i></figcaption></figure>
+    <figure><img src="assets/img/piezas/kh0008.jpg" alt="Reconstrucción 3D de KH0008"><figcaption>KH0008<i>sin procedencia</i></figcaption></figure>
+    <figure><img src="assets/img/piezas/kh0480.jpg" alt="Reconstrucción 3D de KH0480"><figcaption>KH0480<i>Pachacamac</i></figcaption></figure>
+    <figure><img src="assets/img/piezas/kh0131.jpg" alt="Reconstrucción 3D de KH0131"><figcaption>KH0131<i>Ica</i></figcaption></figure>
+  </div>
+  <p class="nombres"><span class="v31">v3.1: KH0246 · KH0104</span></p>
+  <aside class="notes"><span class="cue">Plataforma (opcional, 20 s): explorador.html#KH0494, botón «Comparar con Huánuco».</span> Por eso damos candidatos, cada uno con su punto débil. KH0494, excavado en Incahuasi y el único de su lote que valida: supera dos mil mezclas y casi todos los modelos falsos, pero sin color deja de ser específico. KH0008: específico, pero sin color ya no supera a sus mezclas. KH0480, de Pachacamac, y KH0131, de un lote rotulado «Ica»: resisten el color grueso, pero su especificidad queda en el límite, 0,050. En la versión 3.1 suben KH0246, de Leymebamba, y KH0104: superan a sus mezclas, pero muchos modelos falsos puntúan igual.</aside>
 </section>
 
 <!-- 9 · consenso -->
 <section class="s m-cochinilla" aria-label="Cuatro métodos, cero consenso">
   <p class="grande xl">0</p>
   <p class="bajo">consensos entre 4 métodos.</p>
-  <p class="dato">Firma v2, firma v3 y los métodos global y de atributos de Loren, de nuestro equipo. Ningún khipu queda en el top 10 de 3 de los 4.</p>
-  <aside class="notes">Comparamos cuatro familias: nuestra firma v2, la v3 y los métodos global y de atributos de Loren, de nuestro equipo. Regla: top diez en tres de las cuatro. Ningún khipu la cumple; con la v3.1 solo KH0250 queda en dos.</aside>
+  <p class="dato">Firma v2, firma v3 y los métodos de alineamiento global y por atributos. Ningún khipu queda en el top 10 de 3 de los 4.</p>
+  <aside class="notes">Comparamos cuatro familias: nuestra firma v2, la v3 y los métodos de alineamiento global y por atributos. Regla: top diez en tres de las cuatro. Ningún khipu la cumple; con la v3.1 solo KH0250 queda en dos.</aside>
 </section>
 
 <!-- 10 · preregistro -->
@@ -207,13 +229,13 @@ aside.notes { display: none; }
 <section class="s m-negro" aria-label="Lo que no afirmamos">
   <p class="kicker">Lo que no afirmamos</p>
   <p class="frase media">Una coincidencia es una estructura compatible, no una lectura.</p>
-  <p class="dato">Ningún khipu es «el quipu de Huánuco». Con una sensibilidad del 53 %, no encontrarlo no muestra que no exista. 256 registros siguen sin evaluarse y faltan en el corpus KH0608–KH0630, de Incahuasi.</p>
-  <aside class="notes">No afirmamos que algún khipu sea el quipu de Huánuco ni que diga lo que dice el testimonio: una coincidencia es una estructura compatible, no una lectura. Con una sensibilidad del 53 %, no encontrar un Huánuco no es mostrar que no existe. Doscientos diecisiete registros siguen sin evaluarse porque tienen menos de seis grupos, y faltan en el corpus los quipus de Incahuasi KH0608 a KH0630.</aside>
+  <p class="dato">Ningún khipu es «el quipu de Huánuco». Con una sensibilidad del 53 %, no encontrarlo no muestra que no exista. Con la v3.1, 256 de 584 registros siguen sin evaluarse y faltan en el corpus KH0608–KH0630, de Incahuasi.</p>
+  <aside class="notes">No afirmamos que algún khipu sea el quipu de Huánuco ni que diga lo que dice el testimonio: una coincidencia es una estructura compatible, no una lectura. Con una sensibilidad del 53 %, no encontrar un Huánuco no es mostrar que no existe. Con la v3.1 quedan doscientos cincuenta y seis de quinientos ochenta y cuatro registros sin evaluar: doscientos diecisiete porque tienen menos de seis grupos y treinta y nueve por vacíos. La v3 preregistrada, que es el resultado oficial, deja fuera trescientos cuarenta y dos. Y faltan en el corpus los quipus de Incahuasi KH0608 a KH0630.</aside>
 </section>
 
 <!-- 12 · cierre -->
 <section class="s portada cierre m-cochinilla" aria-label="La plataforma">
-  <svg class="tejido" role="img" aria-label="Emblema: un cordón anudado en flor, con tres lazos y un tallo"><title>Buscador de Huánuco</title></svg>
+  <svg class="tejido" role="img" aria-label="Emblema: la K de khipu, un cordón anudado a una cuerda colgante"><title>Buscador de Huánuco</title></svg>
   <p class="frase media" style="max-width:none">Todo se puede revisar.</p>
   <nav class="paginas" aria-label="Páginas de la plataforma">
     <a href="explorador.html#KH0494">Explorador 3D</a>
@@ -222,7 +244,7 @@ aside.notes { display: none; }
     <a href="procedencia.html">Procedencia y ética</a>
     <a href="glosario.html">Glosario</a>
   </nav>
-  <p class="pie">Datos: solo Open Quipu (OKR 2.1.0, MIT) y la ficha QU1001 · github.com/estparcae/visor-quipus-emms</p>
+  <p class="pie">Datos: solo Open Quipu (OKR 2.1.0, MIT) y la ficha QU1001 · github.com/estparcae/buscador-huanuco</p>
   <aside class="notes">Todo está en la plataforma: el explorador, la validación con lo que salió y lo que no, y el código. Lo decidirían una fuente para los colores, posiciones medidas y esos quipus que faltan. La regla ya es reproducible: con esos datos diría si queda algo propio de Huánuco.</aside>
 </section>
 

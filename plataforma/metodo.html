@@ -43,7 +43,7 @@
   }
 </style>
 </head>
-<body data-pagina="metodo">
+<body data-pagina="metodo" data-plegar="modelo">
 <main class="page">
   <header class="prose">
     <h1>Método y datos</h1>
@@ -59,7 +59,7 @@
         <li><a href="#v2">Firma v2</a></li>
         <li><a href="#v3">Firma v3</a></li>
         <li><a href="#v31">v3.1</a></li>
-        <li><a href="#loren">Métodos de Loren</a></li>
+        <li><a href="#loren">Cuerda a cuerda</a></li>
         <li><a href="#pruebas">Pruebas</a></li>
         <li><a href="#limites">Límites</a></li>
         <li><a href="#ia">Uso de IA</a></li>
@@ -175,8 +175,7 @@
       </section>
 
       <section id="loren">
-        <h2>Los métodos de Loren</h2>
-        <p class="credit">El código de comparación es de Loren, del equipo Binary Warmis (<code>src/patternMatcher.js</code> del repositorio <code>visor-quipus</code>, rama <code>binary-warmis</code>, commit <code>84d84d4</code>). Lo usamos sin cambios. Lo nuestro es el adaptador: carga del corpus, filtros, el puntaje posicional, las mezclas, los modelos permutados y el consenso.</p>
+        <h2>Los métodos cuerda a cuerda</h2>
         <div class="prose">
           <p>Los tres métodos comparan las 26 colgantes del modelo con las del registro, con el mismo costo por pareja de cuerdas: color distinto cuesta 1 (código idéntico); la diferencia de valor cuesta |a − b| / max(|a|, |b|, 1); un vacío no cuenta como cero y esa dimensión se salta.</p>
         </div>
@@ -193,9 +192,9 @@
         <div class="prose">
           <p>Los métodos miran el quipu de otra forma que nuestras firmas: comparan valores absolutos cuerda a cuerda, no proporciones de sumas por grupo. Por eso son un contraste útil. Corren sobre 577 fichas evaluables.</p>
           <p><b>Resultado.</b> El método global no supera a sus mezclas más de lo que daría el azar (25 con p &lt; 0,05, unos 29 esperados). En el de atributos la prueba no aplica: no mira el orden, así que casi todas las mezclas dan el mismo puntaje. El posicional tiene un exceso leve (56 frente a unos 29), pero el q mínimo es 0,39. Frente a 179 modelos permutados, para casi todo el top un modelo con las mismas cantidades en otro orden funciona igual o mejor. Los métodos premian valores redondos repetidos, colores frecuentes y tener cerca de 26 cuerdas.</p>
-          <p><b>Correlación.</b> Los métodos de Loren casi no se correlacionan con v2 y v3 (Spearman entre −0,23 y 0,14); v2 y v3 entre sí, 0,38.</p>
+          <p><b>Correlación.</b> Los métodos cuerda a cuerda casi no se correlacionan con v2 y v3 (Spearman entre −0,23 y 0,14); v2 y v3 entre sí, 0,38.</p>
           <h4>Consenso de cuatro familias</h4>
-          <p>Regla: top 10 en al menos 3 de 4 familias (Loren global, Loren atributos, v2 y v3). Ningún registro cumple. Tres quedan en dos familias: KH0250 (los dos de Loren, sin pasar sus mezclas ni los permutados), KH0480 y KH0168 (v2 y v3, fuera de los primeros 150 en Loren).</p>
+          <p>Regla: top 10 en al menos 3 de 4 familias (alineamiento global, por atributos, v2 y v3). Ningún registro cumple. Tres quedan en dos familias: KH0250 (los dos métodos cuerda a cuerda, sin pasar sus mezclas ni los permutados), KH0480 y KH0168 (v2 y v3, fuera de los primeros 150 cuerda a cuerda).</p>
         </div>
       </section>
 
@@ -204,7 +203,7 @@
         <div class="prose">
           <p>Cada parecido se trató como hipótesis y se intentó romper. Una prueba estadística da evidencia con sus límites, no certeza.</p>
           <ul>
-            <li><b>Mezclas dentro del registro.</b> Se reordenan al azar las cuerdas del propio quipu, con su valor, color y subsidiarias juntos; los grupos quedan en su lugar. p = parte de las mezclas evaluables que igualan o superan el puntaje real. Solo cuentan las mezclas que se pueden puntuar (p condicional, mínimo 20); corregir esto bajó los validados de 35 a 13. v2 usó 500 y 2.000; v3, 200 con parada secuencial (Besag y Clifford, 1991); Loren, 100.</li>
+            <li><b>Mezclas dentro del registro.</b> Se reordenan al azar las cuerdas del propio quipu, con su valor, color y subsidiarias juntos; los grupos quedan en su lugar. p = parte de las mezclas evaluables que igualan o superan el puntaje real. Solo cuentan las mezclas que se pueden puntuar (p condicional, mínimo 20); corregir esto bajó los validados de 35 a 13. v2 usó 500 y 2.000; v3, 200 con parada secuencial (Besag y Clifford, 1991); cuerda a cuerda, 100.</li>
             <li><b>Modelos falsos.</b> 20 modelos con las mismas sumas de grupo en otro orden: Huánuco queda 12.º de 21. Además, p_esp frente a 179 permutaciones de las sumas en cada candidato.</li>
             <li><b>Control positivo.</b> Los quipus administrativos conocidos (Puruchuco y Huaquerones, Incahuasi, Santa) deberían puntuar más. No pasa: Fisher p 0,60 en validados, permutación p 0,75 en puntaje.</li>
             <li><b>Huánucos plantados.</b> 300 copias dañadas del modelo (escala ×0,05 a ×1, ruido ±10 %, 0 a 20 % de vacíos, 0 a 2 fusiones o divisiones) dentro de registros reales. Mide cuánto daño tolera el método antes de perder un Huánuco real: se recupera el 45,6 % en v3 y el 53,4 % en v3.1.</li>
@@ -235,8 +234,8 @@
       <section id="ia">
         <h2>Uso de IA</h2>
         <div class="prose">
-          <p>Claude Code (Anthropic) ayudó a investigar la literatura, leer las bases y escribir el código de las firmas, la validación, el adaptador de Loren y el visor. En el loop de investigación, unos 30 subagentes propusieron y atacaron hipótesis; un rol escéptico intentaba romper cada hallazgo antes de aceptarlo, y cada hallazgo quedó con su script reproducible.</p>
-          <p>El equipo revisó la regla, los resultados y los textos, y puede explicar cada módulo. El código de comparación de Loren es trabajo del equipo y se usa sin cambios. Los errores que encontramos en el camino (cuerdas superiores contadas como colgantes, mezclas no evaluables contadas a favor, afirmaciones falsas en textos) están documentados con su corrección.</p>
+          <p>Claude Code (Anthropic) ayudó a investigar la literatura, leer las bases y escribir el código de las firmas, la validación, los métodos de comparación cuerda a cuerda y el visor. En el loop de investigación, unos 30 subagentes propusieron y atacaron hipótesis; un rol escéptico intentaba romper cada hallazgo antes de aceptarlo, y cada hallazgo quedó con su script reproducible.</p>
+          <p>El equipo revisó la regla, los resultados y los textos, y puede explicar cada módulo. Los errores que encontramos en el camino (cuerdas superiores contadas como colgantes, mezclas no evaluables contadas a favor, afirmaciones falsas en textos) están documentados con su corrección.</p>
         </div>
       </section>
 
