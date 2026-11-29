@@ -353,7 +353,7 @@ export default function Exposicion() {
           <a href="/metodo">Método y datos</a>
           <a href="/procedencia">Procedencia y ética</a>
         </nav>
-        <p className="pie">Datos: solo Open Quipu (OKR 2.1.0, MIT) y la ficha QU1001 · github.com/estparcae/visor-quipus-emms</p>
+        <p className="pie">Datos: solo Open Quipu (OKR 2.1.0, MIT) y la ficha QU1001 · github.com/estparcae/buscador-huanuco</p>
       </>,
       notas: <>Todo está en la plataforma: la sala, las coincidencias, cómo funciona, la validación con lo que salió y lo que no, y el código. Lo decidirían una fuente para los colores, posiciones medidas y esos quipus que faltan. La regla ya es reproducible: con esos datos diría si queda algo propio de Huánuco.</>,
     },
