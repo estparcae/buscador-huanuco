@@ -147,7 +147,7 @@ export default function Exposicion() {
         <Fig z={1.45} ancho={1080}><HuanucoTrialsTable /></Fig>
         <p className="dato chico">{ejemplo.tramo.evaluados} pruebas. Gana el tramo {bestHuanucoTrial.inicio}–{bestHuanucoTrial.fin} con {bestHuanucoTrial.puntaje.toLocaleString("es", { minimumFractionDigits: 3, maximumFractionDigits: 3 })}.</p>
       </>,
-      notas: <>Con KH0408 como ejemplo: recorremos tramos de cuerdas y, para cada uno, las dos disposiciones. El puntaje de cada prueba es la firma v2. Nos quedamos con el tramo de mayor puntaje; los demás quedan registrados para quien quiera revisarlos.</>,
+      notas: <>Con KH0408 como ejemplo: recorremos tramos de cuerdas y, para cada uno, las dos disposiciones. El puntaje de cada prueba es nuestra regla de parecido. Nos quedamos con el tramo de mayor puntaje; los demás quedan registrados para quien quiera revisarlos.</>,
     },
     {
       id: "emparejamientos", capitulo: "El método",
@@ -180,7 +180,7 @@ export default function Exposicion() {
     {
       id: "puntaje", capitulo: "El método",
       cuerpo: <>
-        <p className="titulo">La firma v2 reparte 100 puntos.</p>
+        <p className="titulo">Nuestra regla reparte 100 puntos.</p>
         <div className="puntos">
           {([["estructura", "Estructura", "Reparto, cuerdas por grupo, cierres y sumas exactas"], ["patrones", "Patrones", "Repeticiones y alternancias"], ["color", "Color", "Relaciones entre colores dominantes"]] as const).map(([k, et, d], n) => {
             const v = ejemplo.aportes[k] * 100, max = ejemplo.pesos[k] * 100;
@@ -196,7 +196,7 @@ export default function Exposicion() {
         </div>
         <p className="bajo">{ejemplo.kh}: <Cuenta v={bestHuanucoTrial.puntaje * 100} dec={1} delay={700} /> de 100.</p>
       </>,
-      notas: <>La firma v2 da hasta cien puntos: la mayor parte por estructura (el reparto de cantidades, cuántas cuerdas tiene cada grupo, los cierres y las sumas exactas), y el resto por patrones y color. El color nunca se lee como un servicio: solo se mira si los colores se relacionan como en Huánuco.</>,
+      notas: <>La regla da hasta cien puntos: la mayor parte por estructura (el reparto de cantidades, cuántas cuerdas tiene cada grupo, los cierres y las sumas exactas), y el resto por patrones y color. El color nunca se lee como un servicio: solo se mira si los colores se relacionan como en Huánuco.</>,
     },
     {
       id: "pruebas", capitulo: "La evidencia",
@@ -217,9 +217,9 @@ export default function Exposicion() {
       cuerpo: <>
         <p className="grande"><Cuenta v={9} /> frente a <Cuenta v={3.8} dec={1} delay={300} /></p>
         <p className="bajo">Hay estructura que no es azar.</p>
-        <p className="dato">Coincidencias en el corpus frente a la media de sus mezclas · p 0,004. Con la v3.1, el 29,6 % de los registros supera a 200 quipus sintéticos, donde se esperaría un 5 %.</p>
+        <p className="dato">Coincidencias en el corpus frente a la media de sus mezclas · p 0,004.</p>
       </>,
-      notas: <>Con el umbral del quinto puesto, el corpus da nueve coincidencias; sus mezclas, 3,8 de media, p 0,004; con un umbral fijo de 0,60, cuarenta frente a 25,8. Con la versión 3.1, el 29,6 % de los registros queda por encima del percentil 95 de doscientos quipus sintéticos. <span className="cue">Anexo B si preguntan por el histograma.</span></>,
+      notas: <>Con el umbral del quinto puesto, el corpus da nueve coincidencias; sus mezclas, 3,8 de media, p 0,004; con un umbral fijo de 0,60, cuarenta frente a 25,8. <span className="cue">Si preguntan:</span> con la corrección posterior (v3.1), el 29,6 % de los registros queda por encima del percentil 95 de doscientos quipus sintéticos, donde se esperaría un cinco por ciento. <span className="cue">Anexo B si preguntan por el histograma.</span></>,
     },
     {
       id: "no-hay", capitulo: "La evidencia",
@@ -264,9 +264,8 @@ export default function Exposicion() {
             </figure>
           ))}
         </div>
-        <p className="nombres"><span className="v31">v3.1: KH0246 · KH0104</span></p>
       </>,
-      notas: <><span className="cue">Plataforma (opcional, 20 s): /sala/KH0494, «Saber más» y «Comparar con Huánuco».</span> KH0494, excavado en Incahuasi y el único de su lote que valida: supera dos mil mezclas y casi todos los modelos falsos, pero sin color deja de ser específico. KH0008: específico, pero sin color ya no supera a sus mezclas. KH0480 y KH0131 resisten el color grueso, pero su especificidad queda en el límite. KH0408 es quinto: en el desempate con KH0321, 51 de 179 modelos falsos lo igualan, frente a 123. En la versión 3.1 suben KH0246 y KH0104.</>,
+      notas: <><span className="cue">Plataforma (opcional, 20 s): /sala/KH0494, «Saber más» y «Comparar con Huánuco».</span> KH0494, excavado en Incahuasi y el único de su lote que valida: supera dos mil mezclas y casi todos los modelos falsos, pero sin color deja de ser específico. KH0008: específico, pero sin color ya no supera a sus mezclas. KH0480 y KH0131 resisten el color grueso, pero su especificidad queda en el límite. KH0408 es quinto: en el desempate con KH0321, 51 de 179 modelos falsos lo igualan, frente a 123. <span className="cue">Si preguntan:</span> con la corrección posterior (v3.1) suben KH0246 y KH0104, pero muchos modelos falsos puntúan igual.</>,
     },
     {
       id: "cuerda-a-cuerda", capitulo: "Los candidatos",
@@ -283,34 +282,34 @@ export default function Exposicion() {
           </>
         ) : <p className="dato">Cargando el comparador…</p>}
       </>,
-      notas: <>Aquí comparamos cuerda a cuerda en lugar de grupo a grupo, con tres métodos: alineamiento global, por posición y por atributos. Con KH0494, el mejor de la firma v2, los colores casi nunca coinciden y los valores se apartan bastante: su parecido con Huánuco está en el reparto, no en las cuerdas. Por eso los métodos no se ponen de acuerdo, que es la lámina siguiente. <span className="cue">Calculado en vivo con patternMatcher.</span></>,
+      notas: <>Aquí comparamos cuerda a cuerda en lugar de grupo a grupo, con tres métodos: alineamiento global, por posición y por atributos. Con KH0494, el mejor de nuestra regla, los colores casi nunca coinciden y los valores se apartan bastante: su parecido con Huánuco está en el reparto, no en las cuerdas. Por eso los métodos no se ponen de acuerdo, que es la lámina siguiente. <span className="cue">Calculado en vivo con patternMatcher.</span></>,
     },
     {
       id: "consenso", capitulo: "Los límites", clase: "acento",
       cuerpo: <>
         <p className="grande xl"><Cuenta v={0} /></p>
         <p className="bajo">consensos entre 4 métodos.</p>
-        <p className="dato">Firma v2, firma v3 y los métodos de alineamiento global y por atributos. Ningún khipu queda en el top 10 de 3 de los 4.</p>
+        <p className="dato">Nuestra regla, la prueba escrita antes de correr y dos métodos cuerda a cuerda. Ningún khipu queda entre los 10 primeros de 3 de los 4.</p>
       </>,
-      notas: <>Comparamos cuatro familias: nuestra firma v2, la v3 y los métodos de alineamiento global y por atributos. Regla: top diez en tres de las cuatro. Ningún khipu la cumple; con la v3.1 solo KH0250 queda en dos.</>,
+      notas: <>Comparamos cuatro formas de medir el parecido: nuestra regla, la prueba que escribimos antes de correr y dos métodos que comparan cuerda a cuerda (alineamiento global y por atributos). Pedimos estar entre los diez primeros en tres de las cuatro. Ningún khipu lo cumple. <span className="cue">Detalle técnico: firma v2, v3 preregistrada y los dos métodos filtrados; con la v3.1 solo KH0250 queda en dos.</span></>,
     },
     {
       id: "preregistro", capitulo: "Los límites",
       cuerpo: <>
         <p className="grande xl"><Cuenta v={0} /> de 5</p>
-        <p className="bajo">criterios cumplidos por la v3 preregistrada.</p>
-        <p className="dato">La v3.1, una corrección declarada, cumple 2 de 5: cobertura y color. Falla estabilidad (30,6 %), sensibilidad (53,4 %) y especificidad. El resultado oficial sigue siendo el preregistrado.</p>
+        <p className="bajo">criterios cumplidos por la prueba que escribimos antes de correrla.</p>
+        <p className="dato">Exploramos hasta encontrar una señal. Después fijamos por escrito la prueba y sus cinco criterios, antes de mirar. No la pasó: por eso hablamos de candidatos condicionales.</p>
       </>,
-      notas: <><span className="cue">Plataforma (si hay tiempo): /validacion#v3.</span> La versión 3 se preregistró con cinco criterios y no cumplió ninguno. Encontramos un error en el término de color y lo corregimos después, declarado: la 3.1 cumple cobertura y color, pero falla estabilidad, sensibilidad y especificidad. El resultado oficial sigue siendo el preregistrado.</>,
+      notas: <>Este es el punto clave de método. Primero exploramos y afinamos la regla mirando los datos: así encontramos la señal, pero una regla afinada así no prueba nada por sí sola. Por eso escribimos la prueba y sus cinco criterios antes de correrla (cobertura, estabilidad, sensibilidad, especificidad y no depender solo del color), y git guarda la fecha. No cumplió ninguno, y ese es nuestro resultado oficial. <span className="cue">Si preguntan por la corrección: encontramos después un error en el término de color; la versión corregida (v3.1) cumple 2 de 5, cobertura y color, pero no reemplaza a la preregistrada. Plataforma: /validacion#v3.</span></>,
     },
     {
       id: "no-afirmamos", capitulo: "Los límites",
       cuerpo: <>
         <p className="kicker">Lo que no afirmamos</p>
         <p className="frase media">Una coincidencia es una estructura compatible, no una lectura.</p>
-        <p className="dato">Ningún khipu es «el quipu de Huánuco». Con una sensibilidad del 53 %, no encontrarlo no muestra que no exista. Con la v3.1, 256 de 584 registros siguen sin evaluarse y faltan en el corpus KH0608–KH0630, de Incahuasi.</p>
+        <p className="dato">Ningún khipu es «el quipu de Huánuco». Nuestra prueba encuentra cerca de la mitad de los Huánucos que plantamos: no encontrarlo no muestra que no exista. Cerca de la mitad de los registros no se pudo evaluar, y faltan en el corpus KH0608–KH0630, de Incahuasi.</p>
       </>,
-      notas: <>No afirmamos que algún khipu sea el quipu de Huánuco ni que diga lo que dice el testimonio. Con una sensibilidad del 53 %, no encontrar un Huánuco no es mostrar que no existe. Con la v3.1 quedan doscientos cincuenta y seis de quinientos ochenta y cuatro registros sin evaluar: doscientos diecisiete porque tienen menos de seis grupos y treinta y nueve por vacíos. La v3 preregistrada, que es el resultado oficial, deja fuera trescientos cuarenta y dos. Y faltan en el corpus los quipus de Incahuasi KH0608 a KH0630.</>,
+      notas: <>No afirmamos que algún khipu sea el quipu de Huánuco ni que diga lo que dice el testimonio. Con una sensibilidad cercana a la mitad, no encontrar un Huánuco no es mostrar que no existe. <span className="cue">Cifras exactas:</span> sensibilidad de 45,6 % en la prueba preregistrada y 53,4 % en la corrección. Con la corrección quedan doscientos cincuenta y seis de quinientos ochenta y cuatro registros sin evaluar: doscientos diecisiete porque tienen menos de seis grupos y treinta y nueve por vacíos. La v3 preregistrada, que es el resultado oficial, deja fuera trescientos cuarenta y dos. Y faltan en el corpus los quipus de Incahuasi KH0608 a KH0630.</>,
     },
     {
       id: "cierre", clase: "portada cierre",
@@ -333,7 +332,7 @@ export default function Exposicion() {
       id: "anexo-matriz", capitulo: "Anexo", clase: "anexo",
       cuerpo: <>
         <h2>Ninguno resiste los 8 ataques.</h2>
-        <img className="ancha" src="/img/validacion-matriz.jpg" alt="Matriz de ataques: 8 candidatos de la firma v2, 8 pruebas y el punto débil de cada uno." />
+        <img className="ancha" src="/img/validacion-matriz.jpg" alt="Matriz de ataques: 8 candidatos, 8 pruebas y el punto débil de cada uno." />
       </>,
       notas: <><span className="cue">Pregunta «¿por qué no un top 5?» · /validacion#matriz.</span> Damos cinco en orden por robustez, pero como candidatos condicionales: ninguno resiste los ocho ataques; los mejores pasan seis.</>,
     },
