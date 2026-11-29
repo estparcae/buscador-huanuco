@@ -16,7 +16,8 @@
   --m-tenue-cochinilla: rgb(255 255 255 / 0.72);
   --m-tenue-algodon: rgb(17 17 17 / 0.58);
   --m-tenue-negro: rgb(255 255 255 / 0.6);
-  --m-f-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --m-f-display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --m-f-serif: "Instrument Serif", Georgia, serif;
 }
 .m-indigo { background: var(--m-indigo); color: var(--m-sobre-indigo); --m-tenue: var(--m-tenue-indigo); }
 .m-cochinilla { background: var(--m-cochinilla); color: var(--m-sobre-cochinilla); --m-tenue: var(--m-tenue-cochinilla); }

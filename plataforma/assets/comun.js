@@ -11,10 +11,10 @@
   ];
   // Tema noche por defecto (el mismo sistema del explorador); claro solo con data-theme="light".
   if (!document.documentElement.dataset.theme) document.documentElement.dataset.theme = "dark";
-  // Tipografías del sistema de sala: Funnel Sans (títulos en mayúsculas) y Taviraj cursiva (metadatos).
-  if (!document.querySelector('link[href*="Funnel+Sans"]')) {
+  // Tipografías del sistema de sala: Bricolage Grotesque (títulos en negrita) e Instrument Serif cursiva (subtítulos y metadatos).
+  if (!document.querySelector('link[href*="Bricolage+Grotesque"]')) {
     const f = document.createElement("link"); f.rel = "stylesheet";
-    f.href = "https://fonts.googleapis.com/css2?family=Funnel+Sans:wght@400;500;600&family=Taviraj:ital,wght@1,300;1,400&display=swap";
+    f.href = "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Serif:ital@0;1&display=swap";
     document.head.appendChild(f);
   }
   const here = document.body.dataset.pagina;
