@@ -1,7 +1,8 @@
 // Física de cuerdas en la CPU (Verlet + restricciones de distancia), al estilo de Ten Minute Physics (PBD).
 // Cada cuerda tiene K nodos; el primero queda en su amarre (la principal, o el punto de su madre en las
 // subsidiarias). Un resorte suave devuelve cada nodo a su forma de reposo (la de la foto), así la pieza no se
-// desarma: el viento la mece y el puntero la aparta. El desplazamiento de cada nodo respecto al reposo va a una
+// desarma. Solo se mueve cuando se gira la cámara, como si se girara la pieza en la mano: las puntas quedan
+// un poco atrás por inercia y vuelven a su sitio. Sin viento ni empuje del puntero (sobresaltaban). El desplazamiento de cada nodo respecto al reposo va a una
 // textura que el vertex shader interpola (quipu3d.js → ROPE_GLSL).
 import * as THREE from "three";
 import { req, motion } from "./estado";
@@ -55,25 +56,29 @@ function dispAt(sim: NonNullable<Rope["sim"]>, row: number, u: number, out: Floa
   out[2] = (sim.pos[a + 2] - sim.rest[a + 2]) * (1 - t) + (sim.pos[b + 2] - sim.rest[b + 2]) * t;
 }
 
-// El puntero: un rayo en coordenadas del grupo y su velocidad lateral (cm por cuadro).
-export function pushRope(rope: Rope, ray: THREE.Ray, vel: THREE.Vector3, radius: number) {
+// Giro de la cámara en este cuadro: la pieza «gira» al revés y las cuerdas se quedan atrás por inercia.
+// right/up: ejes de la cámara (en el grupo del quipu = mundo, sin rotación); dTheta/dPhi en radianes por cuadro.
+const GANANCIA = 2.2, VMAX = 0.09;
+export function turnRope(rope: Rope, right: THREE.Vector3, up: THREE.Vector3, dTheta: number, dPhi: number) {
   if (!rope.sim) return;
-  rope.sim.push = { o: ray.origin.clone().sub(rope.sim.offset), d: ray.direction.clone(), v: vel.clone(), r: radius, life: 2 };
-  rope.sim.awake = 120;
+  const a = THREE.MathUtils.clamp(-dTheta * GANANCIA, -VMAX, VMAX), b = THREE.MathUtils.clamp(dPhi * GANANCIA * 0.5, -VMAX, VMAX);
+  if (Math.abs(a) + Math.abs(b) < 1e-5) return;
+  rope.sim.push = { o: new THREE.Vector3(), d: new THREE.Vector3(), v: right.clone().multiplyScalar(a).addScaledVector(up, b), r: 0, life: 1 };
+  rope.sim.awake = 90;
 }
 
 const _d = new Float64Array(3);
 export function stepRope(rope: Rope, dt: number) {
   const sim = rope.sim;
   if (!sim) return false;
-  const wind = motion();
-  if (!wind && sim.awake <= 0 && !sim.push) return false;
+  if (!motion()) { if (sim.push) sim.push = null; if (sim.awake <= 0) return false; }
+  else if (sim.awake <= 0 && !sim.push) return false;
   sim.t += dt;
   const { R, K, start, rest, pos, prv, seg, stiff } = sim;
-  const damp = 0.965, t = sim.t;
+  const damp = 0.94;
   const p = sim.push;
   let energy = 0;
-  // 1) integración con resorte al reposo, viento y empuje
+  // 1) integración con resorte al reposo y la inercia del giro (más fuerte hacia la punta)
   for (let r = 0; r < R; r++) {
     const row = sim.rows[r];
     let ox = 0, oy = 0, oz = 0;
@@ -86,22 +91,7 @@ export function stepRope(rope: Rope, dt: number) {
       let vx = (pos[j] - prv[j]) * damp, vy = (pos[j + 1] - prv[j + 1]) * damp, vz = (pos[j + 2] - prv[j + 2]) * damp;
       const st = stiff[s0 + k];
       vx += (rest[j] + ox - pos[j]) * st; vy += (rest[j + 1] + oy - pos[j + 1]) * st; vz += (rest[j + 2] + oz - pos[j + 2]) * st;
-      if (wind) {
-        const w = u * u * 0.0045;
-        vx += Math.sin(t * 0.7 + rest[j] * 0.08) * w + Math.sin(t * 1.9 + rest[j + 1] * 0.3 + r) * w * 0.4;
-        vz += Math.cos(t * 0.55 + rest[j] * 0.06) * w * 0.8;
-      }
-      if (p) {
-        // distancia del nodo al rayo; dentro del radio se aparta y toma la velocidad del puntero
-        const qx = pos[j] - p.o.x, qy = pos[j + 1] - p.o.y, qz = pos[j + 2] - p.o.z;
-        const tt = qx * p.d.x + qy * p.d.y + qz * p.d.z;
-        const cx = qx - p.d.x * tt, cy = qy - p.d.y * tt, cz = qz - p.d.z * tt;
-        const dist = Math.hypot(cx, cy, cz);
-        if (dist < p.r) {
-          const f = (1 - dist / p.r) * 0.35, inv = dist > 1e-4 ? 1 / dist : 0;
-          vx += cx * inv * f * 0.6 + p.v.x * f; vy += cy * inv * f * 0.6 + p.v.y * f; vz += cz * inv * f * 0.6 + p.v.z * f;
-        }
-      }
+      if (p) { const w = u * u; vx += p.v.x * w; vy += p.v.y * w; vz += p.v.z * w; }
       prv[j] = pos[j]; prv[j + 1] = pos[j + 1]; prv[j + 2] = pos[j + 2];
       pos[j] += vx; pos[j + 1] += vy; pos[j + 2] += vz;
       energy = Math.max(energy, Math.abs(vx) + Math.abs(vy) + Math.abs(vz));

@@ -10,7 +10,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { S, U, getFull, salaUrl, $, esc, RM, SRGB, ROLE_COLORS, ROLE_ORDER, req, motion, flyCamera, stepTween, nameOf, byKey, announce } from "./estado";
 import { buildQuipu, STEP } from "./quipu3d";
-import { createRope, startSim, stopSim, stepRope, pushRope } from "./fisica";
+import { createRope, startSim, stopSim, stepRope, turnRope } from "./fisica";
 import { buildFluff, buildShells } from "./pelusa";
 import { buildGrafo, showGrafo, frame as grafoFrame, focusNode } from "./grafo";
 import { sala, buildSala, salaGo, salaCamera, salaPick, ensureBuilt, type Etiqueta } from "./sala";
@@ -81,6 +81,21 @@ function initEngine() {
   cv.addEventListener("wheel", onWheel, { passive: false });
   cv.addEventListener("keydown", onKey);
   let last = performance.now();
+  // Giro de la cámara alrededor del quipu (ángulos esféricos respecto al objetivo): mueve las cuerdas por inercia.
+  const _off = new THREE.Vector3(), _sph = new THREE.Spherical(), _right = new THREE.Vector3(), _up = new THREE.Vector3();
+  let theta = NaN, phi = NaN;
+  function giro() {
+    _off.copy(S.camera.position).sub(S.controls.target); _sph.setFromVector3(_off);
+    if (!Number.isNaN(theta) && !S.tween) {
+      let dT = _sph.theta - theta; if (dT > Math.PI) dT -= 2 * Math.PI; else if (dT < -Math.PI) dT += 2 * Math.PI;
+      const dP = _sph.phi - phi;
+      if (Math.abs(dT) + Math.abs(dP) > 1e-5) {
+        S.camera.matrixWorld.extractBasis(_right, _up, _off);
+        turnRope(quipu.rope, _right, _up, dT, dP);
+      }
+    }
+    theta = _sph.theta; phi = _sph.phi;
+  }
   (function loop(now) {
     if (!S.alive) return;
     requestAnimationFrame(loop);
@@ -90,6 +105,7 @@ function initEngine() {
     if (S.view === "sala") salaCamera(dt);
     if (S.view === "quipu") {
       if (quipu.grow < quipu.growTo) { quipu.grow = RM.matches ? quipu.growTo : Math.min(quipu.growTo, quipu.grow + dt * Math.max(30, quipu.growTo * 0.8)); quipu.rope.clip.constant = quipu.grow; S.needsRender = true; }
+      giro();
       stepRope(quipu.rope, dt);
       fluffTick();
       if (quipu.fps.length < 120) quipu.fps.push(dt);
@@ -303,8 +319,7 @@ export function rerender() {
 // ---------------------------------------------------------------- puntero y teclado
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 ray.params.Points.threshold = 1.1;
-const lastHit = new THREE.Vector3(); let hasLast = false, drag: { x: number; y: number; pos: number; moved: boolean } | null = null;
-const zPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+let drag: { x: number; y: number; pos: number; moved: boolean } | null = null;
 function castAt(e: PointerEvent | MouseEvent) {
   const r = S.renderer.domElement.getBoundingClientRect();
   ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -351,15 +366,8 @@ function onPointer(e: PointerEvent) {
     return;
   }
   if (drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) drag.moved = true;
-  // quipu: el puntero aparta las cuerdas (C3) y muestra la cuerda bajo el cursor
+  // quipu: el puntero muestra la cuerda bajo el cursor (las cuerdas solo se mueven al girar la cámara)
   castAt(e);
-  const p = ray.ray.intersectPlane(zPlane, new THREE.Vector3());
-  if (p) {
-    const vel = hasLast ? p.clone().sub(lastHit).clampLength(0, 1.2).multiplyScalar(0.5) : new THREE.Vector3();
-    lastHit.copy(p); hasLast = true;
-    const dist = S.camera.position.distanceTo(p);
-    if (!drag || e.pointerType === "touch") pushRope(quipu.rope, ray.ray, vel, 0.6 + dist * 0.012);
-  }
   const hit = quipuHit(e);
   setHover(hit);
   S.renderer.domElement.style.cursor = hit ? "pointer" : "";

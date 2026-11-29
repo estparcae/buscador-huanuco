@@ -37,7 +37,7 @@ function renderQualityPicker() {
 // ---------------------------------------------------------------- pistas de uso (se muestran una vez)
 const HINTS: Record<string, string> = {
   sala: "Arrastra o usa ← → para recorrer la sala. Toca una pieza para acercarte.",
-  quipu: matchMedia("(pointer: coarse)").matches ? "Desliza el dedo sobre las cuerdas: se mueven. Toca una para leerla." : "Pasa el cursor sobre las cuerdas: se mueven. Toca una para leerla.",
+  quipu: matchMedia("(pointer: coarse)").matches ? "Arrastra para girar la pieza. Toca una cuerda para leerla." : "Arrastra para girar la pieza: las cuerdas la siguen. Toca una para leerla.",
   corpus: "Cada punto es un quipu. Pasa el cursor para ver sus vínculos; acércate con la rueda.",
 };
 let hintTimer: ReturnType<typeof setTimeout> | undefined;
@@ -259,7 +259,7 @@ function renderList() {
 const TOUR: { v: Vista; i?: number; k?: string; compare?: boolean; t: string; p: string; link?: [string, string] }[] = [
   { v: "sala", i: 0, t: "La pieza de referencia", p: "El quipu de Huánuco, leído en 1549 y reconstruido hoy. Buscamos su firma en todo el corpus." },
   { v: "sala", i: 1, t: "KH0494 · Incahuasi", p: "El candidato más firme: supera 2.000 mezclas al azar y se parece más a Huánuco que a sus variantes." },
-  { v: "quipu", k: "KH0494", t: "Cada cuerda, como fue registrada", p: "Largo, nudos y torsión salen de los datos. Pasa el cursor: las cuerdas se mueven. Toca una para leerla." },
+  { v: "quipu", k: "KH0494", t: "Cada cuerda, como fue registrada", p: "Largo, nudos y torsión salen de los datos. Arrastra para girarlo: las cuerdas siguen el giro. Toca una para leerla." },
   { v: "quipu", k: "KH0008", compare: true, t: "Con Huánuco debajo", p: "KH0008 se parece por el color de sus grupos, no por sus sumas." },
   { v: "cosmos", t: "Todo el corpus", p: "Cada punto es un quipu, unido a su procedencia; los enlaces rojos llegan a Huánuco, más cortos cuanto más se parece. El patrón aparece en muchos." },
   { v: "cosmos", t: "Lo que no afirmamos", p: "Ninguno resiste todas las pruebas. Parecido no es traducción.", link: ["/validacion", "Ver las pruebas"] },
