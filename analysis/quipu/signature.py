@@ -25,6 +25,7 @@ M_SUM = huanuco.group_sums()
 M_SIZE = huanuco.group_sizes()
 M_TOTAL = sum(M_SUM[r] for r in ROLES)         # 3880
 W_STRUCT, W_PATTERN, W_COLOR = 0.5, 0.25, 0.25
+W_PROPORTION, W_SIZE, W_CLOSERS, W_EXACT = 0.55, 0.15, 0.2, 0.1
 
 
 def groups_of(cords):
@@ -153,7 +154,7 @@ def score_window(cords, groups, layout, assign, others):
     size = 1 - 0.5 * sum(abs(sizes[r] / ntot - M_SIZE[r] / msz) for r in ROLES)
     closers = 0.25 * (sizes[6] == 1) + 0.25 * (sizes[7] == 1) + 0.5 * (sums[6] == sums[7] and sums[6] > 0)
     exact = sum(sums[r] == M_SUM[r] for r in ROLES) / len(ROLES)
-    s_struct = 0.55 * prop + 0.15 * size + 0.2 * closers + 0.1 * exact
+    s_struct = W_PROPORTION * prop + W_SIZE * size + W_CLOSERS * closers + W_EXACT * exact
 
     lo, hi = _span(groups, assign, others)
     feats = pattern_features(cords[lo:hi + 1], groups, assign)

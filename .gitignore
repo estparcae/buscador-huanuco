@@ -21,3 +21,14 @@ __pycache__/
 analysis/data/open-quipu/
 analysis/viewer/data.json
 __pycache__/
+plataforma/datos/quipus_visor.json
+
+# backend / frontend
+backend/.venv/
+backend/.pytest_cache/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+plataforma/datos/quipus_medium.json
+
+# Corpus crudo: no se redistribuye (bases §8). Se genera con scripts/export_cords.py
+public/quipus.json
