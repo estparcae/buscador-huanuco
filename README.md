@@ -76,11 +76,18 @@ Claude Code (Anthropic) ayudó a investigar la literatura, leer las bases, escri
 
 MIT (ver `LICENSE`).
 
-## Explorador inmersivo (plataforma)
+## Sala de quipus (plataforma)
 
-`plataforma/explorador.html` + `plataforma/assets/cosmos.js` (three.js 0.170 desde jsDelivr). Dos escenas:
+`plataforma/explorador.html` + módulos en `plataforma/assets/museo/` (three.js 0.170 desde jsDelivr, sin bundler):
 
-- **Constelación**: cada registro es una luz; distancia a Huánuco (centro) = 1 − puntaje de la firma, sector = procedencia, altura = número de cuerdas, color = color dominante. Los hilos llegan a los registros con p < 0,05.
-- **Quipu**: reconstrucción física desde la edición Large de Open Quipu. Son datos: largo de cada cuerda (`ln`), posición de cada grupo de nudos en cm (5.º elemento de `kn`), torsión (`tw`), fibra (`fb`), punta (`te`), amarre recto/verso (`at`), posición de las subsidiarias (`ap`) y la cuerda principal (`pc`). Son convenciones: grosor, curvatura, separación dentro de un grupo, vaivén y luz.
+- `sala.js`: la entrada. Una pared con nichos iluminados: QU1001, los 4 candidatos condicionales y los demás registros con p < 0,05; al final, la puerta a «Todo el corpus».
+- `cosmos.js`: todo el corpus como constelación (distancia a Huánuco = 1 − puntaje, sector = procedencia, altura = cuerdas).
+- `quipu3d.js`: la reconstrucción física, al modo de las fotos de museo (pieza tendida sobre negro, principal sinuosa, colgantes en abanico). Cada cuerda es un tubo de dos cabos con brillo anisótropo por cabo, segundo lóbulo tipo Kajiya-Kay (fórmula de Scthe/WebFX, MIT) y surco entre cabos.
+- `fisica.js`: cuerdas con Verlet y restricciones de distancia en la CPU; el desplazamiento va a una textura que lee el vertex shader. El puntero aparta las cuerdas y el viento las mece.
+- `pelusa.js`: fibras sueltas y capas de vello solo en las cuerdas cercanas a la cámara.
+- `ui.js`: cartela, cajón «Saber más», visita guiada, leyenda y calidad (alta, media, ligera; baja sola si los FPS caen).
+- `main.js`: motor, vistas, puntero y teclado. `?foto=KH0494` renderiza una pieza sin interfaz (así se generan `assets/img/piezas/`).
 
-`analysis/run.py` exporta esos campos a `plataforma/datos/quipus_visor.json` (solo para el visor; el análisis no los usa y sus resultados no cambian). La vista anterior, con esquema y franja enlazada, queda en `explorador-clasico.html`.
+Son datos (Open Quipu, edición Large): largo de cada cuerda (`ln`), posición de cada grupo de nudos en cm (5.º elemento de `kn`), torsión (`tw`), fibra (`fb`), punta (`te`), amarre (`at`), posición de las subsidiarias (`ap`), cuerda principal (`pc`) y color Ascher. Son convenciones: el grosor, la curva de la principal, el abanico, las ondulaciones, el movimiento, la pelusa y la luz.
+
+`analysis/run.py` exporta esos campos a `plataforma/datos/quipus_visor.json` (solo para el visor; el análisis no cambia). La vista anterior, con esquema y franja enlazada, queda en `explorador-clasico.html`.
