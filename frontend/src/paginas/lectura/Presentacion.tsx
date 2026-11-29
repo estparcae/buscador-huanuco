@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import html from "../contenido/presentacion.html?raw";
 import "../../estilos/presentacion.css";
 import "../../vendor/tejido.js"; // define window.tejer (animación del emblema)
-import { iniciar } from "../scripts/presentacion.js";
+import { iniciar } from "../scripts/presentacion";
 
 // Presentación a pantalla completa (láminas 1920 × 1080 escaladas): sin encabezado del sitio.
 export default function Presentacion() {
