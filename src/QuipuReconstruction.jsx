@@ -68,7 +68,7 @@ function layoutCords(cords, modelGroups) {
   return { nodes, gaps, minY, height: maxY - minY, width, mainEnd, lastSpacing };
 }
 
-export default function QuipuReconstruction({ khId, cords, modelGroups }) {
+export default function QuipuReconstruction({ khId, cords, modelGroups, draw = false }) {
   const { nodes, gaps, minY, height, width, mainEnd, lastSpacing } = useMemo(
     () => layoutCords(cords, modelGroups), [cords, modelGroups],
   );
@@ -83,7 +83,7 @@ export default function QuipuReconstruction({ khId, cords, modelGroups }) {
           <desc id="reconstruction-desc">
             Cuerda principal horizontal, cuerdas de nivel 1 y ramas subsidiarias. Cada etiqueta indica el orden local, el valor y el código de color.
           </desc>
-          <path className="reconstruction-main" d={`M10 ${baseline} H${mainEnd}`} />
+          <path className="reconstruction-main" d={`M10 ${baseline} H${mainEnd}`} pathLength={draw ? 1 : undefined} />
           {gaps.map(({ x, spacing }) => (
             <g key={x}>
               <text className="reconstruction-gap" x={x} y={baseline - 14}>{formatSpacing.format(spacing)} cm</text>
@@ -96,10 +96,10 @@ export default function QuipuReconstruction({ khId, cords, modelGroups }) {
               <text x={mainEnd + 12} y={baseline - 5}>{formatSpacing.format(lastSpacing)} cm · fin</text>
             </g>
           )}
-          {nodes.map(({ cord, endY, x, direction, path, orderPath }) => (
-            <g key={cord.cord_id}>
+          {nodes.map(({ cord, endY, x, direction, path, orderPath }, index) => (
+            <g key={cord.cord_id} style={draw ? { "--cord-delay": `${250 + index * 22}ms` } : undefined}>
               <title>{`${orderPath} · nivel ${cord.okr_level} · valor ${cord.total_value ?? "sin dato"} · color ${cord.color_pattern ?? "sin dato"}`}</title>
-              <path className={isRoot(cord) ? "reconstruction-root" : "reconstruction-branch"} d={path} />
+              <path className={isRoot(cord) ? "reconstruction-root" : "reconstruction-branch"} d={path} pathLength={draw ? 1 : undefined} />
               <text x={x} y={endY + (direction < 0 ? -20 : 16)}>
                 <tspan className="reconstruction-order">#{cord.recorded_order ?? "?"}</tspan>
                 <tspan className="reconstruction-value"> {cord.total_value ?? "—"}</tspan>

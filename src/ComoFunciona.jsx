@@ -15,7 +15,7 @@ const layouts = [
   { key: "modelo", label: "Orden del dibujo de Huánuco", order: [1, 2, 3, 4, "0–3 intermedios", 6, 7] },
   { key: "contigua", label: "Bloques de Huánuco seguidos", order: [1, 2, 6, "|", 3, 4, 7] },
 ];
-const sections = [
+export const walkthroughSections = [
   ["pregunta", "La pregunta"],
   ["modelo", "El modelo"],
   ["algoritmo", "El algoritmo"],
@@ -27,7 +27,7 @@ const sections = [
   ["resultados", "Resultados"],
 ];
 
-function Slide({ id, title, children }) {
+export function Slide({ id, title, children }) {
   return (
     <section className="walkthrough-step" id={id} aria-labelledby={`${id}-title`}>
       <div className="walkthrough-content">
@@ -37,6 +37,28 @@ function Slide({ id, title, children }) {
         {children}
       </div>
     </section>
+  );
+}
+
+export function HuanucoLayoutCards() {
+  return (
+    <div className="walkthrough-grid walkthrough-layouts">
+      {layouts.map(({ key, label, order }) => (
+        <div className="walkthrough-card" key={key}>
+          <h3>{label}</h3>
+          <div className="walkthrough-chips walkthrough-layout-order">
+            {order.map((group) => (
+              <span key={group} data-service={[1, 2, 6].includes(group) ? "state" : [3, 4, 7].includes(group) ? "local" : undefined}>
+                {group}
+              </span>
+            ))}
+          </div>
+          <p>{key === "modelo"
+            ? "Entre el 4 y el 6 permite dejar hasta tres grupos del candidato fuera de la suma, en el lugar de «otros servicios»."
+            : "Primero van los tres grupos estatales y luego los tres locales, todos seguidos."}</p>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -53,36 +75,112 @@ function Contribution({ label, amount, total, proportion, tone }) {
   );
 }
 
-export default function ComoFunciona({ reference }) {
-  const viewerUrl = import.meta.env.BASE_URL;
-  const referenceId = reference.source_quipu_id ?? reference.reference_id;
+const attempts = example.tramo.pruebas;
+export const bestHuanucoTrial = attempts.reduce((best, attempt) => attempt.puntaje > best.puntaje ? attempt : best);
+const trialsByRange = new Map();
+for (const attempt of attempts) {
+  const range = `${attempt.inicio}–${attempt.fin}`;
+  if (!trialsByRange.has(range)) trialsByRange.set(range, {});
+  trialsByRange.get(range)[attempt.disposicion] = attempt;
+}
+
+export function HuanucoTrialsTable() {
+  return (
+    <div className="huanuco-group-table-scroll" role="region" aria-label="Pruebas de KH0408" tabIndex={0}>
+      <table className="huanuco-group-table walkthrough-attempts" aria-label="Rangos de KH0408 y puntaje por disposición">
+        <thead>
+          <tr>
+            <th scope="col">Rango de cuerdas de {example.kh}</th>
+            {layouts.map(({ key, label }) => <th scope="col" key={key}>{label}</th>)}
+            <th scope="col">Cuerdas fuera de la suma en el orden del dibujo</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[...trialsByRange].map(([range, trials]) => (
+            <tr key={range}>
+              <th scope="row">{range}</th>
+              {layouts.map(({ key }) => {
+                const trial = trials[key];
+                return <td key={key} className={trial === bestHuanucoTrial ? "walkthrough-best" : undefined}>
+                  {trial ? score.format(trial.puntaje) : "Sin prueba"}
+                  {trial === bestHuanucoTrial && <strong> · Mayor puntaje</strong>}
+                </td>;
+              })}
+              <td>{trials.modelo.intermedios.length
+                ? trials.modelo.intermedios.map(({ inicio, fin }) => inicio === fin ? inicio : `${inicio}–${fin}`).join(", ")
+                : "Ninguna"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function HuanucoPairingsTable({ reference, highlightGroup }) {
   const totalModel = reference.service_totals.State + reference.service_totals.Local;
   const totalExample = example.grupos.reduce((sum, group) => sum + group.suma, 0);
-  const firstGroup = example.grupos.find(({ grupo_modelo }) => grupo_modelo === 1);
-  const firstReferenceGroup = reference.blocks.find(({ start_order }) => start_order === 1);
-  const absoluteDifference = example.grupos.reduce(
-    (sum, group) => sum + Math.abs(group.proporcion - group.proporcion_modelo) * 100, 0,
+  return (
+    <div className="huanuco-group-table-scroll" role="region" aria-label="Los seis grupos emparejados" tabIndex={0}>
+      <table className="huanuco-group-table walkthrough-attempts">
+        <thead>
+          <tr>
+            <th scope="col">Grupo de Huánuco</th>
+            <th scope="col">Cuerdas de Huánuco</th>
+            <th scope="col">Suma en Huánuco</th>
+            <th scope="col">Cuerdas de {example.kh}</th>
+            <th scope="col">Suma en {example.kh}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {example.grupos.map(({ grupo_modelo, cuerdas, suma }) => {
+            const { first_order, last_order } = reference.model_group_spacing.find(({ model_group }) => model_group === grupo_modelo);
+            const modelSum = reference.blocks.find(({ start_order }) => start_order === first_order).calculated_total;
+            return <tr key={grupo_modelo} className={grupo_modelo === highlightGroup ? "walkthrough-best" : undefined}>
+              <th scope="row">{grupo_modelo}</th>
+              <td>{first_order === last_order ? first_order : `${first_order}–${last_order}`}</td>
+              <td>{integer.format(modelSum)}</td>
+              <td>{cordOrders(cuerdas)}</td>
+              <td>{integer.format(suma)}</td>
+            </tr>;
+          })}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colSpan={2}>Total de los seis grupos</th>
+            <td>{integer.format(totalModel)}</td>
+            <td />
+            <td>{integer.format(totalExample)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
   );
-  const distributionDifference = absoluteDifference / 2;
-  const closeCount = example.grupos.filter(({ coincide }) => coincide).length;
-  const attempts = example.tramo.pruebas;
-  const bestAttempt = attempts.reduce((best, attempt) => attempt.puntaje > best.puntaje ? attempt : best);
-  const trialsByRange = new Map();
-  for (const attempt of attempts) {
-    const range = `${attempt.inicio}–${attempt.fin}`;
-    if (!trialsByRange.has(range)) trialsByRange.set(range, {});
-    trialsByRange.get(range)[attempt.disposicion] = attempt;
-  }
-  const scoreParts = [
-    ["estructura", "Estructura", "Proporciones, cantidad de cuerdas, cierres y sumas exactas"],
-    ["patrones", "Patrones", "Repeticiones, alternancias y otros rasgos de las cuerdas"],
-    ["color", "Color", "Relaciones entre colores dominantes y uniformidad dentro de los grupos"],
-  ].map(([key, label, description]) => ({
-    label,
-    description,
-    value: example.aportes[key] * 100,
-    maximum: example.pesos[key] * 100,
-  }));
+}
+
+const absoluteDifference = example.grupos.reduce(
+  (sum, group) => sum + Math.abs(group.proporcion - group.proporcion_modelo) * 100, 0,
+);
+const distributionDifference = absoluteDifference / 2;
+
+export function HuanucoDistribution({ brief = false }) {
+  return (
+    <div className="walkthrough-grid walkthrough-radar">
+      <MatchRadarChart selectedId={example.kh} onlySelected />
+      <div>
+        <p className="walkthrough-caption"><span className="walkthrough-reference-mark" aria-hidden="true" /> Huánuco · <span className="walkthrough-candidate-mark" aria-hidden="true" /> {example.kh}</p>
+        <dl className="walkthrough-calculation">
+          <div><dt>Suma de las seis diferencias</dt><dd>{decimal.format(absoluteDifference)} pp</dd></div>
+          <div><dt>Diferencia del reparto</dt><dd>{decimal.format(absoluteDifference)} ÷ 2 ≈ {decimal.format(distributionDifference)} pp</dd></div>
+          <div><dt>Parecido del reparto</dt><dd>100 % − {decimal.format(distributionDifference)} pp ≈ {decimal.format(100 - distributionDifference)} %</dd></div>
+        </dl>
+        {!brief && <p className="note">Se divide entre dos porque lo que sobra en unos grupos equivale a lo que falta en otros. pp significa puntos porcentuales.</p>}
+      </div>
+    </div>
+  );
+}
+
+export function HuanucoStructureBreakdown() {
   const structureParts = [
     ["proporcion", "Reparto de cantidades"],
     ["tamanos", "Reparto de cuerdas"],
@@ -95,11 +193,47 @@ export default function ComoFunciona({ reference }) {
   });
 
   return (
+    <details className="huanuco-details">
+      <summary>Ver el desglose de estructura</summary>
+      <dl className="walkthrough-calculation">
+        {structureParts.map(({ label, maximum, value }) => (
+          <div key={label}><dt>{label}</dt><dd>{decimal.format(value)} de {decimal.format(maximum)} puntos</dd></div>
+        ))}
+      </dl>
+      <p className="note">
+        El parecido del reparto de cantidades, {decimal.format(100 - distributionDifference)} %, se aplica
+        a sus {decimal.format(structureParts[0].maximum)} puntos posibles.
+      </p>
+    </details>
+  );
+}
+
+export default function ComoFunciona({ reference }) {
+  const viewerUrl = import.meta.env.BASE_URL;
+  const referenceId = reference.source_quipu_id ?? reference.reference_id;
+  const totalModel = reference.service_totals.State + reference.service_totals.Local;
+  const totalExample = example.grupos.reduce((sum, group) => sum + group.suma, 0);
+  const firstGroup = example.grupos.find(({ grupo_modelo }) => grupo_modelo === 1);
+  const firstReferenceGroup = reference.blocks.find(({ start_order }) => start_order === 1);
+  const closeCount = example.grupos.filter(({ coincide }) => coincide).length;
+  const bestAttempt = bestHuanucoTrial;
+  const scoreParts = [
+    ["estructura", "Estructura", "Proporciones, cantidad de cuerdas, cierres y sumas exactas"],
+    ["patrones", "Patrones", "Repeticiones, alternancias y otros rasgos de las cuerdas"],
+    ["color", "Color", "Relaciones entre colores dominantes y uniformidad dentro de los grupos"],
+  ].map(([key, label, description]) => ({
+    label,
+    description,
+    value: example.aportes[key] * 100,
+    maximum: example.pesos[key] * 100,
+  }));
+
+  return (
     <div className="walkthrough">
       <header className="walkthrough-header">
         <a className="walkthrough-brand" href={viewerUrl}>Visor de quipus</a>
         <nav aria-label="Secciones de la presentación">
-          {sections.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+          {walkthroughSections.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
         </nav>
       </header>
 
@@ -138,23 +272,7 @@ export default function ComoFunciona({ reference }) {
             Los números identifican grupos de Huánuco. Probamos cómo encajan con los grupos del quipu
             candidato, respetando el orden registrado de sus cuerdas.
           </p>
-          <div className="walkthrough-grid walkthrough-layouts">
-            {layouts.map(({ key, label, order }) => (
-              <div className="walkthrough-card" key={key}>
-                <h3>{label}</h3>
-                <div className="walkthrough-chips walkthrough-layout-order">
-                  {order.map((group) => (
-                    <span key={group} data-service={[1, 2, 6].includes(group) ? "state" : [3, 4, 7].includes(group) ? "local" : undefined}>
-                      {group}
-                    </span>
-                  ))}
-                </div>
-                <p>{key === "modelo"
-                  ? "Después del grupo 4, el algoritmo prueba seguir de frente o saltar hasta tres grupos del candidato antes de comparar con los grupos 6 y 7."
-                  : "Probamos los tres grupos estatales juntos, seguidos por los tres grupos locales."}</p>
-              </div>
-            ))}
-          </div>
+          <HuanucoLayoutCards />
           <p className="walkthrough-caption">
             <span className="walkthrough-service" data-service="state">Estatal · 1, 2 y 6</span>
             <span className="walkthrough-service" data-service="local">Local · 3, 4 y 7</span>
@@ -178,34 +296,7 @@ export default function ComoFunciona({ reference }) {
             Hay <strong>{trialsByRange.size} rangos</strong>, uno por fila. Cada celda con un puntaje es una prueba.
             En total hay <strong>{attempts.length} pruebas</strong>.
           </p>
-          <div className="huanuco-group-table-scroll" role="region" aria-label="Pruebas de KH0408" tabIndex={0}>
-            <table className="huanuco-group-table walkthrough-attempts" aria-label="Rangos de KH0408 y puntaje por disposición">
-              <thead>
-                <tr>
-                  <th scope="col">Rango de cuerdas de {example.kh}</th>
-                  {layouts.map(({ key, label }) => <th scope="col" key={key}>{label}</th>)}
-                  <th scope="col">Cuerdas fuera de la suma en el orden del dibujo</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[...trialsByRange].map(([range, trials]) => (
-                  <tr key={range}>
-                    <th scope="row">{range}</th>
-                    {layouts.map(({ key }) => {
-                      const trial = trials[key];
-                      return <td key={key} className={trial === bestAttempt ? "walkthrough-best" : undefined}>
-                        {trial ? score.format(trial.puntaje) : "Sin prueba"}
-                        {trial === bestAttempt && <strong> · Mayor puntaje</strong>}
-                      </td>;
-                    })}
-                    <td>{trials.modelo.intermedios.length
-                      ? trials.modelo.intermedios.map(({ inicio, fin }) => inicio === fin ? inicio : `${inicio}–${fin}`).join(", ")
-                      : "Ninguna"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <HuanucoTrialsTable />
           <p className="note">La disposición de bloques seguidos usa seis grupos consecutivos. Los rangos con un grupo intermedio o más se probaron en el orden del dibujo.</p>
         </Slide>
 
@@ -214,40 +305,7 @@ export default function ComoFunciona({ reference }) {
             La prueba con mayor puntaje usó las cuerdas <strong>{bestAttempt.inicio}–{bestAttempt.fin} de {example.kh}</strong> en el
             orden del dibujo de Huánuco. Así quedaron emparejados sus seis grupos.
           </p>
-          <div className="huanuco-group-table-scroll" role="region" aria-label="Los seis grupos emparejados" tabIndex={0}>
-            <table className="huanuco-group-table walkthrough-attempts">
-              <thead>
-                <tr>
-                  <th scope="col">Grupo de Huánuco</th>
-                  <th scope="col">Cuerdas de Huánuco</th>
-                  <th scope="col">Suma en Huánuco</th>
-                  <th scope="col">Cuerdas de {example.kh}</th>
-                  <th scope="col">Suma en {example.kh}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {example.grupos.map(({ grupo_modelo, cuerdas, suma }) => {
-                  const { first_order, last_order } = reference.model_group_spacing.find(({ model_group }) => model_group === grupo_modelo);
-                  const modelSum = reference.blocks.find(({ start_order }) => start_order === first_order).calculated_total;
-                  return <tr key={grupo_modelo}>
-                    <th scope="row">{grupo_modelo}</th>
-                    <td>{first_order === last_order ? first_order : `${first_order}–${last_order}`}</td>
-                    <td>{integer.format(modelSum)}</td>
-                    <td>{cordOrders(cuerdas)}</td>
-                    <td>{integer.format(suma)}</td>
-                  </tr>;
-                })}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <th scope="row" colSpan={2}>Total de los seis grupos</th>
-                  <td>{integer.format(totalModel)}</td>
-                  <td />
-                  <td>{integer.format(totalExample)}</td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
+          <HuanucoPairingsTable reference={reference} />
         </Slide>
 
         <Slide id="grupo" title="Cómo calculamos el porcentaje del grupo 1">
@@ -264,18 +322,7 @@ export default function ComoFunciona({ reference }) {
         </Slide>
 
         <Slide id="reparto" title={`${closeCount} de ${example.grupos.length} grupos cercanos a Huánuco`}>
-          <div className="walkthrough-grid walkthrough-radar">
-            <MatchRadarChart selectedId={example.kh} onlySelected />
-            <div>
-              <p className="walkthrough-caption"><span className="walkthrough-reference-mark" aria-hidden="true" /> Huánuco · <span className="walkthrough-candidate-mark" aria-hidden="true" /> {example.kh}</p>
-              <dl className="walkthrough-calculation">
-                <div><dt>Suma de las seis diferencias</dt><dd>{decimal.format(absoluteDifference)} pp</dd></div>
-                <div><dt>Diferencia del reparto</dt><dd>{decimal.format(absoluteDifference)} ÷ 2 ≈ {decimal.format(distributionDifference)} pp</dd></div>
-                <div><dt>Parecido del reparto</dt><dd>100 % − {decimal.format(distributionDifference)} pp ≈ {decimal.format(100 - distributionDifference)} %</dd></div>
-              </dl>
-              <p className="note">Se divide entre dos porque lo que sobra en unos grupos equivale a lo que falta en otros. pp significa puntos porcentuales.</p>
-            </div>
-          </div>
+          <HuanucoDistribution />
         </Slide>
 
         <Slide id="puntaje" title="Cómo repartimos los 100 puntos de la firma v2">
@@ -291,18 +338,7 @@ export default function ComoFunciona({ reference }) {
               </div>
             ))}
           </div>
-          <details className="huanuco-details">
-            <summary>Ver el desglose de estructura</summary>
-            <dl className="walkthrough-calculation">
-              {structureParts.map(({ label, maximum, value }) => (
-                <div key={label}><dt>{label}</dt><dd>{decimal.format(value)} de {decimal.format(maximum)} puntos</dd></div>
-              ))}
-            </dl>
-            <p className="note">
-              El parecido del reparto de cantidades, {decimal.format(100 - distributionDifference)} %, se aplica
-              a sus {decimal.format(structureParts[0].maximum)} puntos posibles.
-            </p>
-          </details>
+          <HuanucoStructureBreakdown />
           <p className="walkthrough-caption">
             <strong>{example.kh} · {totalScore.format(scoreParts.reduce((sum, { value }) => sum + value, 0))} de 100</strong>
             {" "}equivalen a <strong>{score.format(example.puntaje)}</strong> en el visor.

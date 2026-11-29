@@ -12,18 +12,54 @@ const serviceTypes = [
   { key: "Local", label: "Servicios locales" },
 ];
 
+function getModelGroups(reference) {
+  return (reference.model_group_spacing ?? []).map((group) => ({
+    ...group,
+    block: reference.blocks.find(({ start_order, end_order }) =>
+      start_order === group.first_order && end_order === group.last_order,
+    ),
+  }));
+}
+
+export function HuanucoShareChart({ reference, labelledBy, renderShare = formatShare.format }) {
+  const modelGroups = getModelGroups(reference);
+  const total = reference.service_totals.State + reference.service_totals.Local;
+
+  return (
+    <div className="huanuco-chart" aria-labelledby={labelledBy}>
+      {serviceTypes.map(({ key, label }) => {
+        const subtotal = reference.service_totals[key];
+        return (
+          <div className="huanuco-chart-block" key={key} data-block={key}
+               style={{ "--block-share": subtotal / total }}>
+            <div className="huanuco-chart-label">
+              <span>{label}</span>
+              <strong>{formatNumber.format(subtotal)} <small>· {renderShare(subtotal / total, 0)}</small></strong>
+            </div>
+            {modelGroups.length > 0 && (
+              <ul className="huanuco-chart-bar" aria-label={label}>
+                {modelGroups.filter(({ block }) => block?.classification === key).map(({ model_group, block }, index) => (
+                  <li key={model_group} style={{ "--group-share": block.calculated_total / subtotal, "--group-index": index }}>
+                    <span>Grupo {model_group}</span>
+                    <strong>{renderShare(block.calculated_total / total, index + (key === "Local" ? 3 : 0) + 1)}</strong>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function HuanucoReference({ reference }) {
   if (!reference) {
     return <p className="note">Cargando modelo de Huánuco...</p>;
   }
 
   const referenceId = reference.source_quipu_id ?? reference.reference_id;
-  const modelGroups = (reference.model_group_spacing ?? []).map((group) => ({
-    ...group,
-    block: reference.blocks.find(({ start_order, end_order }) =>
-      start_order === group.first_order && end_order === group.last_order,
-    ),
-  }));
+  const modelGroups = getModelGroups(reference);
   const total = reference.service_totals.State + reference.service_totals.Local;
 
   return (
@@ -44,30 +80,7 @@ export default function HuanucoReference({ reference }) {
       <p className="note">
         Cada porcentaje indica cuánto aporta un grupo al total de {formatNumber.format(total)}.
       </p>
-      <div className="huanuco-chart" aria-labelledby="huanuco-share">
-        {serviceTypes.map(({ key, label }) => {
-          const subtotal = reference.service_totals[key];
-          return (
-            <div className="huanuco-chart-block" key={key} data-block={key}
-                 style={{ "--block-share": subtotal / total }}>
-              <div className="huanuco-chart-label">
-                <span>{label}</span>
-                <strong>{formatNumber.format(subtotal)} <small>· {formatShare.format(subtotal / total)}</small></strong>
-              </div>
-              {modelGroups.length > 0 && (
-                <ul className="huanuco-chart-bar" aria-label={label}>
-                  {modelGroups.filter(({ block }) => block?.classification === key).map(({ model_group, block }) => (
-                    <li key={model_group} style={{ "--group-share": block.calculated_total / subtotal }}>
-                      <span>Grupo {model_group}</span>
-                      <strong>{formatShare.format(block.calculated_total / total)}</strong>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          );
-        })}
-      </div>
+      <HuanucoShareChart reference={reference} labelledBy="huanuco-share" />
 
       {modelGroups.length > 0 ? (
         <>

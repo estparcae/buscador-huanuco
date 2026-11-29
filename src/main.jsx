@@ -6,9 +6,12 @@ import "./styles.css";
 import HuanucoReference from "./HuanucoReference.jsx";
 import Coincidencias from "./Coincidencias.jsx";
 import ComoFunciona from "./ComoFunciona.jsx";
+import Exposicion from "./Exposicion.jsx";
 
-const presentationPath = `${import.meta.env.BASE_URL}comofunciona`;
-const isPresentation = window.location.pathname.replace(/\/$/, "") === presentationPath;
+const guidePath = `${import.meta.env.BASE_URL}comofunciona`;
+const talkPath = `${import.meta.env.BASE_URL}exposicion`;
+const currentPath = window.location.pathname.replace(/\/$/, "");
+const ReferencePage = { [guidePath]: ComoFunciona, [talkPath]: Exposicion }[currentPath];
 
 function CordOverview({ count, viewport, onNavigate }) {
   const { width, scrollWidth, left } = viewport;
@@ -121,7 +124,10 @@ function Viewer({ quipus, reconstructions, reference, profiles }) {
     <>
       <header className="masthead">
         <h1>Visor de quipus</h1>
-        <a className="walkthrough-entry" href={presentationPath}>Cómo funciona</a>
+        <nav className="walkthrough-entry-links" aria-label="Guía y presentación">
+          <a className="walkthrough-entry" href={guidePath}>Cómo funciona</a>
+          <a className="walkthrough-entry" href={talkPath}>Exposición</a>
+        </nav>
       </header>
       <nav className="viewer-tabs" aria-label="Vistas del visor">
         <button type="button" aria-pressed={view === "model"} onClick={() => setView("model")}>
@@ -243,7 +249,7 @@ function App() {
 
     async function load() {
       try {
-        if (isPresentation) {
+        if (ReferencePage) {
           setData({ reference: await loadJson("huanuco_reference.json") });
           return;
         }
@@ -278,7 +284,7 @@ function App() {
   if (failed) {
     return (
       <p className="status" role="alert">
-        {isPresentation
+        {ReferencePage
           ? "No se pudo cargar el modelo de Huánuco."
           : "No se pudieron cargar los datos del corpus o del modelo de Huánuco. Revisa que los tres archivos JSON estén dentro de public/."}
       </p>
@@ -289,8 +295,8 @@ function App() {
     return <p className="status" role="status">Cargando quipus…</p>;
   }
 
-  if (isPresentation) {
-    return <ComoFunciona reference={data.reference} />;
+  if (ReferencePage) {
+    return <ReferencePage reference={data.reference} />;
   }
 
   const legacyRecord = data.quipus.reconstruction;
