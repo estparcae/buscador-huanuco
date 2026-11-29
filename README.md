@@ -7,6 +7,7 @@
 - **Candidatos condicionales**, por robustez: KH0494 (Incahuasi), KH0480 (Pachacamac), KH0131 (Ica), KH0408 (cerca de Callango) y KH0321 (sin procedencia). Cada uno con su punto débil; ninguno resiste todos los ataques. La procedencia es la atribuida por el museo: el corpus no documenta el contexto de excavación.
 - **KH0008 queda como curiosidad de color**, fuera del top 5, por decisión posterior a la revisión arqueológica: no tiene procedencia (posible mercado de antigüedades), sus grupos no vienen del espaciado (21 de sus 32 primeras cuerdas tienen espaciado 0), sus cuerdas superiores repiten sumas al estilo de una contabilidad jerárquica, y lo sostiene solo el color. Entra el 6.º por robustez, KH0321 (`results/fichas/comparacion_5_6.md`).
 - **Respuesta en una frase:** en el corpus hay estructura numérica que no se explica por azar (9 coincidencias frente a 4,3 en mezclas, p 0,008, contando solo las mezclas que se pueden puntuar), pero no es propia de Huánuco (12.º de 21 frente a modelos falsos), y la prueba preregistrada no cumplió sus criterios.
+- **Resumen de una página para el jurado** (pregunta respondida y uso del corpus): `docs/ENTREGA.md`.
 - **Dónde verlo:** la plataforma (`frontend/` + `backend/`, abajo), la exposición en `/exposicion` (recorrido de 3 minutos en `/exposicion?ruta=pitch`), el análisis en `analysis/` y `docs/ANALISIS.md`, y las fichas de cada candidato en `results/fichas/`.
 
 ## Visor original

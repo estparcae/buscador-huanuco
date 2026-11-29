@@ -114,6 +114,15 @@ export default function Exposicion() {
       notas: <>Nuestra pregunta: ¿hay en el corpus oficial Open Quipu khipus del género del modelo de Huánuco de 1549, y podemos mostrar que no es casualidad? La respuesta corta: hay estructura que no es azar, pero no es propia de Huánuco.</>,
     },
     {
+      id: "respuesta", capitulo: "La respuesta", clase: "con-franja",
+      cuerpo: <>
+        <p className="frase media">Hay estructura que no es azar,<br /><span className="acento">pero no es propia de Huánuco.</span></p>
+        <p className="dato">Proponemos cinco candidatos condicionales, cada uno con su punto débil. Ninguno resiste todas las pruebas.</p>
+        <Franja />
+      </>,
+      notas: <>La respuesta primero, la evidencia después. Uno: en el corpus hay más parecidos con el modelo de los que da el azar, nueve frente a 4,3 en las mezclas. Dos: no es propio de Huánuco, porque las mismas sumas en otro orden encuentran un exceso parecido. Tres: por eso no damos un ganador sino cinco candidatos condicionales: KH0494, KH0480, KH0131, KH0408 y KH0321, cada uno con su punto débil. Y la prueba que escribimos antes de correrla no cumplió sus criterios: lo decimos de frente. <span className="cue">Pregunta principal declarada: nivel 2 (top 5), con respaldo de nivel 3 (no es casualidad).</span></>,
+    },
+    {
       id: "modelo", capitulo: "El modelo",
       cuerpo: <>
         <div className="modelo-svg"><ModeloQU1001 /></div>
@@ -378,9 +387,9 @@ export default function Exposicion() {
     },
   ];
 
-  // Recorrido del pitch (3 minutos de exposición): ocho láminas, unos 20 segundos cada una. El resto queda para las preguntas.
+  // Recorrido del pitch (3 minutos de exposición): ocho láminas, unos 20 segundos cada una; la respuesta va segunda. El resto queda para las preguntas.
   const pitch = new URLSearchParams(location.search).get("ruta") === "pitch";
-  const PITCH = ["pregunta", "modelo", "pruebas", "si-hay", "no-hay", "candidatos", "preregistro", "cierre"];
+  const PITCH = ["pregunta", "respuesta", "modelo", "si-hay", "no-hay", "candidatos", "preregistro", "cierre"];
   const visibles = pitch ? PITCH.map((id) => laminas.find((l) => l.id === id)!).filter(Boolean) : laminas;
   return <Deck key={pitch ? "pitch" : "completa"} laminas={visibles}
                alternar={pitch ? { href: "/exposicion", texto: "Versión completa" } : { href: "/exposicion?ruta=pitch", texto: "Pitch · 3 min" }} />;
