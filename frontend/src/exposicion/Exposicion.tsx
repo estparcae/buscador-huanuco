@@ -334,11 +334,17 @@ export default function Exposicion() {
     {
       id: "preregistro", capitulo: "Los límites",
       cuerpo: <>
-        <p className="grande xl"><Cuenta v={0} /> de 5</p>
-        <p className="bajo">criterios cumplidos por la prueba que escribimos antes de correrla.</p>
-        <p className="dato">Exploramos hasta encontrar una señal. Después fijamos por escrito la prueba y sus cinco criterios, antes de mirar. No la pasó: por eso hablamos de candidatos condicionales.</p>
+        <p className="grande"><Cuenta v={0} /> de 5</p>
+        <p className="bajo">condiciones cumplidas por la prueba que escribimos antes de correrla.</p>
+        <ul className="condiciones">
+          <li><b>Cobertura</b><span>evaluar 300 quipus o más</span><em>242</em></li>
+          <li><b>Estabilidad</b><span>que el top 5 no cambie al mover los parámetros, en el 80 % de los casos</span><em>13,5 %</em></li>
+          <li><b>Sensibilidad</b><span>encontrar un Huánuco escondido a propósito, en el 80 % de los casos</span><em>45,6 %</em></li>
+          <li><b>Especificidad</b><span>que Huánuco gane a sus versiones desordenadas en los 5 candidatos</span><em>4 de 5</em></li>
+          <li><b>Color</b><span>que los 5 sigan en el top 10 sin usar el color</span><em>3 de 5</em></li>
+        </ul>
       </>,
-      notas: <>Este es el punto clave de método. Primero exploramos y afinamos la regla mirando los datos: así encontramos la señal, pero una regla afinada así no prueba nada por sí sola. Por eso escribimos la prueba y sus cinco criterios antes de correrla (cobertura, estabilidad, sensibilidad, especificidad y no depender solo del color), y git guarda la fecha. No cumplió ninguno, y ese es nuestro resultado oficial. <span className="cue">Si preguntan por la corrección: encontramos después un error en el término de color; la versión corregida (v3.1) cumple 2 de 5, cobertura y color, pero no reemplaza a la preregistrada. Plataforma: /validacion#v3.</span></>,
+      notas: <>Para no engañarnos, antes de correr la prueba final escribimos cinco condiciones que tendría que cumplir, y git guarda la fecha. No cumplió ninguna, y lo decimos tal cual. Por eso presentamos candidatos para revisar, no hallazgos. <span className="cue">Las cinco, si preguntan:</span> cobertura (evaluar 300 quipus o más: salieron 242), estabilidad (que el top 5 no cambie al mover los parámetros en el 80 % de los casos: 13,5 %), sensibilidad (encontrar un Huánuco escondido a propósito en el 80 % de los casos: 45,6 %), especificidad (que Huánuco gane a sus versiones desordenadas en los cinco candidatos: ganó en 4) y color (que los cinco sigan en el top 10 sin usar el color: siguieron 3). <span className="cue">Si preguntan por qué es bueno algo que falló:</span> porque muestra que no acomodamos el método al resultado; un resultado negativo honesto vale más que uno positivo forzado. <span className="cue">Si preguntan por la corrección:</span> encontramos después un error en el término de color; la versión corregida (v3.1) cumple 2 de 5, cobertura y color, pero no reemplaza a la preregistrada. Plataforma: /validacion#v3.</>,
     },
     {
       id: "no-afirmamos", capitulo: "Los límites",

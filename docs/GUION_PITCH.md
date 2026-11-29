@@ -70,9 +70,21 @@ Es una **reconstrucción moderna**: los colores y los espacios los eligió el au
 **Para ti:** la procedencia es la que **atribuye el museo**, no un lugar de excavación documentado.
 
 ### 7 · 0 de 5 (2:20 – 2:40)
-*«Además preregistramos una segunda prueba, con cinco criterios escritos antes de correrla. No cumplió ninguno. Ese es nuestro resultado oficial, y por eso hablamos de candidatos y no de hallazgos.»*
+*«Para no engañarnos, antes de correr la prueba final escribimos cinco condiciones que tendría que cumplir. No cumplió ninguna, y lo decimos tal cual. Por eso presentamos candidatos para revisar, no hallazgos.»*
 
-**Para ti:** «preregistrar» = dejar escrito qué contaría como éxito antes de ver los datos, para no acomodar la regla al resultado.
+**Para ti:** tuvimos dos momentos. Primero **exploramos** (la firma v2): probamos ideas mirando los datos y así encontramos la señal; pero cuando ajustas mientras miras, puedes terminar viendo lo que quieres ver. Después hicimos **la prueba de verdad** (la firma v3): escribimos *antes* de correrla qué tendría que pasar para decir «encontramos algo», y git guarda la fecha. Es como un estudiante que deja escrito antes del examen «apruebo con 4 o más» y saca 2,5: lo honesto es decir «no aprobé», no mover la nota de corte.
+
+Las cinco condiciones (están en la lámina):
+
+| Condición | Pedíamos | Salió |
+|---|---|---|
+| **Cobertura**: poder evaluar suficientes quipus | 300 o más | 242 |
+| **Estabilidad**: que el top 5 no cambie al mover los parámetros | en el 80 % de los casos | 13,5 % |
+| **Sensibilidad**: encontrar un Huánuco escondido a propósito en quipus reales | en el 80 % de los casos | 45,6 % |
+| **Especificidad**: que Huánuco gane a sus versiones desordenadas | en los 5 candidatos | en 4 |
+| **Color**: que los candidatos no dependan solo del color | los 5 siguen en el top 10 sin color | siguen 3 |
+
+**Si preguntan por qué es bueno algo que falló:** *«Porque muestra que no acomodamos el método al resultado. Un resultado negativo honesto vale más que uno positivo forzado.»*
 
 ### 8 · Cierre (2:40 – 3:00)
 *«Una coincidencia es una estructura compatible, no una lectura del quipu. Construimos los tres productos que proponen las bases: un buscador visual, el ranking de cinco y la validación contra el azar. Todo está en la plataforma: la sala 3D, cada cuerda, cada prueba y el código abierto. Con más datos y una regla preregistrada nueva, este método podría decir si queda algo propio de Huánuco. Gracias.»*
