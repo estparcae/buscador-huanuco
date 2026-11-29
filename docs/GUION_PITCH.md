@@ -28,7 +28,7 @@ Es una **reconstrucción moderna**: los colores y los espacios los eligió el au
 
 ## Parte 2 · Nuestro método en cuatro ideas
 
-1. **Una regla fija, escrita antes de mirar.** Para cada quipu buscamos 6 grupos seguidos cuyas sumas se repartan como 800 / 700 / 800 / 580 / 500 / 500 (en proporción, no en cantidad: un quipu puede tener 80 / 70 / 80…). Cada ventana recibe un puntaje de 0 a 1: la mitad por la estructura (el reparto), un cuarto por patrones (pares iguales, números redondos) y un cuarto por el color.
+1. **Una regla fija para todos los quipus.** Para cada quipu buscamos 6 grupos seguidos cuyas sumas se repartan como 800 / 700 / 800 / 580 / 500 / 500 (en proporción, no en cantidad: un quipu puede tener 80 / 70 / 80…). Cada ventana recibe un puntaje de 0 a 1: la mitad por la estructura (el reparto), un cuarto por patrones (pares iguales, números redondos) y un cuarto por el color. Un quipu «supera el umbral» si su puntaje llega al del 5.º mejor (0,667).
 2. **Mezclas: ¿es azar?** Desordenamos las cuerdas dentro de cada quipu 500 veces y volvemos a medir. Si el quipu real puntúa mejor que sus propias mezclas, su orden no es casual.
 3. **Modelos falsos: ¿es Huánuco?** Hacemos lo mismo con 20 «modelos falsos», que tienen las mismas sumas en otro orden. Si Huánuco fuera especial, le ganaría a todos.
 4. **Preregistro: ¿no hicimos trampa?** Escribimos una segunda prueba y sus 5 criterios de éxito **antes** de correrla. Git guarda la fecha.
@@ -55,14 +55,14 @@ Es una **reconstrucción moderna**: los colores y los espacios los eligió el au
 **Para ti:** comparamos **proporciones** porque cada pueblo tiene otra población: un quipu chico puede tener el mismo reparto con números más pequeños. Que las proporciones se conserven es una premisa del reto, no un hecho probado.
 
 ### 4 · 9 frente a 4,3 (0:55 – 1:20)
-*«Escribimos la regla antes de mirar y recorrimos el corpus. Nueve quipus superan el umbral; cuando desordenamos sus cuerdas quinientas veces, en promedio solo 4,3 lo superan. La probabilidad de que sea azar es menor al uno por ciento: hay estructura real.»*
+*«Puntuamos los 584 quipus con nuestra regla. Nueve superan el umbral del quinto mejor; cuando desordenamos sus cuerdas quinientas veces, en promedio solo 4,3 lo superan. Si fuera azar, veríamos esto menos de una vez en cien: hay estructura real.»*
 
-**Para ti:** «p 0,008» = si todo fuera azar, veríamos esto menos de 1 vez en 100. Antes decíamos 3,8: lo corregimos cuando una revisión técnica encontró que contábamos mal las mezclas que no se podían puntuar. Corregir y decirlo suma puntos.
+**Para ti:** el **umbral** es el puntaje del 5.º mejor quipu entre los que superan a sus propias mezclas: **0,667** sobre 1 (se define en `analysis/run.py`, línea 114). Un quipu lo supera si su mejor ventana de 6 grupos puntúa 0,667 o más; el puntaje es 50 % estructura (el reparto de sumas frente a 800 / 700 / 800 / 580 / 500 / 500, tamaños, cierres y sumas exactas), 25 % patrones (pares iguales, números redondos) y 25 % color (qué grupos comparten o contrastan color). Como el umbral sale de los datos, este resultado no es la prueba definitiva: la prueba escrita antes de mirar es la de la lámina «0 de 5». Lo que lo respalda es que con un umbral fijo de 0,60 también hay más coincidencias que en las mezclas: **40 frente a 30,7 (p 0,005)**. «p 0,008» = si todo fuera azar, veríamos esto menos de 1 vez en 100. Antes decíamos 3,8: lo corregimos cuando una revisión técnica encontró que contábamos como «no alcanza» las mezclas que no se podían puntuar. Corregir y decirlo suma puntos.
 
 ### 5 · 12.º de 21 (1:20 – 1:45)
-*«Pero hicimos la prueba que podía tumbarnos: veinte modelos falsos, con las mismas sumas en otro orden. Si Huánuco fuera especial, ganaría. Queda duodécimo de veintiuno. La estructura que encontramos es una regularidad general de los quipus, no la huella de Huánuco.»*
+*«Luego hicimos la prueba que podía tumbarnos. Desordenamos los números del modelo para crear veinte recetas falsas y las buscamos igual. Si lo que encontramos fuera de Huánuco, la receta verdadera ganaría. Quedó a la mitad: duodécima de veintiuno. O sea, lo que hay en el corpus se parece a cualquier receta con esos números, no específicamente a Huánuco.»*
 
-**Para ti:** es la prueba más honesta del proyecto. Muchos equipos encuentran parecidos; pocos prueban si son específicos.
+**Para ti:** el modelo es una **receta**: 800 · 700 · 800 · 580 · 500 · 500, en ese orden. Una receta falsa usa los mismos números en otro orden (por ejemplo 500 · 800 · 580 · 700 · 500 · 800) y no significa nada. Si en el corpus hubiera quipus del género de Huánuco, la receta verdadera encontraría muchos más parecidos que las falsas y quedaría primera; quedó a la mitad. Lo que encontramos son rasgos que tienen muchos quipus (números redondos, grupos con sumas parecidas), no el orden de Huánuco. Es como una llave que abre 20 puertas, pero llaves falsas con los mismos dientes en otro orden también abren unas 20: las puertas no son de esa llave. Es la prueba más honesta del proyecto. Muchos equipos encuentran parecidos; pocos prueban si son específicos.
 
 ### 6 · Candidatos (1:45 – 2:20)
 *«Estos son los cinco, reconstruidos en 3D desde sus datos: KH0494 de Incahuasi, el más robusto; KH0480 de Pachacamac; KH0131 de Ica; KH0408, cerca de Callango; y KH0321. Cada uno muestra su punto débil: por ejemplo, KH0480 comparte inventario con otras tres fichas, y KH0131 tiene números tan pequeños que casi cualquier reparto encaja. Un sexto, KH0008, lo sacamos tras una revisión arqueológica: no tiene procedencia y lo sostiene solo el color.»*
@@ -70,9 +70,21 @@ Es una **reconstrucción moderna**: los colores y los espacios los eligió el au
 **Para ti:** la procedencia es la que **atribuye el museo**, no un lugar de excavación documentado.
 
 ### 7 · 0 de 5 (2:20 – 2:40)
-*«Además preregistramos una segunda prueba, con cinco criterios escritos antes de correrla. No cumplió ninguno. Ese es nuestro resultado oficial, y por eso hablamos de candidatos y no de hallazgos.»*
+*«Para no engañarnos, antes de correr la prueba final escribimos cinco condiciones que tendría que cumplir. No cumplió ninguna, y lo decimos tal cual. Por eso presentamos candidatos para revisar, no hallazgos.»*
 
-**Para ti:** «preregistrar» = dejar escrito qué contaría como éxito antes de ver los datos, para no acomodar la regla al resultado.
+**Para ti:** tuvimos dos momentos. Primero **exploramos** (la firma v2): probamos ideas mirando los datos y así encontramos la señal; pero cuando ajustas mientras miras, puedes terminar viendo lo que quieres ver. Después hicimos **la prueba de verdad** (la firma v3): escribimos *antes* de correrla qué tendría que pasar para decir «encontramos algo», y git guarda la fecha. Es como un estudiante que deja escrito antes del examen «apruebo con 4 o más» y saca 2,5: lo honesto es decir «no aprobé», no mover la nota de corte.
+
+Las cinco condiciones (están en la lámina):
+
+| Condición | Pedíamos | Salió |
+|---|---|---|
+| **Cobertura**: poder evaluar suficientes quipus | 300 o más | 242 |
+| **Estabilidad**: que el top 5 no cambie al mover los parámetros | en el 80 % de los casos | 13,5 % |
+| **Sensibilidad**: encontrar un Huánuco escondido a propósito en quipus reales | en el 80 % de los casos | 45,6 % |
+| **Especificidad**: que Huánuco gane a sus versiones desordenadas | en los 5 candidatos | en 4 |
+| **Color**: que los candidatos no dependan solo del color | los 5 siguen en el top 10 sin color | siguen 3 |
+
+**Si preguntan por qué es bueno algo que falló:** *«Porque muestra que no acomodamos el método al resultado. Un resultado negativo honesto vale más que uno positivo forzado.»*
 
 ### 8 · Cierre (2:40 – 3:00)
 *«Una coincidencia es una estructura compatible, no una lectura del quipu. Construimos los tres productos que proponen las bases: un buscador visual, el ranking de cinco y la validación contra el azar. Todo está en la plataforma: la sala 3D, cada cuerda, cada prueba y el código abierto. Con más datos y una regla preregistrada nueva, este método podría decir si queda algo propio de Huánuco. Gracias.»*
@@ -88,7 +100,7 @@ Es una **reconstrucción moderna**: los colores y los espacios los eligió el au
 - **¿Por qué no usaron clustering o machine learning?** — Porque la literatura reciente muestra que el agrupamiento automático junta los quipus por tamaño, no por función. Comparamos contra el modelo con una regla fija y la probamos contra el azar.
 - **¿Cómo tratan una cuerda sin nudos?** — Como dato desconocido, como piden las bases. La organización respondió que vale cero, así que corrimos las dos lecturas: con «cero» entran 294 quipus en vez de 103; el exceso frente al azar baja, pero la señal pasa a parecerse más a Huánuco que a cualquier modelo falso. Los cinco candidatos superan sus mezclas en las dos.
 - **¿Por qué solo 103 de 584?** — La regla necesita 6 grupos seguidos con sus sumas completas. 277 quipus tienen menos de 6 grupos y 204 tienen vacíos. Los reportamos todos con su motivo.
-- **¿El umbral no lo eligieron ustedes?** — Sí: es el puntaje del 5.º quipu, y por eso no presentamos el 9 frente a 4,3 como prueba definitiva. La prueba fijada de antemano es la preregistrada, y no la pasó.
+- **¿El umbral no lo eligieron ustedes? ¿Cuál es?** — Es el puntaje del quinto mejor quipu (0,667 sobre 1), así que sale de los datos y por eso no lo tomamos como prueba definitiva. Con un umbral fijo de 0,60 el resultado se mantiene: 40 frente a 30,7 (p 0,005). La prueba fijada de antemano es la preregistrada, y no la pasó.
 - **¿Qué hicieron con el orden de los grupos?** — También lo mezclamos: cuatro de los cinco candidatos superan esa mezcla. La organización dijo que el orden de los grupos es lo más determinante.
 - **¿Por qué otros equipos tienen otros candidatos?** — Midieron otras cosas: el orden de los grupos, o valores sueltos. Ningún método encuentra una coincidencia que sobreviva a todas las pruebas, y eso es consistente con lo nuestro.
 

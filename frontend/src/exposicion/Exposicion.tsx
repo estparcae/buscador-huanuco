@@ -255,7 +255,7 @@ export default function Exposicion() {
         <p className="dato">Coincidencias en el corpus frente a la media de sus mezclas · p 0,008.</p>
         <Franja />
       </>,
-      notas: <>Con el umbral del quinto puesto, el corpus da nueve coincidencias; sus mezclas, 4,3 de media contando solo las mezclas que se pueden puntuar, p 0,008; con un umbral fijo de 0,60, cuarenta frente a 30,7 (p 0,005). <span className="cue">Corrección declarada:</span> antes contábamos como «no alcanza» las mezclas que no se pueden puntuar y dábamos 3,8 y 25,8; la revisión técnica lo detectó y lo corregimos. <span className="cue">Si preguntan:</span> con la corrección posterior (v3.1), el 29,6 % de los registros queda por encima del percentil 95 de doscientos quipus sintéticos, donde se esperaría un cinco por ciento. <span className="cue">Anexo B si preguntan por el histograma.</span> <span className="cue">Si preguntan por la sensibilidad:</span> con «sin nudos = 0» entran 294 registros; el exceso baja a 15 frente a 10,6 (p 0,086), pero la señal pasa a ser propia de Huánuco: queda 1.º de 21 frente a los modelos falsos. Los cinco candidatos superan sus mezclas en las dos lecturas.</>,
+      notas: <>Puntuamos los 584 quipus con nuestra regla. Nueve superan el umbral del quinto mejor; cuando desordenamos sus cuerdas quinientas veces, en promedio solo 4,3 lo superan. Si fuera azar, veríamos esto menos de una vez en cien: hay estructura real. <span className="cue">El umbral:</span> es el puntaje del quinto mejor quipu (0,667 sobre 1), así que sale de los datos; no es la prueba definitiva (esa es la preregistrada). Con un umbral fijo de 0,60 también hay exceso: 40 frente a 30,7 (p 0,005). <span className="cue">Detalle:</span> con el umbral del quinto puesto, el corpus da nueve coincidencias; sus mezclas, 4,3 de media contando solo las mezclas que se pueden puntuar, p 0,008; con un umbral fijo de 0,60, cuarenta frente a 30,7 (p 0,005). <span className="cue">Corrección declarada:</span> antes contábamos como «no alcanza» las mezclas que no se pueden puntuar y dábamos 3,8 y 25,8; la revisión técnica lo detectó y lo corregimos. <span className="cue">Si preguntan:</span> con la corrección posterior (v3.1), el 29,6 % de los registros queda por encima del percentil 95 de doscientos quipus sintéticos, donde se esperaría un cinco por ciento. <span className="cue">Anexo B si preguntan por el histograma.</span> <span className="cue">Si preguntan por la sensibilidad:</span> con «sin nudos = 0» entran 294 registros; el exceso baja a 15 frente a 10,6 (p 0,086), pero la señal pasa a ser propia de Huánuco: queda 1.º de 21 frente a los modelos falsos. Los cinco candidatos superan sus mezclas en las dos lecturas.</>,
     },
     {
       id: "no-hay", capitulo: "La evidencia", clase: "con-franja",
@@ -265,7 +265,7 @@ export default function Exposicion() {
         <p className="dato">Las mismas sumas en otro orden dan un exceso parecido. Y los quipus administrativos conocidos no puntúan más que el resto (p 0,60).</p>
         <Franja />
       </>,
-      notas: <>Pero no es propio de Huánuco. Veinte modelos falsos dan un exceso parecido: Huánuco queda duodécimo de veintiuno. Y el control positivo falla: los quipus administrativos conocidos, de Puruchuco, Incahuasi y Santa, no puntúan más que el resto, p 0,60.</>,
+      notas: <>Luego hicimos la prueba que podía tumbarnos. Desordenamos los números del modelo para crear veinte recetas falsas y las buscamos igual. Si lo que encontramos fuera de Huánuco, la receta verdadera ganaría. Quedó a la mitad: duodécima de veintiuno. O sea, lo que hay en el corpus se parece a cualquier receta con esos números, no específicamente a Huánuco. <span className="cue">Para ti:</span> una receta falsa usa los mismos números del modelo en otro orden; si la verdadera no gana, lo que hay en el corpus son rasgos comunes a muchos quipus, no el orden de Huánuco. Y el control positivo falla: los quipus administrativos conocidos, de Puruchuco, Incahuasi y Santa, no puntúan más que el resto, p 0,60.</>,
     },
     {
       id: "mensaje", capitulo: "La evidencia",
@@ -334,11 +334,17 @@ export default function Exposicion() {
     {
       id: "preregistro", capitulo: "Los límites",
       cuerpo: <>
-        <p className="grande xl"><Cuenta v={0} /> de 5</p>
-        <p className="bajo">criterios cumplidos por la prueba que escribimos antes de correrla.</p>
-        <p className="dato">Exploramos hasta encontrar una señal. Después fijamos por escrito la prueba y sus cinco criterios, antes de mirar. No la pasó: por eso hablamos de candidatos condicionales.</p>
+        <p className="grande"><Cuenta v={0} /> de 5</p>
+        <p className="bajo">condiciones cumplidas por la prueba que escribimos antes de correrla.</p>
+        <ul className="condiciones">
+          <li><b>Cobertura</b><span>evaluar 300 quipus o más</span><em>242</em></li>
+          <li><b>Estabilidad</b><span>que el top 5 no cambie al mover los parámetros, en el 80 % de los casos</span><em>13,5 %</em></li>
+          <li><b>Sensibilidad</b><span>encontrar un Huánuco escondido a propósito, en el 80 % de los casos</span><em>45,6 %</em></li>
+          <li><b>Especificidad</b><span>que Huánuco gane a sus versiones desordenadas en los 5 candidatos</span><em>4 de 5</em></li>
+          <li><b>Color</b><span>que los 5 sigan en el top 10 sin usar el color</span><em>3 de 5</em></li>
+        </ul>
       </>,
-      notas: <>Este es el punto clave de método. Primero exploramos y afinamos la regla mirando los datos: así encontramos la señal, pero una regla afinada así no prueba nada por sí sola. Por eso escribimos la prueba y sus cinco criterios antes de correrla (cobertura, estabilidad, sensibilidad, especificidad y no depender solo del color), y git guarda la fecha. No cumplió ninguno, y ese es nuestro resultado oficial. <span className="cue">Si preguntan por la corrección: encontramos después un error en el término de color; la versión corregida (v3.1) cumple 2 de 5, cobertura y color, pero no reemplaza a la preregistrada. Plataforma: /validacion#v3.</span></>,
+      notas: <>Para no engañarnos, antes de correr la prueba final escribimos cinco condiciones que tendría que cumplir, y git guarda la fecha. No cumplió ninguna, y lo decimos tal cual. Por eso presentamos candidatos para revisar, no hallazgos. <span className="cue">Las cinco, si preguntan:</span> cobertura (evaluar 300 quipus o más: salieron 242), estabilidad (que el top 5 no cambie al mover los parámetros en el 80 % de los casos: 13,5 %), sensibilidad (encontrar un Huánuco escondido a propósito en el 80 % de los casos: 45,6 %), especificidad (que Huánuco gane a sus versiones desordenadas en los cinco candidatos: ganó en 4) y color (que los cinco sigan en el top 10 sin usar el color: siguieron 3). <span className="cue">Si preguntan por qué es bueno algo que falló:</span> porque muestra que no acomodamos el método al resultado; un resultado negativo honesto vale más que uno positivo forzado. <span className="cue">Si preguntan por la corrección:</span> encontramos después un error en el término de color; la versión corregida (v3.1) cumple 2 de 5, cobertura y color, pero no reemplaza a la preregistrada. Plataforma: /validacion#v3.</>,
     },
     {
       id: "no-afirmamos", capitulo: "Los límites",
