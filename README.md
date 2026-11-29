@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Abre [http://localhost:5173](http://localhost:5173) o la dirección que indique Vite en la terminal. El proyecto incluye `public/quipus.json` con los datos de la base Medium, así que para este paso basta con Node.js.
+Abre [http://localhost:5173](http://localhost:5173) o la dirección que indique Vite en la terminal. Antes, genera `public/quipus.json` con `python3 scripts/export_cords.py --db analysis/data/open-quipu/medium/quipus.sqlite`. Ese archivo es el corpus crudo y no se sube al repo: las bases prohíben redistribuir el dataset fuera del evento (§8).
 
 Pulsa **Reconstrucción** en los quipus con datos estructurales de Medium. Cuando un ID QU reúne varias fichas, selecciona el código KH para ver cada una por separado. El esquema sigue las conexiones y el orden registrados y muestra las separaciones en centímetros. En los esquemas anchos puedes desplazarte horizontalmente.
 
@@ -66,11 +66,18 @@ cd analysis && python3 run.py --data data/open-quipu --reps 500   # firma v2, ~2
 - **Exclusiones:** cuerdas no colgantes (T, TPA, M, K, PA, X, A–F) y grupo 0.
 - **Valores:** un valor vacío nunca cuenta como cero.
 - **Cobertura** (584 registros KH en 600 quipus): la firma v2 evalúa 103 (277 quedan fuera por tener menos de 6 grupos y 204 por vacíos); la v3 preregistrada, 242 (fuera: 277 + 65); la v3.1, 328 (fuera: 217 + 39, es decir, 256). Cifras de `results/top.md` y `plataforma/datos/validacion_v3*.json`.
-- **Redistribución:** `viewer`/`data.json` y los JSON grandes no se suben al repo (bases §8); se generan con los scripts.
+- **Redistribución:** el corpus crudo no se sube al repo (bases §8): `public/quipus.json`, `plataforma/datos/quipus_medium.json`, `quipus_visor.json` y `analysis/viewer/data.json` se generan con los scripts y están en `.gitignore`. La demo desplegada está detrás de IAP.
 
 ### Uso de herramientas de IA
 
-Claude Code (Anthropic) ayudó a investigar la literatura, leer las bases, escribir el código de `analysis/` y redactar los documentos de `docs/`. El equipo revisó la regla, los resultados y los textos, y puede explicar cada módulo.
+Usamos **Claude Code** (Anthropic, modelos Claude) en todo el proyecto:
+
+- **Investigación:** lectura de las bases, de la literatura y de las fuentes etnohistóricas; estado del arte y glosario (`docs/`).
+- **Análisis** (`analysis/`): código de las firmas v2 y v3, la validación (mezclas, modelos falsos, Huánucos plantados, multiverso), los métodos de comparación cuerda a cuerda y las fichas de candidatos. En el loop de investigación, unos 30 subagentes propusieron y atacaron hipótesis; un rol escéptico intentaba romper cada hallazgo y cada uno quedó con su script.
+- **Plataforma:** el backend (FastAPI, `backend/`), el frontend (React y TypeScript, `frontend/`), la sala 3D con three.js (geometría, materiales del textil, física de las cuerdas), las páginas de lectura, la exposición y los scripts de despliegue en Cloud Run.
+- **Textos:** redacción y revisión de páginas, notas del orador y documentación.
+
+El equipo definió la pregunta y el modelo, revisó la regla antes de correrla, los resultados y los textos, y puede explicar cada módulo. Los errores encontrados en el camino (cuerdas superiores contadas como colgantes, mezclas no evaluables contadas a favor, afirmaciones falsas en textos) están documentados con su corrección.
 
 ## Licencia
 
@@ -105,13 +112,13 @@ La plataforma ya no son páginas estáticas: es una API con un frontend aparte.
   - `src/huanuco/` y `src/comparador/`: las páginas de Huánuco y el comparador cuerda a cuerda. Las coincidencias por grupo, el modelo de Huánuco, «Cómo funciona» y la «Exposición» van en sus rutas; el comparador (`patternMatcher.ts`: alineamiento global, por posición y por atributos, topología y grupos) se abre en el cajón de cada quipu de la sala, junto con la auditoría del registro. Sus componentes leen las coincidencias al cargarse, así que `App.tsx` baja los datos antes de importarlos.
   - Estilos de esas páginas: `src/huanuco/*.orig.css` son los originales; `node scripts/acotar-css.mjs` genera `estilos-originales.css` y `como-funciona.css`, acotados a `.pg-huanuco` y con los colores pasados a los tokens del sitio (tema claro y oscuro). Los retoques a mano van en `ajustes.css`.
 - Datos de Huánuco y auditorías en `plataforma/datos/`: `huanuco_reference.json`, `corpus_profiles.json`, `attributes_audit.json` y `hierarchy_audit.json` van en el repo; `coincidencias.json` lo escribe `analysis/explore/fichas.py`; `quipus_medium.json` (14 MB, fuera del repo) lo escribe `scripts/export_cords.py` y `deploy-app.sh` lo genera si falta.
-- `plataforma/` queda como respaldo estático (la sirve `deploy/deploy.sh` y el backend en `/p/`). Los cambios nuevos van en `frontend/`; cuando el despliegue nuevo esté validado se puede retirar.
+- `plataforma/` guarda los datos que sirve la API (`plataforma/datos/`) y la versión estática anterior, que solo usa `deploy/deploy.sh` como respaldo. El backend ya no la publica.
 
 Desarrollo:
 
 ```sh
 cd backend && uv sync && uv run uvicorn app.main:app --reload --port 8000   # API en :8000
-cd frontend && npm ci && npm run dev                                       # http://localhost:5173 (pasa /api y /p a :8000)
+cd frontend && npm ci && npm run dev                                       # http://localhost:5173 (pasa /api a :8000)
 cd backend && uv run pytest                                               # pruebas de la API
 cd frontend && npm run typecheck && npm run build                         # tipos y build
 cd frontend && npm test                                                   # comparador cuerda a cuerda (vitest; se salta si faltan los datos)

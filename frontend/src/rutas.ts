@@ -1,4 +1,4 @@
-// Páginas del sitio (todas en React; /p/ queda solo como respaldo de la versión estática).
+// Páginas del sitio (todas en React).
 export const PAGINAS: [href: string, clave: string, titulo: string][] = [
   ["/", "inicio", "Inicio"],
   ["/sala", "sala", "Sala de quipus"],

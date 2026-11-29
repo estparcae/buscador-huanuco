@@ -11,7 +11,6 @@ Rutas:
                              coincidencias, referencia de Huánuco y auditorías del corpus
   /api/medium/{clave}        cuerdas crudas de un registro (edición Medium), para el comparador cuerda a cuerda
   /api/auditoria/{clave}     perfil, atributos y jerarquía de un registro (auditorías del corpus)
-  /p/...                     las páginas estáticas de la plataforma que aún no se portaron a React
   /...                       el frontend compilado (SPA: cualquier ruta sin archivo cae en index.html)
 """
 from __future__ import annotations
@@ -28,7 +27,6 @@ from fastapi.staticfiles import StaticFiles
 from . import datos
 
 RAIZ = datos.RAIZ
-PLATAFORMA = RAIZ / "plataforma"
 FRONT = Path(os.environ.get("QUIPU_FRONT") or RAIZ / "frontend" / "dist")
 
 
@@ -116,10 +114,6 @@ def crear_app(cargar_corpus=corpus, cargar_medium=medium, cargar_auditorias=audi
     @app.get("/api/matriz")
     def matriz():
         return cargar_corpus().matriz or {}
-
-    # Páginas de la plataforma que siguen estáticas en esta etapa (validación, método, glosario…).
-    if PLATAFORMA.exists():
-        app.mount("/p", StaticFiles(directory=PLATAFORMA, html=True), name="plataforma")
 
     # Frontend compilado: archivos tal cual y, para cualquier otra ruta, index.html (enrutado del cliente).
     if FRONT.exists():
