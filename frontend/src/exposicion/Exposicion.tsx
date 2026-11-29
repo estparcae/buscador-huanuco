@@ -252,17 +252,17 @@ export default function Exposicion() {
       cuerpo: <>
         <p className="grande"><Cuenta v={9} /> frente a <Cuenta v={4.3} dec={1} delay={300} /></p>
         <p className="bajo">Hay estructura que no es azar.</p>
-        <p className="dato">Coincidencias en el corpus frente a la media de sus mezclas · p 0,008.</p>
+        <p className="dato">9 quipus pasan la vara (0,667 sobre 1) · en sus versiones desordenadas, 4,3 en promedio · p 0,008.</p>
         <Franja />
       </>,
-      notas: <>Puntuamos los 584 quipus con nuestra regla. Nueve superan el umbral del quinto mejor; cuando desordenamos sus cuerdas quinientas veces, en promedio solo 4,3 lo superan. Si fuera azar, veríamos esto menos de una vez en cien: hay estructura real. <span className="cue">El umbral:</span> es el puntaje del quinto mejor quipu (0,667 sobre 1), así que sale de los datos; no es la prueba definitiva (esa es la preregistrada). Con un umbral fijo de 0,60 también hay exceso: 40 frente a 30,7 (p 0,005). <span className="cue">Detalle:</span> con el umbral del quinto puesto, el corpus da nueve coincidencias; sus mezclas, 4,3 de media contando solo las mezclas que se pueden puntuar, p 0,008; con un umbral fijo de 0,60, cuarenta frente a 30,7 (p 0,005). <span className="cue">Corrección declarada:</span> antes contábamos como «no alcanza» las mezclas que no se pueden puntuar y dábamos 3,8 y 25,8; la revisión técnica lo detectó y lo corregimos. <span className="cue">Si preguntan:</span> con la corrección posterior (v3.1), el 29,6 % de los registros queda por encima del percentil 95 de doscientos quipus sintéticos, donde se esperaría un cinco por ciento. <span className="cue">Anexo B si preguntan por el histograma.</span> <span className="cue">Si preguntan por la sensibilidad:</span> con «sin nudos = 0» entran 294 registros; el exceso baja a 15 frente a 10,6 (p 0,086), pero la señal pasa a ser propia de Huánuco: queda 1.º de 21 frente a los modelos falsos. Los cinco candidatos superan sus mezclas en las dos lecturas.</>,
+      notas: <>Pusimos una vara: 0,667 puntos sobre 1. Nueve quipus del corpus la pasan. Cuando desordenamos sus cuerdas quinientas veces, en promedio solo 4,3 la pasan. Si fuera azar, veríamos esto menos de una vez en cien: hay estructura real. <span className="cue">De dónde sale la vara:</span> es el puntaje del quinto quipu que supera a sus propias mezclas (KH0480, 0,667). La pasan 9 porque se cuentan todos los evaluados: esos 5 y otros 4 que puntúan alto pero no pasan la prueba del azar (KH0583, KH0580, KH0267 y KH0243). Como sale de los datos, no es la prueba definitiva (esa es la preregistrada). Con un umbral fijo de 0,60 también hay exceso: 40 frente a 30,7 (p 0,005). <span className="cue">Detalle:</span> con el umbral del quinto puesto, el corpus da nueve coincidencias; sus mezclas, 4,3 de media contando solo las mezclas que se pueden puntuar, p 0,008; con un umbral fijo de 0,60, cuarenta frente a 30,7 (p 0,005). <span className="cue">Corrección declarada:</span> antes contábamos como «no alcanza» las mezclas que no se pueden puntuar y dábamos 3,8 y 25,8; la revisión técnica lo detectó y lo corregimos. <span className="cue">Si preguntan:</span> con la corrección posterior (v3.1), el 29,6 % de los registros queda por encima del percentil 95 de doscientos quipus sintéticos, donde se esperaría un cinco por ciento. <span className="cue">Anexo B si preguntan por el histograma.</span> <span className="cue">Si preguntan por la sensibilidad:</span> con «sin nudos = 0» entran 294 registros; el exceso baja a 15 frente a 10,6 (p 0,086), pero la señal pasa a ser propia de Huánuco: queda 1.º de 21 frente a los modelos falsos. Los cinco candidatos superan sus mezclas en las dos lecturas.</>,
     },
     {
       id: "no-hay", capitulo: "La evidencia", clase: "con-franja",
       cuerpo: <>
         <p className="grande xl"><Cuenta v={12} />.º de 21</p>
-        <p className="bajo">Huánuco, frente a 20 modelos falsos.</p>
-        <p className="dato">Las mismas sumas en otro orden dan un exceso parecido. Y los quipus administrativos conocidos no puntúan más que el resto (p 0,60).</p>
+        <p className="bajo">Huánuco, frente a 20 recetas falsas (los mismos números en otro orden).</p>
+        <p className="dato">Las falsas encuentran tantos parecidos como la verdadera: lo encontrado no es propio de Huánuco.</p>
         <Franja />
       </>,
       notas: <>Luego hicimos la prueba que podía tumbarnos. Desordenamos los números del modelo para crear veinte recetas falsas y las buscamos igual. Si lo que encontramos fuera de Huánuco, la receta verdadera ganaría. Quedó a la mitad: duodécima de veintiuno. O sea, lo que hay en el corpus se parece a cualquier receta con esos números, no específicamente a Huánuco. <span className="cue">Para ti:</span> una receta falsa usa los mismos números del modelo en otro orden; si la verdadera no gana, lo que hay en el corpus son rasgos comunes a muchos quipus, no el orden de Huánuco. Y el control positivo falla: los quipus administrativos conocidos, de Puruchuco, Incahuasi y Santa, no puntúan más que el resto, p 0,60.</>,
@@ -359,6 +359,7 @@ export default function Exposicion() {
       id: "cierre", clase: "portada cierre",
       cuerpo: <>
         <svg className="tejido" role="img" aria-label="Emblema: la K de khipu, un cordón anudado a una cuerda colgante"><title>Buscador de Huánuco</title></svg>
+        <p className="kicker">Una coincidencia es una estructura compatible, no una lectura.</p>
         <p className="frase media" style={{ maxWidth: "none" }}>Todo se puede revisar.</p>
         <nav className="paginas" aria-label="Páginas de la plataforma">
           <a href="/sala/KH0494">Sala 3D</a>
