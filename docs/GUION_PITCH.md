@@ -28,7 +28,7 @@ Es una **reconstrucción moderna**: los colores y los espacios los eligió el au
 
 ## Parte 2 · Nuestro método en cuatro ideas
 
-1. **Una regla fija para todos los quipus.** Para cada quipu buscamos 6 grupos seguidos cuyas sumas se repartan como 800 / 700 / 800 / 580 / 500 / 500 (en proporción, no en cantidad: un quipu puede tener 80 / 70 / 80…). Cada ventana recibe un puntaje de 0 a 1: la mitad por la estructura (el reparto), un cuarto por patrones (pares iguales, números redondos) y un cuarto por el color. Un quipu «supera el umbral» si su puntaje llega al del 5.º mejor (0,667).
+1. **Una regla fija para todos los quipus.** Para cada quipu buscamos 6 grupos seguidos cuyas sumas se repartan como 800 / 700 / 800 / 580 / 500 / 500 (en proporción, no en cantidad: un quipu puede tener 80 / 70 / 80…). Cada ventana recibe un puntaje de 0 a 1: la mitad por la estructura (el reparto), un cuarto por patrones (pares iguales, números redondos) y un cuarto por el color. Un quipu «pasa la vara» si su puntaje llega a 0,667.
 2. **Mezclas: ¿es azar?** Desordenamos las cuerdas dentro de cada quipu 500 veces y volvemos a medir. Si el quipu real puntúa mejor que sus propias mezclas, su orden no es casual.
 3. **Modelos falsos: ¿es Huánuco?** Hacemos lo mismo con 20 «modelos falsos», que tienen las mismas sumas en otro orden. Si Huánuco fuera especial, le ganaría a todos.
 4. **Preregistro: ¿no hicimos trampa?** Escribimos una segunda prueba y sus 5 criterios de éxito **antes** de correrla. Git guarda la fecha.
@@ -55,9 +55,37 @@ Es una **reconstrucción moderna**: los colores y los espacios los eligió el au
 **Para ti:** comparamos **proporciones** porque cada pueblo tiene otra población: un quipu chico puede tener el mismo reparto con números más pequeños. Que las proporciones se conserven es una premisa del reto, no un hecho probado.
 
 ### 4 · 9 frente a 4,3 (0:55 – 1:20)
-*«Puntuamos los 584 quipus con nuestra regla. Nueve superan el umbral del quinto mejor; cuando desordenamos sus cuerdas quinientas veces, en promedio solo 4,3 lo superan. Si fuera azar, veríamos esto menos de una vez en cien: hay estructura real.»*
+*«Pusimos una vara: 0,667 puntos sobre 1. Nueve quipus del corpus la pasan. Cuando desordenamos sus cuerdas quinientas veces, en promedio solo 4,3 la pasan. Si fuera azar, veríamos esto menos de una vez en cien: hay estructura real.»*
 
-**Para ti:** el **umbral** es el puntaje del 5.º mejor quipu entre los que superan a sus propias mezclas: **0,667** sobre 1 (se define en `analysis/run.py`, línea 114). Un quipu lo supera si su mejor ventana de 6 grupos puntúa 0,667 o más; el puntaje es 50 % estructura (el reparto de sumas frente a 800 / 700 / 800 / 580 / 500 / 500, tamaños, cierres y sumas exactas), 25 % patrones (pares iguales, números redondos) y 25 % color (qué grupos comparten o contrastan color). Como el umbral sale de los datos, este resultado no es la prueba definitiva: la prueba escrita antes de mirar es la de la lámina «0 de 5». Lo que lo respalda es que con un umbral fijo de 0,60 también hay más coincidencias que en las mezclas: **40 frente a 30,7 (p 0,005)**. «p 0,008» = si todo fuera azar, veríamos esto menos de 1 vez en 100. Antes decíamos 3,8: lo corregimos cuando una revisión técnica encontró que contábamos como «no alcanza» las mezclas que no se podían puntuar. Corregir y decirlo suma puntos.
+**Para ti:** la **vara** (el umbral) es **0,667 sobre 1** y sale de dos listas distintas:
+
+*Lista 1, de dónde sale la vara:* los quipus que superan a sus propias mezclas, ordenados por puntaje. La vara es el puntaje del 5.º (se define en `analysis/run.py`, línea 114).
+
+| Puesto | Quipu | Puntaje |
+|---|---|---|
+| 1 | KH0008 | 0,696 |
+| 2 | KH0358 | 0,688 |
+| 3 | KH0123 | 0,678 |
+| 4 | KH0536 | 0,674 |
+| **5** | **KH0480** | **0,667** ← la vara |
+
+*Lista 2, quiénes la pasan:* entre **todos** los quipus evaluados, los que tienen 0,667 o más. Son 9: los 5 de arriba y 4 que puntúan alto pero no pasaron la prueba del azar.
+
+| Quipu | Puntaje | ¿Supera a sus mezclas? |
+|---|---|---|
+| KH0583 | 0,733 | No |
+| KH0008 | 0,696 | Sí |
+| KH0358 | 0,688 | Sí |
+| KH0580 | 0,681 | No |
+| KH0123 | 0,678 | Sí |
+| KH0267 | 0,676 | No |
+| KH0243 | 0,675 | Sin mezclas suficientes para saberlo |
+| KH0536 | 0,674 | Sí |
+| KH0480 | 0,667 | Sí |
+
+Con la misma vara, en cada una de las 500 versiones desordenadas del corpus la pasan en promedio 4,3. Un quipu pasa la vara si su mejor ventana de 6 grupos puntúa 0,667 o más; el puntaje es 50 % estructura (el reparto de sumas frente a 800 / 700 / 800 / 580 / 500 / 500, tamaños, cierres y sumas exactas), 25 % patrones (pares iguales, números redondos) y 25 % color (qué grupos comparten o contrastan color). Estas listas miden el corpus entero, no los candidatos: por eso aparecen quipus como KH0008 (hoy curiosidad de color) o KH0583, que no supera a sus mezclas.
+
+Como la vara sale de los datos, este resultado no es la prueba definitiva: la prueba escrita antes de mirar es la de la lámina «0 de 5». Lo respalda que con una vara fija de 0,60 también hay más coincidencias que en las mezclas: **40 frente a 30,7 (p 0,005)**. «p 0,008» = si todo fuera azar, veríamos esto menos de 1 vez en 100. Antes decíamos 3,8: lo corregimos cuando una revisión técnica encontró que contábamos como «no alcanza» las mezclas que no se podían puntuar.
 
 ### 5 · 12.º de 21 (1:20 – 1:45)
 *«Luego hicimos la prueba que podía tumbarnos. Desordenamos los números del modelo para crear veinte recetas falsas y las buscamos igual. Si lo que encontramos fuera de Huánuco, la receta verdadera ganaría. Quedó a la mitad: duodécima de veintiuno. O sea, lo que hay en el corpus se parece a cualquier receta con esos números, no específicamente a Huánuco.»*
@@ -100,7 +128,7 @@ Las cinco condiciones (están en la lámina):
 - **¿Por qué no usaron clustering o machine learning?** — Porque la literatura reciente muestra que el agrupamiento automático junta los quipus por tamaño, no por función. Comparamos contra el modelo con una regla fija y la probamos contra el azar.
 - **¿Cómo tratan una cuerda sin nudos?** — Como dato desconocido, como piden las bases. La organización respondió que vale cero, así que corrimos las dos lecturas: con «cero» entran 294 quipus en vez de 103; el exceso frente al azar baja, pero la señal pasa a parecerse más a Huánuco que a cualquier modelo falso. Los cinco candidatos superan sus mezclas en las dos.
 - **¿Por qué solo 103 de 584?** — La regla necesita 6 grupos seguidos con sus sumas completas. 277 quipus tienen menos de 6 grupos y 204 tienen vacíos. Los reportamos todos con su motivo.
-- **¿El umbral no lo eligieron ustedes? ¿Cuál es?** — Es el puntaje del quinto mejor quipu (0,667 sobre 1), así que sale de los datos y por eso no lo tomamos como prueba definitiva. Con un umbral fijo de 0,60 el resultado se mantiene: 40 frente a 30,7 (p 0,005). La prueba fijada de antemano es la preregistrada, y no la pasó.
+- **¿De dónde sale el 0,667?** — Es el puntaje del quinto quipu que supera a sus propias mezclas. Como sale de los datos, lo comprobamos también con una vara fija de 0,60, y el resultado se mantiene: 40 frente a 30,7 (p 0,005). La prueba fijada de antemano es la preregistrada, y no la pasó.
 - **¿Qué hicieron con el orden de los grupos?** — También lo mezclamos: cuatro de los cinco candidatos superan esa mezcla. La organización dijo que el orden de los grupos es lo más determinante.
 - **¿Por qué otros equipos tienen otros candidatos?** — Midieron otras cosas: el orden de los grupos, o valores sueltos. Ningún método encuentra una coincidencia que sobreviva a todas las pruebas, y eso es consistente con lo nuestro.
 
