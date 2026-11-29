@@ -124,7 +124,7 @@ Para quien viene de la arqueología pero no ha trabajado con quipus. Va de lo ma
 
 **Categoría.** Cada grupo del modelo con su servicio: albañiles y agricultores, yanaconas y mitmas, extractores y tejedores, etc. Una categoría «coincide» si la proporción de su grupo queda a ±5 puntos de la del modelo.
 
-**Registro evaluable.** Ficha que tiene al menos una ventana completa: 6 grupos o más, sin valores vacíos en los grupos que se suman. Solo 103 de 584 lo son.
+**Registro evaluable.** Ficha que tiene al menos una ventana completa: 6 grupos o más, sin valores vacíos en los grupos que se suman. En la firma v2, solo 103 de 584 lo son; en v3, 242, y en v3.1, 328, porque la alineación flexible y la imputación de vacíos dejan entrar más registros.
 
 **Candidato condicional.** Quipu que supera varias pruebas pero no todas. Lo presentamos con su punto débil a la vista.
 

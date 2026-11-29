@@ -65,7 +65,7 @@ cd analysis && python3 run.py --data data/open-quipu --reps 500   # firma v2, ~2
 - **Unidad:** cada ficha KH. Se toman las colgantes de nivel 1 con sus subsidiarias.
 - **Exclusiones:** cuerdas no colgantes (T, TPA, M, K, PA, X, A–F) y grupo 0.
 - **Valores:** un valor vacío nunca cuenta como cero.
-- **Cobertura:** v2 evalúa 103 de 584 registros; v3, 242 o más.
+- **Cobertura** (584 registros KH en 600 quipus): la firma v2 evalúa 103 (277 quedan fuera por tener menos de 6 grupos y 204 por vacíos); la v3 preregistrada, 242 (fuera: 277 + 65); la v3.1, 328 (fuera: 217 + 39, es decir, 256). Cifras de `results/top.md` y `plataforma/datos/validacion_v3*.json`.
 - **Redistribución:** `viewer`/`data.json` y los JSON grandes no se suben al repo (bases §8); se generan con los scripts.
 
 ### Uso de herramientas de IA

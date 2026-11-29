@@ -308,9 +308,9 @@ export default function Exposicion() {
       cuerpo: <>
         <p className="kicker">Lo que no afirmamos</p>
         <p className="frase media">Una coincidencia es una estructura compatible, no una lectura.</p>
-        <p className="dato">Ningún khipu es «el quipu de Huánuco». Con una sensibilidad del 53 %, no encontrarlo no muestra que no exista. 256 registros siguen sin evaluarse y faltan en el corpus KH0608–KH0630, de Incahuasi.</p>
+        <p className="dato">Ningún khipu es «el quipu de Huánuco». Con una sensibilidad del 53 %, no encontrarlo no muestra que no exista. Con la v3.1, 256 de 584 registros siguen sin evaluarse y faltan en el corpus KH0608–KH0630, de Incahuasi.</p>
       </>,
-      notas: <>No afirmamos que algún khipu sea el quipu de Huánuco ni que diga lo que dice el testimonio. Con una sensibilidad del 53 %, no encontrar un Huánuco no es mostrar que no existe. Hay registros sin evaluar porque tienen menos de seis grupos, y faltan en el corpus los quipus de Incahuasi KH0608 a KH0630.</>,
+      notas: <>No afirmamos que algún khipu sea el quipu de Huánuco ni que diga lo que dice el testimonio. Con una sensibilidad del 53 %, no encontrar un Huánuco no es mostrar que no existe. Con la v3.1 quedan doscientos cincuenta y seis de quinientos ochenta y cuatro registros sin evaluar: doscientos diecisiete porque tienen menos de seis grupos y treinta y nueve por vacíos. La v3 preregistrada, que es el resultado oficial, deja fuera trescientos cuarenta y dos. Y faltan en el corpus los quipus de Incahuasi KH0608 a KH0630.</>,
     },
     {
       id: "cierre", clase: "portada cierre",
