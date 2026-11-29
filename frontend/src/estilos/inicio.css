@@ -52,3 +52,12 @@
     .timeline li { grid-template-columns: 1fr; gap: 2px; }
   }
   @media (prefers-reduced-motion: reduce) { .float { transition: none; } }
+
+.hero-acts { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; }
+.hero-acts .pill { height: 46px; display: inline-flex; align-items: center; }
+
+/* Las piezas flotan sin recuadro: el fondo oscuro de cada foto se funde con la página
+   (lighten) y los bordes se desvanecen con una máscara radial. */
+.hero .float { box-shadow: none; border-radius: 0; mix-blend-mode: lighten;
+  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 62%, transparent 100%); }

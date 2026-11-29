@@ -96,8 +96,9 @@ function initEngine() {
     }
     theta = _sph.theta; phi = _sph.phi;
   }
+  const miGen = S.gen; // al volver a montar la sala (p. ej. /corpus → /sala), el bucle viejo se detiene
   (function loop(now) {
-    if (!S.alive) return;
+    if (!S.alive || S.gen !== miGen) return;
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (S.tween) stepTween(now);
@@ -302,6 +303,7 @@ export function toCosmos(_opts: { pos?: THREE.Vector3; target?: THREE.Vector3 } 
   setTimeout(() => {
     if (!S.alive) return;
     clearQuipu(); setView("cosmos");
+    try { history.replaceState(null, "", "/corpus"); } catch (e) {}
     $("#fade").classList.remove("on");
     S.current = null;
     announce("Todo el corpus.");
@@ -473,6 +475,7 @@ async function start(gen: number) {
   setView("sala");
   salaGo(0, true);
   if (fromHash) openRecord(fromHash, { direct: true, fast: true });
+  else if (location.pathname === "/corpus") { setView("cosmos"); announce("Todo el corpus."); }
   $("#loader").classList.add("done");
   // Las flechas recorren la sala aunque el foco no esté en el lienzo (salvo en campos de texto).
   document.addEventListener("keydown", (e) => {

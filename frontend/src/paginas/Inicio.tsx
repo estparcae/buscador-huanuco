@@ -13,10 +13,15 @@ const NOTA: Record<string, string> = {
 };
 const RUTAS: [string, string, string][] = [
   ["/sala", "Sala de quipus", "Las piezas en 3D, cuerda por cuerda"],
+  ["/corpus", "Todo el corpus", "Los 584 registros alrededor de Huánuco"],
+  ["/coincidencias", "Coincidencias con Huánuco", "Seis repartos frente al modelo"],
+  ["/como-funciona", "Cómo funciona", "El método paso a paso, con KH0408"],
   ["/validacion", "¿Es casualidad?", "Mezclas, modelos falsos y ataques"],
   ["/metodo", "Método y datos", "El modelo, las firmas y sus límites"],
   ["/procedencia", "Procedencia y ética", "De dónde viene cada pieza y quién la guarda"],
   ["/glosario", "Glosario", "Cuerdas, nudos, p, q, en palabras simples"],
+  ["/exposicion", "Exposición", "La presentación del proyecto, a pantalla completa"],
+  ["/clasico", "Vista esquemática", "Cada quipu en 2D, nudo por nudo"],
 ];
 
 export default function Inicio() {
@@ -44,7 +49,10 @@ export default function Inicio() {
             <i className="meta-i">Hackatón Global del Quipu 2026 · Binary Warmis</i>
             <h1>El quipu de Huánuco</h1>
             <p className="sub">¿Hay en el corpus quipus del género del que se leyó en 1549?</p>
-            <Link className="pill solid" to="/sala">Entrar a la sala <span aria-hidden="true">↗</span></Link>
+            <div className="hero-acts">
+              <Link className="pill solid" to="/sala">Entrar a la sala <span aria-hidden="true">↗</span></Link>
+              <Link className="pill" to="/corpus">Ver todo el corpus <span aria-hidden="true">↗</span></Link>
+            </div>
           </div>
         </section>
 

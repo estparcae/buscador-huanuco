@@ -30,7 +30,7 @@ export default function Sala() {
   }, []);
   return (
     <>
-      <Encabezado aqui="sala" />
+      <Encabezado aqui={location.pathname === "/corpus" ? "corpus" : "sala"} />
       <div dangerouslySetInnerHTML={{ __html: hud }} />
     </>
   );

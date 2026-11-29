@@ -28,6 +28,7 @@ export default function App() {
         <Route path="/" element={<Inicio />} />
         <Route path="/sala" element={<Sala />} />
         <Route path="/sala/:clave" element={<Sala />} />
+        <Route path="/corpus" element={<Sala key="corpus" />} />
         <Route path="/validacion" element={<Validacion />} />
         <Route path="/metodo" element={<Metodo />} />
         <Route path="/procedencia" element={<Procedencia />} />

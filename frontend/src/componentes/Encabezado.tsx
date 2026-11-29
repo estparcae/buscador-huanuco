@@ -34,7 +34,7 @@ export default function Encabezado({ aqui }: { aqui: string }) {
         <ol>
           {PAGINAS.map(([href, clave, titulo], i) => (
             <li key={clave}>
-              <Link to={href} aria-current={clave === aqui ? "page" : undefined} onClick={() => setAbierto(false)}><i>0{i + 1}</i>{titulo}</Link>
+              <Link to={href} aria-current={clave === aqui ? "page" : undefined} onClick={() => setAbierto(false)}><i>{String(i + 1).padStart(2, "0")}</i>{titulo}</Link>
             </li>
           ))}
         </ol>

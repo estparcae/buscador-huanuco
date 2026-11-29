@@ -184,3 +184,10 @@ body.cajon-on .cartela { opacity: 0; pointer-events: none; }
 #cajon .pg-huanuco .comparison-list li { min-width: 0; gap: 8px; }
 #cajon .pg-huanuco .comparator-tabs { flex-wrap: wrap; }
 #cajon .pg-huanuco .alignment-table-wrapper, #cajon .pg-huanuco table { display: block; max-width: 100%; overflow-x: auto; }
+
+/* Leyenda (ⓘ): los atajos en una fila que se parte, sin desbordar el panel */
+.info-pop ul.atajos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted); }
+.info-pop ul.atajos li { display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; }
+.info-pop p.note { display: block; }
+/* Cajón: empieza debajo del encabezado, así su ✕ no queda bajo el botón del menú */
+.cajon { padding-top: 84px; }
