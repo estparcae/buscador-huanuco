@@ -3,6 +3,9 @@
 # Mismo servicio y mismos permisos que deploy.sh; cambia solo la imagen (deploy/app.Dockerfile).
 # Uso (desde Cloud Shell, en la raíz del repo, rama feat/rediseno-inmersivo o main cuando esté fusionada):
 #   PROJECT_ID=mi-proyecto REGION=us-central1 ALLOWED="user:ana@gmail.com,user:otra@gmail.com" bash deploy/deploy-app.sh
+# Con usuario y contraseña compartidos en vez del login de Google (IAP):
+#   PROJECT_ID=mi-proyecto CLAVE='una-clave-larga' [USUARIO=jurado] bash deploy/deploy-app.sh
+#   (la clave va como variable de entorno del servicio, nunca al repo; protege también la API del corpus)
 # Para abrirla al público después del 30-nov:  PUBLICO=1 bash deploy/deploy-app.sh
 # ⚠️  NO uses PUBLICO=1 mientras /api/medium/{clave} y /api/registros/{clave} sirvan las cuerdas del corpus:
 #     sin IAP, cualquiera podría descargar el corpus crudo pieza por pieza, y las bases prohíben redistribuirlo
@@ -35,14 +38,21 @@ fi
 # 2. Construir y desplegar (Cloud Build con deploy/Dockerfile).
 cp deploy/app.Dockerfile Dockerfile
 trap 'rm -f Dockerfile' EXIT
-if [ "${PUBLICO:-0}" = "1" ]; then
+if [ -n "${CLAVE:-}" ]; then
+  # Sin IAP, pero la app pide usuario y contraseña (Basic Auth) en todas las rutas.
+  # «^@^» cambia el separador de --set-env-vars para que la clave pueda llevar comas.
+  gcloud run deploy "$SERVICE" --source . --region "$REGION" --port 8080 \
+    --allow-unauthenticated --no-iap --memory "$MEMORY" --max-instances 3 \
+    --set-env-vars "^@^QUIPU_CLAVE=${CLAVE}@QUIPU_USUARIO=${USUARIO:-jurado}"
+  echo "Publicado con contraseña. Usuario: ${USUARIO:-jurado}"
+elif [ "${PUBLICO:-0}" = "1" ]; then
   echo "⚠️  PUBLICO=1: /api/medium y /api/registros quedan sin IAP y sirven el corpus crudo (bases §8). Ctrl-C en 10 s para cancelar." >&2; sleep 10
   gcloud run deploy "$SERVICE" --source . --region "$REGION" --port 8080 \
     --allow-unauthenticated --no-iap --memory "$MEMORY" --max-instances 3
   echo "Publicado sin restricción."
 else
   gcloud run deploy "$SERVICE" --source . --region "$REGION" --port 8080 \
-    --no-allow-unauthenticated --iap --memory "$MEMORY" --max-instances 3
+    --no-allow-unauthenticated --iap --memory "$MEMORY" --max-instances 3 --remove-env-vars QUIPU_CLAVE
   # 3. Quién puede entrar (cuentas de Google).
   PN=$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')
   gcloud run services add-iam-policy-binding "$SERVICE" --region "$REGION" \

@@ -85,7 +85,7 @@ cd analysis && python3 run.py --data data/open-quipu --reps 500   # firma v2, ~2
 - **Procedencia:** es la atribuida por cada museo; el corpus no documenta el contexto de excavación, y en colecciones como la de Berlín muchas fichas vienen de compra o donación. 225 fichas no tienen procedencia; 19 son de Huaquerones, un sitio con saqueo documentado. KH0480 es uno de cuatro registros consecutivos (KH0479–KH0482, UR243–246) del mismo museo y procedencia, posiblemente del mismo hallazgo: no son evidencias independientes.
 - **Fichas repetidas:** no hay dos registros con la misma secuencia de valores (con 10 o más valores). Las parejas que parecen gemelas (QU0294 y QU0295, QU0402 y QU0579) son fichas sin ningún valor registrado: no se evalúan y no afectan el ranking.
 - **Registrador:** los cinco candidatos son registros de Urton (UR; KH0131 también tiene registro de Ascher). Los registradores usan vocabularios de color distintos, y la parte de color de la firma no se normaliza por registrador.
-- **Redistribución:** el corpus crudo no se sube al repo (bases §8): `public/quipus.json`, `plataforma/datos/quipus_medium.json`, `quipus_visor.json` y `analysis/viewer/data.json` se generan con los scripts y están en `.gitignore`. La demo desplegada está detrás de IAP.
+- **Redistribución:** el corpus crudo no se sube al repo (bases §8): `public/quipus.json`, `plataforma/datos/quipus_medium.json`, `quipus_visor.json` y `analysis/viewer/data.json` se generan con los scripts y están en `.gitignore`. La demo desplegada está protegida (login de Google con IAP, o usuario y contraseña con `CLAVE=`), así que la API de cuerdas no queda pública.
 
 ### Uso de herramientas de IA
 
@@ -143,7 +143,7 @@ cd frontend && npm run typecheck && npm run build                         # tipo
 cd frontend && npm test                                                   # comparador cuerda a cuerda (vitest; se salta si faltan los datos)
 ```
 
-Despliegue (mismo servicio de Cloud Run con IAP; el análisis se corre antes si faltan los datos):
+Despliegue (mismo servicio de Cloud Run; con IAP por defecto, o con usuario y contraseña si se pasa `CLAVE=`; el análisis se corre antes si faltan los datos):
 
 ```sh
 PROJECT_ID=quipu-hack REGION=us-central1 ALLOWED="user:…" bash deploy/deploy-app.sh

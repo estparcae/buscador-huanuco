@@ -114,3 +114,24 @@ def test_auditoria_por_registro(cliente):
     assert r["perfil"]["maxDepth"] == 1 and r["atributos"]["valuesMissing"] == 0 and r["jerarquia"]["cycles"] == 0
     assert cliente.get("/api/auditoria/QU1001").status_code == 404
     assert cliente.get("/api/auditoria/KH0002").status_code == 404   # no auditado
+
+
+def test_acceso_con_clave(tmp_path):
+    import base64
+    from app import datos as d
+    rec = {"k": "QU1001", "qu": "QU1001", "kh": None, "cords": [cuerda(400)], "m": {"score": 1.0, "p": None, "q": None}}
+    c = d.Corpus(registros=[rec], catalogo={}, matriz=None)
+    app = crear_app(lambda: c, clave="secreta", usuario="jurado")
+    cli = TestClient(app)
+    basic = lambda u, p: {"Authorization": "Basic " + base64.b64encode(f"{u}:{p}".encode()).decode()}
+    r = cli.get("/api/sala")
+    assert r.status_code == 401 and "Basic" in r.headers["www-authenticate"]
+    assert cli.get("/api/sala", headers=basic("jurado", "mal")).status_code == 401
+    assert cli.get("/api/sala", headers=basic("otro", "secreta")).status_code == 401
+    assert cli.get("/api/sala", headers=basic("jurado", "secreta")).status_code == 200
+    assert cli.get("/api/salud").status_code == 200          # chequeo de vida sin clave
+    assert cli.get("/api/sala", headers={"Authorization": "Basic !!!"}).status_code == 401
+
+
+def test_sin_clave_no_pide_nada(cliente):
+    assert cliente.get("/api/sala").status_code == 200
