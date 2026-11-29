@@ -25,7 +25,7 @@ function wallTex() {
 function coneTex() {
   const cv = document.createElement("canvas"); cv.width = 4; cv.height = 256;
   const ctx = cv.getContext("2d"), g = ctx.createLinearGradient(0, 0, 0, 256);
-  g.addColorStop(0, "rgba(255,214,160,0.10)"); g.addColorStop(0.6, "rgba(255,200,140,0.025)"); g.addColorStop(1, "rgba(255,200,140,0)");
+  g.addColorStop(0, "rgba(255,214,160,0.018)"); g.addColorStop(0.6, "rgba(255,200,140,0.004)"); g.addColorStop(1, "rgba(255,200,140,0)");
   ctx.fillStyle = g; ctx.fillRect(0, 0, 4, 256);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
@@ -51,22 +51,22 @@ export function buildSala(onOpen, onCorpus) {
 
   // Pared y piso.
   const wt = wallTex(); wt.repeat.set(total / 30, 6);
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(total + 400, 240), new THREE.MeshStandardMaterial({ map: wt, roughness: 1, color: 0x4a443d }));
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(total + 400, 240), new THREE.MeshStandardMaterial({ map: wt, roughness: 1, color: 0x1c1916 }));
   wall.position.set(total / 2 - NICHE / 2, -10, -8); wall.receiveShadow = true; Sc.add(wall);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(total + 400, 200), new THREE.MeshStandardMaterial({ color: 0x0d0b09, roughness: 0.32, metalness: 0.2 }));
   floor.rotation.x = -Math.PI / 2; floor.position.set(total / 2 - NICHE / 2, -58, 60); floor.receiveShadow = true; Sc.add(floor);
-  Sc.environment = S.envTex; Sc.environmentIntensity = 0.12;
-  Sc.add(new THREE.HemisphereLight(0xffeedd, 0x080605, 0.25));
-  const key = new THREE.DirectionalLight(0xffe2bd, 0.55); key.position.set(0, 60, 60); key.target.position.set(0, -20, 0); Sc.add(key, key.target);
+  Sc.environment = S.envTex; Sc.environmentIntensity = 0.08;
+  Sc.add(new THREE.HemisphereLight(0xffeedd, 0x080605, 0.12));
+  const key = new THREE.DirectionalLight(0xffe2bd, 0.9); key.position.set(0, 60, 60); key.target.position.set(0, -20, 0); Sc.add(key, key.target);
   sala.key = key;
   // Un foco con sombra que acompaña al nicho actual.
-  const spot = new THREE.SpotLight(0xffd29a, 1500, 0, Math.PI / 8, 0.75, 1.7);
+  const spot = new THREE.SpotLight(0xffd29a, 260, 0, Math.PI / 10, 0.9, 1.7);
   spot.position.set(0, 70, 40); spot.target.position.set(0, -22, -6); spot.castShadow = true;
   spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.0005; spot.shadow.normalBias = 0.03;
   Sc.add(spot, spot.target); sala.spot = spot;
 
-  const glowT = radial(0, 0.5, "rgba(255,206,150,0.16)", "rgba(255,206,150,0)");
-  const poolT = radial(0, 0.5, "rgba(255,210,160,0.55)", "rgba(255,210,160,0)");
+  const glowT = radial(0, 0.5, "rgba(255,206,150,0.035)", "rgba(255,206,150,0)");
+  const poolT = radial(0, 0.5, "rgba(255,210,160,0.12)", "rgba(255,210,160,0)");
   const coneT = coneTex();
   const dust = [];
   const niche = (x, isDoor) => {
@@ -89,7 +89,7 @@ export function buildSala(onOpen, onCorpus) {
   niche(sala.door.x, true);
   if (dust.length) {
     const dg = new THREE.BufferGeometry(); dg.setAttribute("position", new THREE.Float32BufferAttribute(dust, 3));
-    const dm = new THREE.PointsMaterial({ color: 0xffdcb0, size: 0.35, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
+    const dm = new THREE.PointsMaterial({ color: 0xffdcb0, size: 0.3, transparent: true, opacity: 0.18, depthWrite: false, blending: THREE.AdditiveBlending });
     dm.onBeforeCompile = (sh) => { sh.uniforms.uTime = U.uTime; sh.vertexShader = "uniform float uTime;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n transformed.y += mod(uTime * 0.6 + position.x * 3.1, 6.0) - 3.0; transformed.x += sin(uTime * 0.3 + position.y) * 0.6;"); };
     sala.dust = new THREE.Points(dg, dm); Sc.add(sala.dust);
   }
