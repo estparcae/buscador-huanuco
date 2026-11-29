@@ -5,7 +5,7 @@ import type { Bloque, EspaciadoGrupo, ReferenciaHuanuco } from "./tipos";
 // Modelo de Huánuco por bloques y grupos , desde huanuco_reference.json.
 type GrupoModelo = EspaciadoGrupo & { block?: Bloque };
 
-const formatNumber = new Intl.NumberFormat("es-PE");
+const formatNumber = new Intl.NumberFormat("es-ES", { useGrouping: "always" } as unknown as Intl.NumberFormatOptions);
 const formatShare = new Intl.NumberFormat("es", {
   style: "percent",
   minimumFractionDigits: 1,
@@ -71,7 +71,7 @@ export default function HuanucoReference({ reference }: { reference: ReferenciaH
       <header className="diagram-header">
         <div>
           <h2>Modelo de Huánuco</h2>
-          <p className="note">Referencia {referenceId} · {reference.cord_count} cuerdas</p>
+          <p className="note">Referencia {referenceId} · 26 colgantes y 2 subsidiarias</p>
         </div>
       </header>
 

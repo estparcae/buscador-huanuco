@@ -1,7 +1,7 @@
 // Interfaz del explorador: cartela de museo, cajón «Saber más», dock, pistas de uso, leyenda (ⓘ),
 // buscador del corpus y visita guiada. Poco texto a la vista; el detalle se abre a pedido.
 import * as THREE from "three";
-import { S, $, esc, fmt, cm, RM, ROLE_COLORS, FINAL, FIBER, TERM, BEGIN, LONG, isValid, nameOf, byKey, colorText, cssOf, store, announce, req } from "./estado";
+import { S, $, esc, fmt, cm, RM, ROLE_COLORS, FINAL, CURIOSIDAD, FIBER, TERM, BEGIN, LONG, isValid, nameOf, byKey, colorText, cssOf, store, announce, req } from "./estado";
 import { sala } from "./sala";
 import { grafo } from "./grafo";
 import type { Calidad, Cuerda, Entrada, Quipu, Rec, Registro, Vista } from "./tipos";
@@ -55,12 +55,14 @@ function hideHint() { const h = $("#hint"); if (h) h.hidden = true; }
 function verdict(rec: Rec) {
   if (rec.k === "QU1001") return "La firma que buscamos. Reconstrucción moderna del quipu leído en la visita de 1549.";
   if (FINAL[rec.kh || ""]) return "Candidato condicional: resiste la mayoría de las pruebas, no todas.";
+  if (CURIOSIDAD[rec.kh || ""]) return "Curiosidad de color: se parece por el color de sus grupos, no por sus sumas. Salió del top 5: sus grupos no vienen del espaciado y no tiene procedencia.";
   if (!rec.m) return "Sin evaluar: le faltan grupos o valores para comparar.";
   return isValid(rec) ? "Supera a sus propias mezclas al azar." : "El parecido puede ser casualidad.";
 }
 function eyebrow(rec: Rec) {
   if (rec.k === "QU1001") return "Pieza de referencia";
   if (FINAL[rec.kh || ""]) return "Candidato condicional";
+  if (CURIOSIDAD[rec.kh || ""]) return "Curiosidad de color";
   return isValid(rec) ? "Supera sus mezclas" : rec.m ? "Evaluado" : "Sin evaluar";
 }
 function topFiber(rec: Rec) {
@@ -166,16 +168,17 @@ function renderDrawer(rec: Registro, A: Quipu) {
   if (rec.m) {
     const m = rec.m;
     h += `<div class="kv"><div><small>Puntaje</small><b>${fmt(m.score)}</b><div class="bar"><i style="width:${m.score * 100}%"></i></div></div>
-      <div><small>p contra mezcla</small><b>${m.p == null ? "—" : fmt(m.p)}</b><small>${rec.k === "QU1001" ? "modelo" : m.p == null ? "sin prueba" : m.p < 0.05 ? "supera" : "lo alcanzan"}</small></div>
-      <div><small>Bloques</small><b>${m.est}/${m.loc}</b><small>Huánuco 2000/1880</small></div></div>`;
+      <div title="Parte de las mezclas al azar de sus propias cuerdas que igualan o superan su puntaje: menor que 0,05 = lo supera."><small>p contra mezcla</small><b>${m.p == null ? "—" : fmt(m.p)}</b><small>${rec.k === "QU1001" ? "modelo" : m.p == null ? "sin prueba" : m.p < 0.05 ? "supera" : "lo alcanzan"}</small></div>
+      <div title="Suma del bloque estatal / suma del bloque local en su mejor ventana, frente a 2.000 / 1.880 en Huánuco."><small>Bloques estatal/local</small><b>${m.est}/${m.loc}</b><small>Huánuco 2.000/1.880</small></div></div>
+      <p class="note">p contra mezcla: parte de las mezclas al azar de sus propias cuerdas que lo igualan; bloques: sumas estatal y local frente a 2.000 y 1.880.</p>`;
     const mx = matrixFor(rec);
-    if (mx) h += `<p class="attk">Ataques superados: <b>${mx.ataques_superados} de ${mx.ataques_total}</b>. Punto débil: ${esc(mx.punto_debil)}. <a href="/validacion#matriz">Ver la matriz ↗</a></p>`;
+    if (mx) h += `<p class="attk">Ataques superados: <b>${mx.ataques_superados} de ${mx.ataques_total}</b> (pruebas de robustez de la matriz). Punto débil: ${esc(mx.punto_debil)}. <a href="/validacion#matriz">Ver la matriz ↗</a></p>`;
     const ok = m.cats.filter((c) => c.coincide).length;
-    h += `<details class="vit" open><summary>Grupos del modelo · ${ok} de 6 coinciden</summary><table class="cats">` + m.cats.map((c) => `<tr>
+    h += `<details class="vit" open><summary>Grupos cercanos: ${ok} de 6</summary><table class="cats">` + m.cats.map((c) => `<tr>
       <td class="mk ${c.coincide ? "y" : "n"}">${c.coincide ? "✔" : "✘"}<span class="sr">${c.coincide ? "coincide" : "no coincide"}</span></td>
       <td><span class="sw" style="background:${ROLE_COLORS[c.grupo_modelo]}"></span>G${c.grupo_modelo} · ${esc(c.categoria.split(" (")[0])}<br><i>${esc(c.bloque)} · color ${esc(c.color_dominante)}</i></td>
       <td class="n">${c.suma}<br><i>${fmt(c.proporcion * 100, 1)} % · mod. ${fmt(c.proporcion_modelo * 100, 1)} %</i></td></tr>`).join("") +
-      `</table><p class="note">Coincide si la proporción del grupo queda a ±5 puntos de la del modelo.</p></details>`;
+      `</table><p class="note">Un grupo es cercano si su proporción queda a 5 puntos porcentuales o menos de la del grupo del modelo.</p></details>`;
     h += `<details class="vit"><summary>Proporciones</summary>${propChart(rec)}</details>`;
   } else if (rec.st) h += `<p class="c-verdict">${esc(verdict(rec))}</p>`;
   h += `<details class="vit"><summary>Cuerpo físico</summary>${physical(rec, A)}</details>`;
@@ -251,7 +254,7 @@ function renderList() {
   });
   $("#records").innerHTML = items.slice(0, 200).map((r) => `<li><button type="button" data-k="${esc(r.k)}">
       <span class="nm">${esc(r.k === "QU1001" ? "Huánuco 1549" : nameOf(r))}</span><span class="sc">${r.m ? fmt(r.m.score, 2) : ""}</span>
-      <i>${FINAL[r.kh || ""] ? "candidato condicional · " : ""}${esc(r.prov || (r.k === "QU1001" ? "pieza de referencia" : "sin procedencia"))}</i></button></li>`).join("")
+      <i>${FINAL[r.kh || ""] ? "candidato condicional · " : CURIOSIDAD[r.kh || ""] ? "curiosidad de color · " : ""}${esc(r.prov || (r.k === "QU1001" ? "pieza de referencia" : "sin procedencia"))}</i></button></li>`).join("")
     + (items.length > 200 ? `<li class="empty">${items.length - 200} más: escribe para buscar.</li>` : "") + (!items.length ? `<li class="empty">Sin resultados.</li>` : "");
 }
 
@@ -260,7 +263,7 @@ const TOUR: { v: Vista; i?: number; k?: string; compare?: boolean; t: string; p:
   { v: "sala", i: 0, t: "La pieza de referencia", p: "El quipu de Huánuco, leído en 1549 y reconstruido hoy. Buscamos su firma en todo el corpus." },
   { v: "sala", i: 1, t: "KH0494 · Incahuasi", p: "El candidato más firme: supera 2.000 mezclas al azar y se parece más a Huánuco que a sus variantes." },
   { v: "quipu", k: "KH0494", t: "Cada cuerda, como fue registrada", p: "Largo, nudos y torsión salen de los datos. Arrastra para girarlo: las cuerdas siguen el giro. Toca una para leerla." },
-  { v: "quipu", k: "KH0008", compare: true, t: "Con Huánuco debajo", p: "KH0008 se parece por el color de sus grupos, no por sus sumas." },
+  { v: "quipu", k: "KH0480", compare: true, t: "Con Huánuco debajo", p: "KH0480, de Pachacamac, resiste la mezcla de grupos enteros; comparte el número de inventario VA42607 con otras tres fichas: no son evidencias independientes." },
   { v: "cosmos", t: "Todo el corpus", p: "Cada punto es un quipu, unido a su procedencia; los enlaces rojos llegan a Huánuco, más cortos cuanto más se parece. El patrón aparece en muchos." },
   { v: "cosmos", t: "Lo que no afirmamos", p: "Ninguno resiste todas las pruebas. Parecido no es traducción.", link: ["/validacion", "Ver las pruebas"] },
 ];
@@ -288,7 +291,7 @@ function legendHtml() {
   if (S.view === "cosmos") return `<p><i class="dot" style="background:#e0577a"></i>Huánuco 1549</p><p><i class="dot" style="background:#d9b36c"></i>Candidato condicional</p><p><i class="dot" style="background:#d8d3cb"></i>Supera sus mezclas</p><p><i class="dot" style="background:#7d7870"></i>Evaluado · <i class="dot" style="background:#4a4641"></i>Sin evaluar</p><p><i class="dot" style="border:1px solid #8f8a83"></i>Procedencia</p><p class="note">Enlaces rojos: a Huánuco, más cortos cuanto más se parece. Rueda para acercar, arrastra para mover; toca un nodo para abrirlo.</p>`;
   if (S.view === "quipu") return `<p><b>?</b> Cuerda sin valor (no es cero)</p><p><i class="dot" style="background:#e9e2d3"></i>Algodón · <i class="dot" style="background:#7a5a3c"></i>Camélido</p>
     <p class="note">Largo, nudos, torsión, fibra y puntas son datos; el abanico, la curva y el movimiento son convenciones.</p>`;
-  return `<p class="note">Las piezas de esta sala son la de referencia, los cuatro candidatos condicionales y los demás registros que superan a sus mezclas.</p>`;
+  return `<p class="note">Las piezas de esta sala son la de referencia, los cinco candidatos condicionales, una curiosidad de color (KH0008) y los demás registros que superan a sus mezclas.</p>`;
 }
 
 // ---------------------------------------------------------------- vistas

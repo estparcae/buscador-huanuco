@@ -29,7 +29,7 @@ const SRGB = THREE.SRGBColorSpace;
 const ROLE_COLORS: Record<number, string> = { 1: "#c0392b", 2: "#d68910", 3: "#1f77b4", 4: "#17a589", 6: "#8e44ad", 7: "#2e4053" };
 const ROLE_ORDER = [1, 2, 3, 4, 6, 7];
 // Veredicto del loop de investigación (FINDINGS.md F14, F18).
-const FINAL: Record<string, string> = { KH0494: "candidato condicional", KH0008: "candidato condicional (color)", KH0480: "candidato condicional", KH0131: "candidato condicional (pequeño)" };
+const FINAL: Record<string, string> = { KH0494: "candidato condicional", KH0480: "candidato condicional", KH0131: "candidato condicional (pequeño)", KH0408: "candidato condicional", KH0321: "candidato condicional", KH0008: "curiosidad de color" };
 const RM = matchMedia("(prefers-reduced-motion: reduce)");
 const L = 10; // largo de una colgante
 
@@ -924,9 +924,9 @@ function setMode(m: Modo) {
 const TOUR: { k: string; mode: Modo; t: string; p: string; link?: [string, string] }[] = [
   { k: "QU1001", mode: "stack", t: "El modelo", p: "QU1001: la reconstrucción del quipu de Huánuco de 1549. Dos bloques: servicios estatales (800 + 700) + 500 = 2.000 y locales (800 + 580) + 500 = 1.880. Cada banda de color es un grupo del modelo; los marcadores numerados abren su artículo." },
   { k: "KH0494", mode: "stack", t: "KH0494 · Incahuasi", p: "El candidato más robusto: supera a sus mezclas y a casi todos los modelos falsos. Debajo, Huánuco para comparar. La franja inferior muestra cada cuerda de la ventana con su color y su valor; «?» es un vacío, nunca un cero. Con el foco en el visor, las flechas recorren las cuerdas." },
-  { k: "KH0008", mode: "side", t: "KH0008", p: "Lado a lado con Huánuco, con la cámara compartida. También supera a sus mezclas, pero lo que lo distingue es el color de los grupos, no las sumas. Sin el color fino deja de superar a sus mezclas." },
+  { k: "KH0008", mode: "side", t: "KH0008 · curiosidad de color", p: "Lado a lado con Huánuco, con la cámara compartida. Supera a sus mezclas, pero lo que lo distingue es el color de los grupos, no las sumas: sin el color fino deja de superarlas. Quedó fuera del top 5 tras la revisión arqueológica: no tiene procedencia y sus grupos no vienen del espaciado." },
   { k: "KH0480", mode: "side", t: "KH0480 · Pachacamac", p: "Resiste el color grueso y la mezcla por grupos; su especificidad queda en el límite. Es parte de un objeto compuesto del museo de Berlín. Los marcadores G6 y G7 explican sus cierres." },
-  { k: "KH0494", mode: "stack", t: "¿Es casualidad?", p: "Hay más coincidencias que en las mezclas al azar (9 frente a 3,8). Pero 20 modelos falsos con las mismas sumas en otro orden dan un exceso parecido: la regularidad es de los quipus en general.", link: ["/validacion", "Ver mezclas y modelos falsos"] },
+  { k: "KH0494", mode: "stack", t: "¿Es casualidad?", p: "Hay más coincidencias que en las mezclas al azar (9 frente a 4,3). Pero 20 modelos falsos con las mismas sumas en otro orden dan un exceso parecido: la regularidad es de los quipus en general.", link: ["/validacion", "Ver mezclas y modelos falsos"] },
   { k: "KH0494", mode: "stack", t: "Ocho ataques", p: "Cada candidato con su punto débil: ninguno resiste los ocho ataques. Por eso los presentamos como candidatos condicionales, no como un top 5 cerrado. La ficha de cada candidato resume sus ataques.", link: ["/validacion#matriz", "Ver la matriz de ataques"] },
   { k: "KH0494", mode: "side", t: "Lo que no afirmamos", p: "Una coincidencia es una estructura compatible, no una traducción. Lo poco que parece propio de Huánuco depende de colores que no están en el testimonio de 1549. Prueba la vista esquemática para leer los nudos sin el 3D.", link: ["/validacion", "Leer la validación completa"] },
 ];

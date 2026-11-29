@@ -4,8 +4,9 @@
 
 **Pregunta principal: nivel 2** (los cinco quipus del corpus Open Quipu que mejor representan el género del modelo de Huánuco de 1549), **con respaldo de nivel 3** (pruebas de que los parecidos no son casualidad).
 
-- **Candidatos condicionales**, por robustez: KH0494 (Incahuasi), KH0008 (sin procedencia), KH0480 (Pachacamac), KH0131 (Ica) y KH0408 (cerca de Callango). Cada uno con su punto débil; ninguno resiste todas las pruebas.
-- **Respuesta en una frase:** en el corpus hay estructura numérica que no se explica por azar (9 coincidencias frente a 3,8 en mezclas, p 0,004), pero no es propia de Huánuco (12.º de 21 frente a modelos falsos), y la prueba preregistrada no cumplió sus criterios.
+- **Candidatos condicionales**, por robustez: KH0494 (Incahuasi), KH0480 (Pachacamac), KH0131 (Ica), KH0408 (cerca de Callango) y KH0321 (sin procedencia). Cada uno con su punto débil; ninguno resiste todos los ataques. La procedencia es la atribuida por el museo: el corpus no documenta el contexto de excavación.
+- **KH0008 queda como curiosidad de color**, fuera del top 5, por decisión posterior a la revisión arqueológica: no tiene procedencia (posible mercado de antigüedades), sus grupos no vienen del espaciado (21 de sus 32 primeras cuerdas tienen espaciado 0), sus cuerdas superiores repiten sumas al estilo de una contabilidad jerárquica, y lo sostiene solo el color. Entra el 6.º por robustez, KH0321 (`results/fichas/comparacion_5_6.md`).
+- **Respuesta en una frase:** en el corpus hay estructura numérica que no se explica por azar (9 coincidencias frente a 4,3 en mezclas, p 0,008, contando solo las mezclas que se pueden puntuar), pero no es propia de Huánuco (12.º de 21 frente a modelos falsos), y la prueba preregistrada no cumplió sus criterios.
 - **Dónde verlo:** la plataforma (`frontend/` + `backend/`, abajo), la exposición en `/exposicion` (recorrido de 3 minutos en `/exposicion?ruta=pitch`), el análisis en `analysis/` y `docs/ANALISIS.md`, y las fichas de cada candidato en `results/fichas/`.
 
 ## Visor original
@@ -77,8 +78,12 @@ cd analysis && python3 run.py --data data/open-quipu --reps 500   # firma v2, ~2
 - **Unidad:** cada ficha KH. Se toman las colgantes de nivel 1 con sus subsidiarias.
 - **Exclusiones:** cuerdas no colgantes (T, TPA, M, K, PA, X, A–F) y grupo 0.
 - **Valores:** un valor vacío nunca cuenta como cero.
-- **Sensibilidad «sin nudos = 0»:** la organización respondió que una cuerda sin nudos vale 0, mientras las bases piden no contarla como cero. Corrimos la misma regla con las dos lecturas (`python3 analysis/run.py … --sin-nudos-cero --out …`): como vacío se evalúan 103 registros (9 frente a 3,8, p 0,004); como cero, 294 (15 frente a 10,6, p 0,086). Los cinco candidatos superan sus mezclas en las dos. Detalle en `results/sensibilidad_sin_nudos_cero.md`.
+- **Sensibilidad «sin nudos = 0»:** la organización respondió que una cuerda sin nudos vale 0, mientras las bases piden no contarla como cero. Corrimos la misma regla con las dos lecturas (`python3 analysis/run.py … --sin-nudos-cero --out …`): como vacío se evalúan 103 registros (9 frente a 3,8, p 0,004); como cero, 294 (15 frente a 10,6, p 0,086), con las mezclas no evaluables contadas como en `run.py`. Los cinco candidatos superan sus mezclas en las dos. Detalle en `results/sensibilidad_sin_nudos_cero.md`.
 - **Cobertura** (584 registros KH en 600 quipus): la firma v2 evalúa 103 (277 quedan fuera por tener menos de 6 grupos y 204 por vacíos); la v3 preregistrada, 242 (fuera: 277 + 65); la v3.1, 328 (fuera: 217 + 39, es decir, 256). Cifras de `results/top.md` y `plataforma/datos/validacion_v3*.json`.
+- **Conteo por umbral corregido:** `run.py` contaba como «no alcanza» las mezclas que no se pueden puntuar (el 35 % en los registros evaluables), lo que inflaba el exceso. Contando solo las mezclas evaluables: con el umbral del 5.º puesto, 9 frente a 4,3 (p 0,008; antes 3,8 y p 0,004); con 0,60, 40 frente a 30,7 (p 0,005; antes 25,8 y p 0,002). El exceso se mantiene, más chico. Detalle en `results/umbral_condicionado.md` (`analysis/explore/umbral_condicionado.py`).
+- **Procedencia:** es la atribuida por cada museo; el corpus no documenta el contexto de excavación, y en colecciones como la de Berlín muchas fichas vienen de compra o donación. 225 fichas no tienen procedencia; 19 son de Huaquerones, un sitio con saqueo documentado. KH0480 es uno de cuatro registros consecutivos (KH0479–KH0482, UR243–246) del mismo museo y procedencia, posiblemente del mismo hallazgo: no son evidencias independientes.
+- **Fichas repetidas:** no hay dos registros con la misma secuencia de valores (con 10 o más valores). Las parejas que parecen gemelas (QU0294 y QU0295, QU0402 y QU0579) son fichas sin ningún valor registrado: no se evalúan y no afectan el ranking.
+- **Registrador:** los cinco candidatos son registros de Urton (UR; KH0131 también tiene registro de Ascher). Los registradores usan vocabularios de color distintos, y la parte de color de la firma no se normaliza por registrador.
 - **Redistribución:** el corpus crudo no se sube al repo (bases §8): `public/quipus.json`, `plataforma/datos/quipus_medium.json`, `quipus_visor.json` y `analysis/viewer/data.json` se generan con los scripts y están en `.gitignore`. La demo desplegada está detrás de IAP.
 
 ### Uso de herramientas de IA
@@ -100,7 +105,7 @@ MIT (ver `LICENSE`).
 
 `plataforma/explorador.html` + módulos en `plataforma/assets/museo/` (three.js 0.170 desde jsDelivr, sin bundler):
 
-- `sala.js`: la entrada. Una pared con nichos iluminados: QU1001, los 4 candidatos condicionales y los demás registros con p < 0,05; al final, la puerta a «Todo el corpus».
+- `sala.js`: la entrada. Una pared con nichos iluminados: QU1001, los 5 candidatos condicionales, KH0008 (curiosidad de color) y los demás registros con p < 0,05; al final, la puerta a «Todo el corpus».
 - `cosmos.js`: todo el corpus como constelación (distancia a Huánuco = 1 − puntaje, sector = procedencia, altura = cuerdas).
 - `quipu3d.js`: la reconstrucción física, al modo de las fotos de museo (pieza tendida sobre negro, principal sinuosa, colgantes en abanico). Cada cuerda es un tubo de dos cabos con brillo anisótropo por cabo, segundo lóbulo tipo Kajiya-Kay (fórmula de Scthe/WebFX, MIT) y surco entre cabos.
 - `fisica.js`: cuerdas con Verlet y restricciones de distancia en la CPU; el desplazamiento va a una textura que lee el vertex shader. El puntero aparta las cuerdas y el viento las mece.

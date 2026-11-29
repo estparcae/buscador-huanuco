@@ -4,6 +4,9 @@
 # Uso (desde Cloud Shell, en la raíz del repo, rama feat/plataforma):
 #   PROJECT_ID=mi-proyecto REGION=us-central1 ALLOWED="user:ana@gmail.com,user:otra@gmail.com" bash deploy/deploy-app.sh
 # Para abrirla al público después del 30-nov:  PUBLICO=1 bash deploy/deploy-app.sh
+# ⚠️  NO uses PUBLICO=1 mientras /api/medium/{clave} y /api/registros/{clave} sirvan las cuerdas del corpus:
+#     sin IAP, cualquiera podría descargar el corpus crudo pieza por pieza, y las bases prohíben redistribuirlo
+#     (§8; causal de descalificación en §15). Antes de abrirla, cierra o limita esas dos rutas.
 set -euo pipefail
 : "${PROJECT_ID:?Falta PROJECT_ID}"
 REGION="${REGION:-us-central1}"
@@ -32,6 +35,7 @@ fi
 cp deploy/app.Dockerfile Dockerfile
 trap 'rm -f Dockerfile' EXIT
 if [ "${PUBLICO:-0}" = "1" ]; then
+  echo "⚠️  PUBLICO=1: /api/medium y /api/registros quedan sin IAP y sirven el corpus crudo (bases §8). Ctrl-C en 10 s para cancelar." >&2; sleep 10
   gcloud run deploy "$SERVICE" --source . --region "$REGION" --port 8080 \
     --allow-unauthenticated --no-iap --memory 512Mi --max-instances 3
   echo "Publicado sin restricción."

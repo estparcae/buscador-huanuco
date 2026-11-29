@@ -2,7 +2,7 @@
 // Orden: la pieza de referencia (QU1001), los candidatos condicionales, los otros registros que superan a sus
 // mezclas y, al final, la puerta a «Todo el corpus». Se recorre por un riel (rueda, arrastre, flechas o swipe).
 import * as THREE from "three";
-import { S, U, getFull, $, esc, FINAL, isValid, nameOf, hash, req, RM } from "./estado";
+import { S, U, getFull, $, esc, FINAL, ORDEN_FINAL, isValid, nameOf, hash, req, RM } from "./estado";
 import { buildQuipu } from "./quipu3d";
 import { createRope } from "./fisica";
 import type { Quipu, Registro, Resumen, Rope } from "./tipos";
@@ -41,7 +41,7 @@ function coneTex() {
 export function salaPieces(): Resumen[] {
   const D = S.DATA.records;
   const model = D.find((r) => r.k === "QU1001")!;
-  const fin = ["KH0494", "KH0008", "KH0480", "KH0131"].map((k) => D.find((r) => r.kh === k)).filter((r): r is Resumen => !!r);
+  const fin = ORDEN_FINAL.map((k) => D.find((r) => r.kh === k)).filter((r): r is Resumen => !!r);
   const rest = D.filter((r) => isValid(r) && !FINAL[r.kh || ""]).sort((a, b) => b.m!.score - a.m!.score);
   return [model, ...fin, ...rest];
 }

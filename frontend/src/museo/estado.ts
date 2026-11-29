@@ -16,8 +16,11 @@ export const SRGB = THREE.SRGBColorSpace;
 
 export const ROLE_COLORS: Record<number, string> = { 1: "#c0392b", 2: "#d68910", 3: "#1f77b4", 4: "#17a589", 6: "#8e44ad", 7: "#5d7a99" };
 export const ROLE_ORDER = [1, 2, 3, 4, 6, 7];
-// Veredicto del loop de investigación (FINDINGS.md F14, F18).
-export const FINAL: Record<string, string> = { KH0494: "candidato condicional", KH0008: "candidato condicional (color)", KH0480: "candidato condicional", KH0131: "candidato condicional (pequeño)" };
+// Candidatos condicionales, en orden de robustez (FINDINGS.md F14, F18). KH0008 salió del top 5: sus grupos no vienen
+// del espaciado, no tiene procedencia y solo lo sostiene el color; queda como curiosidad de color. Entra KH0321 (6.º).
+export const ORDEN_FINAL = ["KH0494", "KH0480", "KH0131", "KH0408", "KH0321"];
+export const FINAL: Record<string, string> = { KH0494: "candidato condicional", KH0480: "candidato condicional", KH0131: "candidato condicional (pequeño)", KH0408: "candidato condicional (exploratorio)", KH0321: "candidato condicional (6.º, entra por KH0008)" };
+export const CURIOSIDAD: Record<string, string> = { KH0008: "curiosidad de color" };
 export const FIBER: Record<string, string> = { A: "alpaca", L: "llama", CN: "algodón", W: "lana de oveja", V: "fibra vegetal", CL: "camélido (llama o alpaca)", CC: "algodón y camélido", CW: "algodón y lana", H: "cabello humano", AH: "pelo animal" };
 export const TERM: Record<string, string> = { B: "rota", C: "cortada", R: "deshilachada", K: "anudada", D: "doblada", TT: "con canutito" };
 export const BEGIN: Record<string, string> = { B: "rota", D: "doblada", K: "anudada", NB: "atado de aguja", WB: "barra de madera", T: "torcida", TL: "borla", R: "deshilachada" };

@@ -191,3 +191,8 @@ body.cajon-on .cartela { opacity: 0; pointer-events: none; }
 .info-pop p.note { display: block; }
 /* Cajón: empieza debajo del encabezado, así su ✕ no queda bajo el botón del menú */
 .cajon { padding-top: 84px; }
+
+/* Revisión: el botón «← Sala» no tapa el cajón en móvil; la cartela se lee aunque una cuerda pase por detrás */
+@media (max-width: 760px) { body.cajon-on #back { display: none; } }
+.cartela::before { content: ""; position: absolute; inset: -28px -36px -24px -36px; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at 30% 60%, rgba(8, 7, 6, .82) 0%, rgba(8, 7, 6, .62) 45%, rgba(8, 7, 6, 0) 75%); }

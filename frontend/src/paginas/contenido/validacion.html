@@ -19,7 +19,7 @@
   <section class="blk" id="respuesta" aria-labelledby="h-resp">
     <h2 id="h-resp"><span class="num">1</span>Respuesta corta</h2>
     <ol class="respuesta">
-      <li><span><b>Hay estructura más allá del azar.</b> Con el umbral del 5.º puesto, el corpus da <span data-k="t5_reales">…</span> coincidencias; sus mezclas dan <span data-k="t5_media">…</span> de media (p <span data-k="t5_p">…</span>, <span data-k="reps">…</span> mezclas).</span></li>
+      <li><span><b>Hay estructura más allá del azar.</b> Con el umbral del 5.º puesto, el corpus da <span data-k="t5_reales">…</span> coincidencias; sus mezclas dan <span data-k="t5_media">…</span> de media (p <span data-k="t5_p">…</span>, <span data-k="reps">…</span> mezclas). Contando solo las mezclas que se pueden puntuar, 9 frente a 4,3 (p 0,008): el exceso se mantiene, más chico.</span></li>
       <li><span><b>No es propia de Huánuco.</b> <span data-k="n_ctrl">…</span> modelos falsos, con las mismas sumas en otro orden, dan un exceso parecido: Huánuco queda <span data-k="h_puesto">…</span> de <span data-k="n_ctrl1">…</span>.</span></li>
       <li><span><b>Cuatro familias de métodos independientes no coinciden en ningún khipu.</b> Ninguno queda en el top 10 de al menos 3 de las 4; <span data-k="dos_fam">…</span>.</span></li>
     </ol>
@@ -50,6 +50,7 @@
       <h3>Umbrales fijos</h3>
       <div class="tbl"><table id="tb-umbrales"></table></div>
       <p class="cap">p = (1 + mezclas con un conteo igual o mayor que el real) / (1 + mezclas). Con <span data-k="reps2">…</span> mezclas, el p más bajo posible es <span data-k="pmin">…</span>.</p>
+      <p class="cap"><b>Corrección.</b> Esta tabla cuenta como «no alcanza» las mezclas que no se pueden puntuar (el 35 % en los registros evaluables), y eso infla el exceso. Contando solo las mezclas evaluables (misma regla que el p por registro): umbral del 5.º puesto, 9 frente a 4,3 (p 0,008); 0,55, 75 frente a 62,2 (p 0,0002); 0,60, 40 frente a 30,7 (p 0,005); 0,65, 12 frente a 7,7 (p 0,044); 0,70, 1 frente a 1,4 (p 0,88). Detalle en <code>results/umbral_condicionado.md</code>. El control negativo usa la misma convención para Huánuco y para los modelos falsos, así que el puesto 12.º de 21 no cambia.</p>
     </div>
   </section>
 
@@ -57,7 +58,8 @@
   <section class="blk" id="matriz" aria-labelledby="h-mat">
     <h2 id="h-mat"><span class="num">3</span>Matriz de ataques</h2>
     <div class="prose">
-      <p>Tomamos los <span data-k="m_n">…</span> candidatos de v2 y a cada uno le aplicamos <span data-k="m_t">…</span> pruebas que podrían tumbarlo. <b data-k="m_res">…</b> Cada fila dice su punto débil.</p>
+      <p>Tomamos los <span data-k="m_n">…</span> candidatos de v2 y a cada uno le aplicamos <span data-k="m_t">…</span> ataques que podrían tumbarlo. <b data-k="m_res">…</b> Cada fila dice su punto débil.</p>
+      <p><b>Top 5 condicional, después de la revisión arqueológica:</b> KH0494, KH0480, KH0131, KH0408 y KH0321. <b>KH0008 queda como curiosidad de color</b>: no tiene procedencia (posible mercado de antigüedades), sus grupos no vienen del espaciado, sus cuerdas superiores repiten sumas al estilo de una contabilidad jerárquica y lo sostiene solo el color. Entra el 6.º por robustez, KH0321, que supera 4 de 8 ataques y no es específico de Huánuco.</p>
     </div>
     <ul class="ataques" id="lista-ataques"></ul>
     <div class="card">

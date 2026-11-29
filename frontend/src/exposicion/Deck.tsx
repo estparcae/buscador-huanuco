@@ -101,6 +101,14 @@ export default function Deck({ laminas, alternar }: { laminas: Lamina[]; alterna
       else if (k === "f" || k === "F") { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }
     }, { signal });
     addEventListener("hashchange", () => setI(desdeHash(laminas.length)), { signal });
+    // deslizar en pantallas táctiles: izquierda avanza, derecha retrocede
+    let x0: number | null = null, y0 = 0;
+    addEventListener("touchstart", (e) => { x0 = e.touches[0]!.clientX; y0 = e.touches[0]!.clientY; }, { signal, passive: true });
+    addEventListener("touchend", (e) => {
+      if (x0 == null) return;
+      const dx = e.changedTouches[0]!.clientX - x0, dy = e.changedTouches[0]!.clientY - y0; x0 = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) setI((n) => Math.max(0, Math.min(laminas.length - 1, n + (dx < 0 ? 1 : -1))));
+    }, { signal, passive: true });
     addEventListener("mousemove", () => { setCursor(true); clearTimeout(t); t = setTimeout(() => setCursor(false), 1500); }, { signal });
     return () => { ctrl.abort(); clearTimeout(t); };
   }, [laminas.length]);
@@ -131,6 +139,7 @@ export default function Deck({ laminas, alternar }: { laminas: Lamina[]; alterna
         })}
         {alternar && <a className="alternar" href={alternar.href}>{alternar.texto}</a>}
       </nav>
+      {i === 0 && <p className="pista-tactil" aria-hidden="true">Toca o desliza para avanzar →</p>}
       <div id="prog" style={{ width: `${((i + 1) / laminas.length) * 100}%` }} />
       <section id="notas" hidden={!notas} aria-label="Notas del orador">
         <div className="in"><h3>Notas · lámina {i + 1}</h3><div>{actual.notas}</div></div>

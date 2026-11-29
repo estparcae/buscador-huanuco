@@ -5,12 +5,12 @@ import { esc, porId, parseCSV, traer } from "./comun";
 type Etiquetas = Record<string, { list: string[]; w: number }>;
 
 const NOTAS: Record<string, string> = {
-  KH0494: "Excavado en Incahuasi, «khipu pile» del Sector C; Horizonte Tardío por contexto. Incahuasi cuenta bienes de almacén, no turnos de trabajo. Único de su lote que valida.",
-  KH0008: "Sin procedencia en el corpus. Lo distingue de sus mezclas el color, no las sumas.",
-  KH0480: "Parte del objeto de Berlín VA 42607 (con KH0479, KH0481 y KH0482), fechado 1450–1550 por el museo: cuenta como un candidato.",
-  KH0131: "Solo 11 colgantes.",
-  KH0408: "Tiene nueve hermanos de Callango; solo él es evaluable.",
-  KH0321: "No es de Santa (corregido en el loop).",
+  KH0494: "Excavado en Incahuasi, «khipu pile» del Sector C; Horizonte Tardío por contexto. Incahuasi es un archivo de almacenes: contexto estatal, pero no una visita de servicios. Su grupo 7 es una sola cuerda. Único de su lote que valida.",
+  KH0008: "Curiosidad de color, fuera del top 5 tras la revisión arqueológica: sin procedencia (puede venir del mercado de antigüedades), sus grupos no salen del espaciado registrado y lo distingue de sus mezclas el color, no las sumas.",
+  KH0480: "Comparte el número de inventario VA42607 con KH0479, KH0481 y KH0482 (las letras A–D las asignó el registrador): probablemente un mismo objeto o lote, no son evidencias independientes. Procedencia atribuida por el museo.",
+  KH0131: "Solo 11 colgantes, con valores de 1 a 6 en la ventana: casi cualquier proporción encaja.",
+  KH0408: "Tiene nueve hermanos de Callango; solo él es evaluable. Todas sus cuerdas son del mismo color.",
+  KH0321: "Entra al top 5 en lugar de KH0008. No es de Santa (corregido en el loop). 123 de 179 modelos falsos lo igualan.",
   KH0507: "Específico sin color, pero no resiste la corrección por comparaciones múltiples.",
   KH0583: "El registrador anota que los nudos no se leen en decimal: su puntaje no es interpretable.",
   KH0250: "Solo en los dos métodos cuerda a cuerda; no pasa sus mezclas ni los modelos permutados.",

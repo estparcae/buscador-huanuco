@@ -149,3 +149,10 @@ html.modo-expo, html.modo-expo body { overflow: hidden; height: 100%; background
 
 /* enlace entre el recorrido del pitch y la versión completa */
 .deck .capitulos .alternar { font: 600 13px var(--f-body); color: var(--bg); background: var(--cochinilla); border-radius: 999px; padding: 6px 12px; text-decoration: none; margin-left: 4px; }
+
+/* pista para pantallas táctiles en la primera lámina */
+.deck .pista-tactil { display: none; position: fixed; left: 0; right: 0; bottom: 22px; z-index: 6; text-align: center; margin: 0;
+  font: 500 14px var(--f-body); color: var(--tenue); animation: pista 2.4s ease-in-out infinite; pointer-events: none; }
+@media (pointer: coarse) { .deck .pista-tactil { display: block; } }
+@keyframes pista { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .deck .pista-tactil { animation: none; } }

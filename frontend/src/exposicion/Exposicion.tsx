@@ -7,6 +7,7 @@ import { bestHuanucoTrial, HuanucoDistribution, HuanucoLayoutCards, HuanucoPairi
 import { coincidencias, cuerdasCrudas, referencia } from "../huanuco/datos";
 import { compareQuipus } from "../comparador/patternMatcher";
 import type { Coincidencia } from "../huanuco/tipos";
+import "./hallazgos.css";
 
 // La exposición del proyecto: el deck de la presentación (narrativa y resultados de la validación) unido a
 // las láminas del método (contado con KH0408) y enriquecido con datos vivos: el reparto de Huánuco,
@@ -17,14 +18,29 @@ const pct = new Intl.NumberFormat("es", { style: "percent", minimumFractionDigit
 const miles = new Intl.NumberFormat("es-ES", { useGrouping: "always" } as unknown as Intl.NumberFormatOptions);
 const serie = ["#78c7a8", "#81b5ee", "#e79d86", "#c4a3ed", "#e3cb78", "#82c8d4"];
 
-// Pruebas superadas por robustez (docs/loop/robustez_iter3.md) y punto débil (loop/FINDINGS.md).
-const CANDIDATOS: [kh: string, lugar: string, pruebas: number, debil: string][] = [
-  ["KH0494", "Incahuasi", 6, "Sin color deja de ser específico."],
-  ["KH0008", "sin procedencia", 5, "Sin color ya no supera a sus mezclas."],
-  ["KH0480", "Pachacamac", 4, "Especificidad en el límite (0,050)."],
-  ["KH0131", "Ica", 4, "Especificidad en el límite; grupos finales de una cuerda."],
-  ["KH0408", "cerca de Callango", 4, "51 de 179 modelos falsos lo igualan."],
+// Top 5 condicional, después de la revisión arqueológica: KH0008 sale (curiosidad de color) y entra KH0321 (6.º por robustez).
+// Grupos cercanos (de 6, ±5 puntos) en results/fichas; ataques superados (de 8) en plataforma/datos/matriz_robustez.json.
+const CANDIDATOS: [kh: string, lugar: string, grupos: number, ataques: number, debil: string][] = [
+  ["KH0494", "Incahuasi (archivo de almacenes)", 4, 6, "Su grupo 7 es una sola cuerda (250). Su sitio, Incahuasi, es un archivo de almacenes: contexto estatal, no una visita de servicios."],
+  ["KH0480", "Pachacamac (atribuida)", 4, 6, "Comparte el número de inventario VA42607 con KH0479, KH0481 y KH0482: probablemente un mismo objeto; no son evidencias independientes."],
+  ["KH0131", "Ica (atribuida)", 2, 6, "11 cuerdas; en la ventana, valores de 1 a 6: casi cualquier proporción encaja."],
+  ["KH0408", "cerca de Callango (atribuida)", 5, 6, "Todas sus cuerdas son de un solo color: el color no aporta."],
+  ["KH0321", "sin procedencia registrada", 3, 4, "123 de 179 modelos falsos lo igualan; el orden de sus grupos no aporta."],
 ];
+
+/** Render 3D de una pieza (frontend/public/img/piezas). Si la imagen no existe, no deja un hueco roto. */
+const Pieza = ({ kh, chica = false, pie = true }: { kh: string; chica?: boolean; pie?: boolean }) => (
+  <figure className={`pieza-3d${chica ? " chica" : ""}`}>
+    <img src={`/img/piezas/${kh.toLowerCase()}.jpg`} alt={`Reconstrucción 3D de ${kh}`}
+         onError={(e) => { (e.currentTarget.parentElement as HTMLElement).style.display = "none"; }} />
+    {pie && <figcaption>{kh}</figcaption>}
+  </figure>
+);
+const Franja = () => (
+  <div className="franja" aria-label="Los cinco candidatos, reconstruidos">
+    {CANDIDATOS.map(([kh]) => <Pieza key={kh} kh={kh} />)}
+  </div>
+);
 
 /** Escala los componentes de las páginas (pensados para ~1000 px) al escenario de 1920. */
 const Fig = ({ z = 1.6, children, ancho }: { z?: number; children: ReactNode; ancho?: number }) =>
@@ -110,13 +126,22 @@ export default function Exposicion() {
       notas: <>En 1549, en la visita de Juan de Mori y Hernando Alonso Malpartida, se anotaron los servicios que los chupaychu de Huánuco daban al Inca. Alejo Rojas lo reconstruyó como la ficha QU1001: veintiséis colgantes y dos subsidiarias en siete grupos; servicios estatales, dos mil; locales, mil ochocientos ochenta. No es simétrica, y las bases piden no forzar los datos. Plata, oro y sal son elecciones del autor, el espaciado es ilustrativo y los colores también, porque el testimonio no registra colores.</>,
     },
     {
+      id: "reconstruccion", capitulo: "El modelo", clase: "reconstruccion",
+      cuerpo: <>
+        <p className="titulo">La ficha, reconstruida cuerda por cuerda.</p>
+        <Pieza kh="QU1001" pie={false} />
+        <p className="dato chico">Largos, nudos, torsión y colores salen de la ficha; la curva, el abanico, el grosor y la luz son convenciones del visor.</p>
+      </>,
+      notas: <>Así se ve la ficha QU1001 en nuestra sala 3D. Todo lo que es dato (cuántas cuerdas, sus valores en nudos, sus colores) sale de la ficha; la forma en que cuelgan, el grosor y la luz son decisiones visuales nuestras. Recordar que QU1001 es una reconstrucción moderna, no un quipu arqueológico. <span className="cue">Plataforma: /sala/QU1001.</span></>,
+    },
+    {
       id: "reparto-modelo", capitulo: "El modelo",
       cuerpo: <>
         <p className="titulo">Dos bloques, seis grupos que se pueden comparar.</p>
         <Fig z={1.75} ancho={900}><HuanucoShareChart reference={ref} labelledBy="l-reparto-modelo" /></Fig>
         <p className="dato chico">Total de los seis grupos: <b><Cuenta v={totalModelo} /></b>. El grupo 5 registra otros servicios y queda fuera de la suma.</p>
       </>,
-      notas: <>Lo que buscamos no son las cantidades, que cambian de un pueblo a otro, sino el reparto: cuánto aporta cada grupo al total. Grupos 1, 2 y 6 son servicios estatales; 3, 4 y 7, locales. El grupo 5, «otros servicios», queda fuera. Esa huella de seis porcentajes es la que comparamos con cada quipu.</>,
+      notas: <>Partimos de una premisa del reto: lo que se conserva de un quipu a otro del mismo género no son las cantidades sino el reparto, es decir, cuánto aporta cada grupo al total. En la lectura del autor del modelo, los grupos 1, 2 y 6 son servicios estatales y los 3, 4 y 7, locales (todos son servicios al Inca; la división es suya). El grupo 5, «otros servicios», queda fuera. Esa huella de seis porcentajes es la que comparamos con cada quipu.</>,
     },
     {
       id: "vacios", capitulo: "Los datos",
@@ -130,7 +155,7 @@ export default function Exposicion() {
         </div>
         <p className="dato chico">Las bases piden no contar una cuerda sin nudos como cero; la organización respondió que vale cero. Probamos las dos lecturas: como vacío se evalúan 103 registros; como cero, 294. Los cinco candidatos superan sus mezclas en las dos.</p>
       </>,
-      notas: <>La auditoría del corpus Medium: de casi cincuenta y tres mil cuerdas, un tercio no tiene valor que sumar, casi siempre porque no tiene nudos, y mil trescientas no tienen color. Las bases piden no contar esas cuerdas como cero, y así está el resultado oficial: un grupo con una cuerda sin valor no se evalúa. La organización respondió después que sin nudos es cero. Corrimos las dos lecturas con la misma regla. Como vacío: 103 registros evaluados, nueve coincidencias frente a 3,8 de las mezclas, p 0,004, y Huánuco duodécimo entre veintiún modelos. Como cero: 294 registros, quince frente a 10,6, p 0,086, y Huánuco primero entre los veintiuno. Los cinco candidatos superan sus propias mezclas en las dos lecturas, y en la segunda sube al primer puesto KH0246, de Leymebamba. <span className="cue">Detalle: results/sensibilidad_sin_nudos_cero.md.</span></>,
+      notas: <>La auditoría del corpus Medium: de casi cincuenta y tres mil cuerdas, un tercio no tiene valor que sumar, casi siempre porque no tiene nudos, y mil trescientas no tienen color. Las bases piden no contar esas cuerdas como cero, y así está el resultado oficial: un grupo con una cuerda sin valor no se evalúa. La organización respondió después que sin nudos es cero. Corrimos las dos lecturas con la misma regla. Como vacío: 103 registros evaluados, nueve coincidencias frente a 4,3 de las mezclas, p 0,008, y Huánuco duodécimo entre veintiún modelos. Como cero: 294 registros, quince frente a 10,6, p 0,086, y Huánuco primero entre los veintiuno. Los cinco candidatos superan sus propias mezclas en las dos lecturas, y en la segunda sube al primer puesto KH0246, de Leymebamba. <span className="cue">Detalle: results/sensibilidad_sin_nudos_cero.md.</span></>,
     },
     {
       id: "disposiciones", capitulo: "El método",
@@ -209,25 +234,27 @@ export default function Exposicion() {
           <div><b><Cuenta v={288} delay={500} /></b><span>universos de parámetros</span></div>
           <div><b><Cuenta v={5} delay={600} /></b><span>criterios escritos antes de correr</span></div>
         </div>
-        <p className="dato chico">Y el orden de los grupos completos: los cuatro finalistas superan también la mezcla de grupos enteros.</p>
+        <p className="dato chico">Y el orden de los grupos completos: cuatro de los cinco candidatos superan también la mezcla de grupos enteros.</p>
       </>,
-      notas: <>Fijamos antes de mirar qué contaría como parecido. La organización respondió que el orden de los grupos es el más determinante, y eso también lo probamos: reordenamos los grupos completos de cada ficha; con dos mil mezclas los cuatro finalistas la superan (KH0008 p 0,0045, KH0480 0,011, KH0131 0,013 y KH0494 0,046, al límite). Cada coincidencia pasó por controles que podían tumbarla: mezclas de las cuerdas dentro de cada ficha; ciento setenta y nueve modelos falsos con las mismas sumas en otro orden; trescientos Huánucos dañados plantados en quipus reales; doscientos ochenta y ocho universos de parámetros; y cinco criterios de éxito escritos antes de correr la versión 3. <span className="cue">Si preguntan por clustering:</span> no agrupamos porque la literatura reciente muestra que el agrupamiento junta los quipus por tamaño (un reanálisis de 650 quipus: el tamaño explica entre el 42 y el 70 % de la variación). Comparamos contra el modelo con una regla fija y la probamos contra mezclas del mismo tamaño.</>,
+      notas: <>Fijamos antes de mirar qué contaría como parecido. La organización respondió que el orden de los grupos es el más determinante, y eso también lo probamos: reordenamos los grupos completos de cada ficha; la superan KH0480 (p 0,011), KH0131 (0,013), KH0408 (0,016) y KH0494 (0,046, al límite); KH0321 no (0,186), y KH0008, que quedó como curiosidad, la superaba (0,0045). Cada coincidencia pasó por controles que podían tumbarla: mezclas de las cuerdas dentro de cada ficha; ciento setenta y nueve modelos falsos con las mismas sumas en otro orden; trescientos Huánucos dañados plantados en quipus reales; doscientos ochenta y ocho universos de parámetros; y cinco criterios de éxito escritos antes de correr la versión 3. <span className="cue">Si preguntan por clustering:</span> no agrupamos porque la literatura reciente muestra que el agrupamiento junta los quipus por tamaño (un reanálisis de 650 quipus: el tamaño explica entre el 42 y el 70 % de la variación). Comparamos contra el modelo con una regla fija y la probamos contra mezclas del mismo tamaño.</>,
     },
     {
-      id: "si-hay", capitulo: "La evidencia", clase: "acento",
+      id: "si-hay", capitulo: "La evidencia", clase: "acento con-franja",
       cuerpo: <>
-        <p className="grande"><Cuenta v={9} /> frente a <Cuenta v={3.8} dec={1} delay={300} /></p>
+        <p className="grande"><Cuenta v={9} /> frente a <Cuenta v={4.3} dec={1} delay={300} /></p>
         <p className="bajo">Hay estructura que no es azar.</p>
-        <p className="dato">Coincidencias en el corpus frente a la media de sus mezclas · p 0,004.</p>
+        <p className="dato">Coincidencias en el corpus frente a la media de sus mezclas · p 0,008.</p>
+        <Franja />
       </>,
-      notas: <>Con el umbral del quinto puesto, el corpus da nueve coincidencias; sus mezclas, 3,8 de media, p 0,004; con un umbral fijo de 0,60, cuarenta frente a 25,8. <span className="cue">Si preguntan:</span> con la corrección posterior (v3.1), el 29,6 % de los registros queda por encima del percentil 95 de doscientos quipus sintéticos, donde se esperaría un cinco por ciento. <span className="cue">Anexo B si preguntan por el histograma.</span> <span className="cue">Si preguntan por la sensibilidad:</span> con «sin nudos = 0» entran 294 registros; el exceso baja a 15 frente a 10,6 (p 0,086), pero la señal pasa a ser propia de Huánuco: queda 1.º de 21 frente a los modelos falsos. Los cinco candidatos superan sus mezclas en las dos lecturas.</>,
+      notas: <>Con el umbral del quinto puesto, el corpus da nueve coincidencias; sus mezclas, 4,3 de media contando solo las mezclas que se pueden puntuar, p 0,008; con un umbral fijo de 0,60, cuarenta frente a 30,7 (p 0,005). <span className="cue">Corrección declarada:</span> antes contábamos como «no alcanza» las mezclas que no se pueden puntuar y dábamos 3,8 y 25,8; la revisión técnica lo detectó y lo corregimos. <span className="cue">Si preguntan:</span> con la corrección posterior (v3.1), el 29,6 % de los registros queda por encima del percentil 95 de doscientos quipus sintéticos, donde se esperaría un cinco por ciento. <span className="cue">Anexo B si preguntan por el histograma.</span> <span className="cue">Si preguntan por la sensibilidad:</span> con «sin nudos = 0» entran 294 registros; el exceso baja a 15 frente a 10,6 (p 0,086), pero la señal pasa a ser propia de Huánuco: queda 1.º de 21 frente a los modelos falsos. Los cinco candidatos superan sus mezclas en las dos lecturas.</>,
     },
     {
-      id: "no-hay", capitulo: "La evidencia",
+      id: "no-hay", capitulo: "La evidencia", clase: "con-franja",
       cuerpo: <>
         <p className="grande xl"><Cuenta v={12} />.º de 21</p>
         <p className="bajo">Huánuco, frente a 20 modelos falsos.</p>
         <p className="dato">Las mismas sumas en otro orden dan un exceso parecido. Y los quipus administrativos conocidos no puntúan más que el resto (p 0,60).</p>
+        <Franja />
       </>,
       notas: <>Pero no es propio de Huánuco. Veinte modelos falsos dan un exceso parecido: Huánuco queda duodécimo de veintiuno. Y el control positivo falla: los quipus administrativos conocidos, de Puruchuco, Incahuasi y Santa, no puntúan más que el resto, p 0,60.</>,
     },
@@ -251,22 +278,23 @@ export default function Exposicion() {
           </ul>
         </div>
       </>,
-      notas: <>Las seis coincidencias altas del corpus Medium, cada una con su color; la línea discontinua es Huánuco. A la derecha, cuántos de los seis grupos quedan a cinco puntos o menos del modelo. Ninguna calca a Huánuco: se parecen en algunos grupos y se apartan en otros. <span className="cue">Página /coincidencias para verlas una a una.</span></>,
+      notas: <>Las seis coincidencias altas del corpus Medium por reparto de grupos (no es el top 5: el top 5 se ordena por robustez frente a los ataques, y KH0008, que aparece aquí, quedó como curiosidad de color), cada una con su color; la línea discontinua es Huánuco. A la derecha, cuántos de los seis grupos quedan a cinco puntos o menos del modelo. Ninguna calca a Huánuco: se parecen en algunos grupos y se apartan en otros. <span className="cue">Página /coincidencias para verlas una a una.</span></>,
     },
     {
-      id: "candidatos", capitulo: "Los candidatos",
+      id: "candidatos", capitulo: "Los candidatos", clase: "cand-hallazgos",
       cuerpo: <>
         <p className="titulo">Candidatos, con su punto débil.</p>
         <div className="piezas-deck">
-          {CANDIDATOS.map(([kh, lugar, pruebas, debil]) => (
+          {CANDIDATOS.map(([kh, lugar, grupos, ataques, debil]) => (
             <figure key={kh}>
               <img src={`/img/piezas/${kh.toLowerCase()}.jpg`} alt={`Reconstrucción 3D de ${kh}`} />
-              <figcaption>{kh}<i>{lugar}</i><span className="pr">{pruebas} de 6 pruebas</span><span className="db">{debil}</span></figcaption>
+              <figcaption>{kh}<i>{lugar}</i><span className="pr">Grupos cercanos {grupos} de 6 · ataques {ataques} de 8</span><span className="db">{debil}</span></figcaption>
             </figure>
           ))}
         </div>
+        <div className="curiosidad"><Pieza kh="KH0008" chica pie={false} /><p><b>KH0008 · curiosidad de color.</b> Salió del top 5 tras la revisión arqueológica: sin procedencia y sostenido solo por el color.</p></div>
       </>,
-      notas: <><span className="cue">Plataforma (opcional, 20 s): /sala/KH0494, «Saber más» y «Comparar con Huánuco».</span> KH0494, excavado en Incahuasi y el único de su lote que valida: supera dos mil mezclas y casi todos los modelos falsos, pero sin color deja de ser específico. KH0008: específico, pero sin color ya no supera a sus mezclas. KH0480 y KH0131 resisten el color grueso, pero su especificidad queda en el límite. KH0408 es quinto: en el desempate con KH0321, 51 de 179 modelos falsos lo igualan, frente a 123. <span className="cue">Si preguntan:</span> con la corrección posterior (v3.1) suben KH0246 y KH0104, pero muchos modelos falsos puntúan igual. <span className="cue">Si preguntan por las 12 categorías del protocolo:</span> comparamos bloques y grupos. Bajamos al nivel de categorías como exploración: solo 45 de 103 fichas alcanzan y en los candidatos los cortes casi no coinciden con cambios de color (en la ficha, 5 de 6). Confirmarlo exige un estudio nuevo, preregistrado, con datos no vistos. <span className="cue">Si preguntan por qué otros equipos tienen otros candidatos:</span> midieron otras cosas (el orden de los grupos, valores sueltos); ningún método encuentra una coincidencia que sobreviva a todas las pruebas.</>,
+      notas: <><span className="cue">Plataforma (opcional, 20 s): /sala/KH0494, «Saber más» y «Comparar con Huánuco».</span> Cinco candidatos condicionales, cada uno con su punto débil. KH0494, excavado en Incahuasi: supera dos mil mezclas y casi todos los modelos falsos, pero sin color deja de ser específico; su grupo 7 es una sola cuerda, e Incahuasi es un archivo de almacenes: contexto estatal, no una visita de servicios. KH0480, de Pachacamac (procedencia atribuida por el museo): es una de cuatro fichas con el mismo número de inventario, KH0479 a KH0482, así que no cuenta como evidencia independiente; leído al revés no supera sus mezclas. KH0131: once cuerdas con valores de 1 a 6; casi cualquier proporción encaja y la ventana deja fuera tres cuerdas grandes. KH0408: todas sus cuerdas son del mismo color, así que el color no aporta; 51 de 179 modelos falsos lo igualan. KH0321, que entra sexto: supera sus mezclas, pero 123 de 179 modelos falsos lo igualan y el orden de sus grupos no aporta. <span className="cue">Si preguntan por KH0008:</span> estaba entre los cinco; lo sacamos después de la revisión arqueológica porque no tiene procedencia (puede venir del mercado de antigüedades), sus grupos no salen del espaciado registrado, cuerdas superiores repiten sumas como en una contabilidad jerárquica y lo sostiene solo el color. Lo dejamos como curiosidad de color. <span className="cue">Si preguntan:</span> con la corrección posterior (v3.1) suben KH0246 y KH0104, pero muchos modelos falsos puntúan igual. <span className="cue">Si preguntan por las 12 categorías del protocolo:</span> comparamos bloques y grupos. Bajamos al nivel de categorías como exploración: solo 45 de 103 fichas alcanzan y en los candidatos los cortes casi no coinciden con cambios de color (en la ficha, 5 de 6). Confirmarlo exige un estudio nuevo, preregistrado, con datos no vistos. <span className="cue">Si preguntan por qué otros equipos tienen otros candidatos:</span> midieron otras cosas (el orden de los grupos, valores sueltos); ningún método encuentra una coincidencia que sobreviva a todas las pruebas.</>,
     },
     {
       id: "cuerda-a-cuerda", capitulo: "Los candidatos",
@@ -342,11 +370,11 @@ export default function Exposicion() {
       cuerpo: <>
         <h2>Azar y modelos falsos.</h2>
         <div className="par">
-          <img src="/img/validacion-histograma.jpg" alt="Histograma: las mezclas dan 3,8 coincidencias de media; el corpus real, 9." />
+          <img src="/img/validacion-histograma.jpg" alt="Histograma: las mezclas dan 3,8 coincidencias de media con el conteo anterior (4,3 con el corregido); el corpus real, 9." />
           <img src="/img/validacion-modelos-falsos.jpg" alt="Exceso de coincidencias de 20 modelos falsos y de Huánuco, que queda 12.º de 21." />
         </div>
       </>,
-      notas: <>Si preguntan por el azar: 500 mezclas dentro de cada ficha; en 1 de 500 se llegó a 9 o más, p 0,004. Pero 20 modelos falsos dan un exceso parecido y Huánuco queda 12.º de 21.</>,
+      notas: <>Si preguntan por el azar: 500 mezclas dentro de cada ficha; con el conteo corregido, p 0,008 (el histograma es del conteo anterior, 3,8 de media). Pero 20 modelos falsos dan un exceso parecido y Huánuco queda 12.º de 21.</>,
     },
   ];
 

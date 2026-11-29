@@ -98,9 +98,9 @@ function MatchRadar({ selectedId, onSelect }: { selectedId: string | null; onSel
                 <span className="match-radar-key">
                   <span className="match-radar-swatch" style={{ "--series-color": color } as CSSProperties} aria-hidden="true" />
                   <strong>{kh}</strong>
-                  <span className="match-radar-count">{matchedGroups} de {grupos.length}</span>
+                  <span className="match-radar-count">{matchedGroups} de {grupos.length} grupos cercanos</span>
                 </span>
-                <small>{robustnessRank}.º en robustez · {provenance || "Procedencia sin registrar"}</small>
+                <small>{robustnessRank}.º en robustez · {provenance || "sin procedencia"}</small>
               </button>
             </li>
           ))}
@@ -193,7 +193,7 @@ export default function Coincidencias({ onExplore }: { onExplore: (quipuId: stri
       <header className="diagram-header">
         <div>
           <h2 id="matches-title">Coincidencias encontradas</h2>
-          <p className="note">Seis quipus del corpus Medium · ordenados por grupos cercanos a Huánuco</p>
+          <p className="note">Seis quipus del corpus (edición Medium de Open Quipu) · ordenados por grupos cercanos a Huánuco. KH0008 queda fuera de los cinco candidatos, como curiosidad de color: se parece por el color de sus grupos, no por sus sumas.</p>
         </div>
       </header>
       <p className="huanuco-intro huanuco-wide-intro">

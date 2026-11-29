@@ -162,7 +162,7 @@ function matriz(D: Datos) {
   setK("m_res", all ? `${all} superan los ${tot}.` : `Ninguno supera los ${tot}: el mejor pasa ${best} de ${tot} (${C.filter((c: J) => c.ataques_superados === best).map((c: J) => c.kh).join(", ")}).`);
   $("#lista-ataques").innerHTML = ATAQUES.map(([, l, d]) => `<li><b>${l}</b>: ✔ si ${d}.</li>`).join("");
   const head = `<thead><tr><th>Registro</th><th>Procedencia</th>${ATAQUES.map(([, l]) => `<th class="c">${l}</th>`).join("")}<th class="c">Superados</th><th>Punto débil</th></tr></thead>`;
-  const body = C.map((c: J) => `<tr><td>${khLink(c.kh)}<div class="note">${esc(c.alias)}</div></td><td>${esc(c.nota || c.procedencia || "—")}</td>` +
+  const body = C.map((c: J) => `<tr><td>${khLink(c.kh)}<div class="note">${esc(c.alias)}</div></td><td>${esc(c.nota || c.procedencia || "—")}${c.kh === "KH0008" ? '<div class="note">curiosidad de color: fuera del top 5</div>' : ""}</td>` +
     ATAQUES.map(([k, l, , f]) => { const ok = c.ataques[k]; return `<td class="mk ${ok ? "si" : "no"}" title="${l}: ${f(c)}"><span class="s" aria-label="${ok ? "supera" : "no supera"}">${ok ? "✔" : "✘"}</span><span class="vv">${f(c)}</span></td>`; }).join("") +
     `<td class="n c"><b>${c.ataques_superados}</b> / ${c.ataques_total}</td><td class="pd">${esc(c.punto_debil)}</td></tr>`).join("");
   $("#tb-matriz").innerHTML = head + "<tbody>" + body + "</tbody>";

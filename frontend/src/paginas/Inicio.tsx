@@ -5,11 +5,12 @@ import DiagramaQU1001 from "../componentes/DiagramaQU1001";
 import { api, type Resumen } from "../api";
 import "../estilos/inicio.css";
 
-const FOTOS = ["kh0494", "qu1001", "kh0008", "kh0480", "kh0131", "kh0408"];
+const FOTOS = ["kh0494", "qu1001", "kh0321", "kh0480", "kh0131", "kh0408"];
 const PROF = [1.2, 0.6, 1, 0.8, 0.5, 1.1];
 const NOTA: Record<string, string> = {
-  QU1001: "Pieza de referencia — reconstrucción moderna", KH0494: "el candidato más firme", KH0008: "se parece por el color",
-  KH0480: "resiste el color grueso", KH0131: "pequeño, 11 colgantes",
+  QU1001: "Pieza de referencia — reconstrucción moderna", KH0494: "el candidato más firme",
+  KH0480: "resiste la mezcla de grupos enteros", KH0131: "pequeño, 11 colgantes", KH0408: "el método, paso a paso",
+  KH0321: "el 6.º, entra en lugar de KH0008",
 };
 const RUTAS: [string, string, string][] = [
   ["/sala", "Sala de quipus", "Las piezas en 3D, cuerda por cuerda"],
@@ -29,7 +30,7 @@ export default function Inicio() {
   const [piezas, setPiezas] = useState<Resumen[]>([]);
   useEffect(() => {
     document.title = "Buscador de Huánuco";
-    api.sala().then((s) => setPiezas(s.slice(0, 5))).catch(() => setPiezas([]));
+    api.sala().then((s) => setPiezas(s.slice(0, 6))).catch(() => setPiezas([]));
   }, []);
   const mover = (e: React.PointerEvent) => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !hero.current) return;
@@ -67,7 +68,7 @@ export default function Inicio() {
         </div></section>
 
         <section className="blk"><div className="wrap">
-          <div className="blk-head"><div><h2>Las piezas</h2><p>La de referencia y los cuatro candidatos condicionales, reconstruidos desde sus datos.</p></div>
+          <div className="blk-head"><div><h2>Las piezas</h2><p>La de referencia y los cinco candidatos condicionales, reconstruidos desde sus datos. KH0008, que se parece solo por el color, quedó como curiosidad.</p></div>
             <Link className="pill" to="/sala">Recorrer la sala <span aria-hidden="true">↗</span></Link></div>
           <div className="piezas">
             {piezas.map((r) => {
@@ -96,7 +97,7 @@ export default function Inicio() {
           <div className="blk-head"><div><h2>Recorrer el trabajo</h2></div></div>
           <ol className="rutas">
             {RUTAS.map(([href, t, s], i) => {
-              const inner = <><i>0{i + 1}</i><div><strong>{t}</strong><span>{s}</span></div><em>↗</em></>;
+              const inner = <><i>{String(i + 1).padStart(2, "0")}</i><div><strong>{t}</strong><span>{s}</span></div><em>↗</em></>;
               return <li key={href}><Link to={href}>{inner}</Link></li>;
             })}
           </ol>

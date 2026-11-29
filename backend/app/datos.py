@@ -23,14 +23,18 @@ ARCHIVOS_PUBLICOS = {
 }
 MEDIUM = DIR_DATOS / "quipus_medium.json"  # cuerdas crudas de la edición Medium (scripts/export_cords.py)
 
-# Veredicto del loop de investigación (loop/FINDINGS.md F14, F18): el mismo que muestra la plataforma.
+# Top 5 condicional por robustez (loop/FINDINGS.md F14, F18), revisado después de la revisión arqueológica:
+# KH0008 sale del top 5 y queda como curiosidad de color (sin procedencia, grupos que no vienen del espaciado,
+# lo sostiene solo el color); entra el 6.º, KH0321 (results/fichas/comparacion_5_6.md).
 FINALISTAS = {
     "KH0494": "candidato condicional",
-    "KH0008": "candidato condicional (color)",
     "KH0480": "candidato condicional",
     "KH0131": "candidato condicional (pequeño)",
+    "KH0408": "candidato condicional",
+    "KH0321": "candidato condicional",
+    "KH0008": "curiosidad de color",
 }
-ORDEN_FINALISTAS = ["KH0494", "KH0008", "KH0480", "KH0131"]
+ORDEN_FINALISTAS = ["KH0494", "KH0480", "KH0131", "KH0408", "KH0321", "KH0008"]
 FILTROS = ("validados", "evaluados", "todos")
 
 
@@ -92,7 +96,7 @@ class Corpus:
         return out
 
     def sala(self) -> list[dict]:
-        """Orden de la sala: la pieza de referencia, los candidatos condicionales y los demás con p < 0,05."""
+        """Orden de la sala: la pieza de referencia, los cinco candidatos condicionales, la curiosidad de color y los demás con p < 0,05."""
         por_kh = {s["kh"]: s for s in self.resumenes if s["kh"]}
         ref = next(s for s in self.resumenes if s["k"] == "QU1001")
         fin = [por_kh[k] for k in ORDEN_FINALISTAS if k in por_kh]

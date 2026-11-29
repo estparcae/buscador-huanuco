@@ -90,6 +90,10 @@ def main():
     excluded = [k for k in raw[: raw.index(ranked[args.top]) + 1] if p.get(k, 1.0) >= 0.05]
 
     # 4. Coincidencias reales vs mezcladas (por umbral)
+    #    Ojo: aquí una mezcla no evaluable cuenta como «no alcanza», lo que baja la media de las mezclas e infla
+    #    el exceso. El conteo condicionado a las mezclas evaluables (misma regla que el p por registro) está en
+    #    explore/umbral_condicionado.py → results/umbral_condicionado.md. Se deja así para no cambiar las salidas
+    #    oficiales ya publicadas.
     thresholds = [0.55, 0.6, 0.65, 0.7]
     validation = {"reps": args.reps, "min_mezclas_evaluables": MIN_EVAL_REPS, "umbral": {}, "registros_evaluados": len(evaluable),
                   "registros_total": len(records), "no_evaluados": defaultdict(int)}
