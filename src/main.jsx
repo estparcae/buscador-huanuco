@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import QuipuReconstruction from "./QuipuReconstruction.jsx";
 import "./styles.css";
 import HuanucoReference from "./HuanucoReference.jsx";
+import Coincidencias from "./Coincidencias.jsx";
 
 function CordOverview({ count, viewport, onNavigate }) {
   const { width, scrollWidth, left } = viewport;
@@ -101,6 +102,17 @@ function Viewer({ quipus, reconstructions, reference, profiles }) {
   );
   const cordCount = reconstructing ? reconstructedCords.length : cords?.length;
 
+  function exploreMatch(quipuId, khId) {
+    const recordIndex = reconstructions[quipuId]?.findIndex((item) => item.khId === khId) ?? -1;
+    setQuery("");
+    setSelectedId(quipuId);
+    setShowReconstruction(recordIndex >= 0);
+    if (recordIndex >= 0) {
+      setSelectedRecords((current) => ({ ...current, [quipuId]: recordIndex }));
+    }
+    setView("corpus");
+  }
+
   return (
     <>
       <header className="masthead">
@@ -110,6 +122,9 @@ function Viewer({ quipus, reconstructions, reference, profiles }) {
         <button type="button" aria-pressed={view === "model"} onClick={() => setView("model")}>
           Modelo de Huánuco
         </button>
+        <button type="button" aria-pressed={view === "matches"} onClick={() => setView("matches")}>
+          Coincidencias encontradas
+        </button>
         <button type="button" aria-pressed={view === "corpus"} onClick={() => setView("corpus")}>
           Explorar quipus
         </button>
@@ -117,6 +132,10 @@ function Viewer({ quipus, reconstructions, reference, profiles }) {
       {view === "model" ? (
         <main className="viewer-model">
           <HuanucoReference reference={reference} />
+        </main>
+      ) : view === "matches" ? (
+        <main className="viewer-model">
+          <Coincidencias onExplore={exploreMatch} />
         </main>
       ) : (
         <main className="layout" aria-label="Explorar quipus">

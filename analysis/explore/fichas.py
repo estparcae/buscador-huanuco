@@ -13,14 +13,16 @@ results/fichas/<KH>.md con:
   - una «Lectura» de 3 líneas que no sobreafirma, con el punto débil de loop/FINDINGS.md.
 Además results/fichas/QU1001.md (el modelo, misma forma) y results/fichas/comparacion_5_6.md
 (5.º KH0408 frente a 6.º KH0321 del ranking por robustez, loop/robustez_iter3.md).
+Exporta las mismas coincidencias a src/coincidencias.json para el visor.
 
 Las cifras de los ataques (p, p_esp, z) se citan de loop/robustez_iter3.md y FINDINGS F14, F18,
 F20 y F21; las ventanas, sumas y proporciones se calculan aquí con el corpus.
 
-Uso (desde la raíz del repo): python3 explore/fichas.py --data <corpus open-quipu/quipus>
+Uso (desde la raíz del repo): python3 analysis/explore/fichas.py --data <corpus open-quipu/quipus>
 Solo librería estándar.
 """
 import argparse
+import json
 import os
 import re
 import sys
@@ -483,9 +485,23 @@ def main():
     full_kh = {r["kh"]: r for r in full.values()}
     os.makedirs(OUT, exist_ok=True)
     bests = {}
+    coincidencias = []
     for kh in CANDIDATES:
         md, best, info = sheet(kh, by_kh[kh], full_kh[kh])
         bests[kh] = best
+        coincidencias.append({
+            "kh": kh,
+            "quipu_id": by_kh[kh]["quipu_id"],
+            "provenance": by_kh[kh]["provenance"],
+            "puntaje": round(best["score"], 3),
+            "grupos": [
+                {key: row[key] for key in (
+                    "grupo_modelo", "cuerdas", "suma", "proporcion",
+                    "proporcion_modelo", "coincide",
+                )}
+                for row in signature.categories(best)
+            ],
+        })
         with open(os.path.join(OUT, f"{kh}.md"), "w", encoding="utf-8") as f:
             f.write(md)
         print(f"{kh}: puntaje {best['score']:.3f} {best['layout']}, coinciden {n_matches(best)}/6, "
@@ -494,6 +510,9 @@ def main():
         f.write(model_sheet())
     with open(os.path.join(OUT, "comparacion_5_6.md"), "w", encoding="utf-8") as f:
         f.write(comparison(bests, by_kh))
+    with open(os.path.join(os.path.dirname(ROOT), "src", "coincidencias.json"), "w", encoding="utf-8") as f:
+        json.dump(coincidencias, f, ensure_ascii=False, indent=2)
+        f.write("\n")
     print(f"escrito en {os.path.relpath(OUT, ROOT)} en {time.time() - t0:.1f} s")
 
 

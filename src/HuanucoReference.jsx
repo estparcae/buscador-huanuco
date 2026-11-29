@@ -35,7 +35,7 @@ export default function HuanucoReference({ reference }) {
         </div>
       </header>
 
-      <p className="huanuco-intro">
+      <p className="huanuco-intro huanuco-wide-intro">
         Esta reconstrucción muestra cómo se organizaban los servicios prestados al Inca en Huánuco.
         La usamos como referencia para encontrar quipus con un reparto parecido, aunque sus cantidades sean distintas.
       </p>
