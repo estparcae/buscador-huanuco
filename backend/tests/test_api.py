@@ -69,3 +69,15 @@ def test_catalogo_y_matriz(cliente):
 def test_gzip(cliente):
     r = cliente.get("/api/registros?filtro=todos", headers={"Accept-Encoding": "gzip"})
     assert r.status_code == 200
+
+
+def test_datos_publicos(cliente, tmp_path, monkeypatch):
+    monkeypatch.setattr(datos, "DIR_DATOS", tmp_path)
+    (tmp_path / "consenso.json").write_text('{"ok": 1}', encoding="utf-8")
+    (tmp_path / "ranking_v2.csv").write_text("kh,puesto\nKH0494,1\n", encoding="utf-8")
+    assert cliente.get("/api/datos/consenso.json").json() == {"ok": 1}
+    r = cliente.get("/api/datos/ranking_v2.csv")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/csv")
+    assert cliente.get("/api/datos/quipus_visor.json").status_code == 404
+    assert cliente.get("/api/datos/..%2Fsecreto").status_code == 404
+    assert cliente.get("/api/datos/validacion_v3.json").status_code == 404  # en la lista, pero falta el archivo

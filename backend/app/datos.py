@@ -12,7 +12,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
-DATOS_POR_DEFECTO = RAIZ / "plataforma" / "datos" / "quipus_visor.json"
+DIR_DATOS = Path(os.environ.get("QUIPU_DIR_DATOS") or RAIZ / "plataforma" / "datos")
+DATOS_POR_DEFECTO = DIR_DATOS / "quipus_visor.json"
+ARCHIVOS_PUBLICOS = {
+    "validacion_v2.json", "validacion_v3.json", "validacion_v31.json", "validacion_loren.json",
+    "matriz_robustez.json", "correlaciones_metodos.json", "consenso.json",
+    "ranking_v2.csv", "ranking_v3.csv", "ranking_v31.csv", "ranking_loren.csv",
+}
 
 # Veredicto del loop de investigación (loop/FINDINGS.md F14, F18): el mismo que muestra la plataforma.
 FINALISTAS = {

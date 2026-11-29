@@ -131,7 +131,7 @@ function renderDrawer(rec, A) {
       <div><small>p contra mezcla</small><b>${m.p == null ? "—" : fmt(m.p)}</b><small>${rec.k === "QU1001" ? "modelo" : m.p == null ? "sin prueba" : m.p < 0.05 ? "supera" : "lo alcanzan"}</small></div>
       <div><small>Bloques</small><b>${m.est}/${m.loc}</b><small>Huánuco 2000/1880</small></div></div>`;
     const mx = matrixFor(rec);
-    if (mx) h += `<p class="attk">Ataques superados: <b>${mx.ataques_superados} de ${mx.ataques_total}</b>. Punto débil: ${esc(mx.punto_debil)}. <a href="/p/validacion.html#matriz">Ver la matriz ↗</a></p>`;
+    if (mx) h += `<p class="attk">Ataques superados: <b>${mx.ataques_superados} de ${mx.ataques_total}</b>. Punto débil: ${esc(mx.punto_debil)}. <a href="/validacion#matriz">Ver la matriz ↗</a></p>`;
     const ok = m.cats.filter((c) => c.coincide).length;
     h += `<details class="vit" open><summary>Grupos del modelo · ${ok} de 6 coinciden</summary><table class="cats">` + m.cats.map((c) => `<tr>
       <td class="mk ${c.coincide ? "y" : "n"}">${c.coincide ? "✔" : "✘"}<span class="sr">${c.coincide ? "coincide" : "no coincide"}</span></td>
@@ -145,7 +145,7 @@ function renderDrawer(rec, A) {
     <dt>Lugar</dt><dd>${esc(rec.prov || "sin dato en el corpus")}</dd><dt>Custodia</dt><dd>${esc(rec.mus || "sin dato")}</dd>
     <dt>Registro</dt><dd>${esc(rec.qu)}${rec.alias ? " · " + esc(rec.alias) : ""} · ${esc(who)}</dd>
     <dt>Comunidad</dt><dd>Sin dato. Las etiquetas de Local Contexts las asigna la comunidad; este espacio queda reservado.</dd></dl></details>`;
-  h += `<p class="note"><a href="/p/validacion.html">¿Puede ser casualidad? ↗</a> · <a href="/p/explorador-clasico.html#${esc(nameOf(rec))}">Vista clásica ↗</a></p>`;
+  h += `<p class="note"><a href="/validacion">¿Puede ser casualidad? ↗</a> · <a href="/clasico#${esc(nameOf(rec))}">Vista clásica ↗</a></p>`;
   $("#cajon").innerHTML = h;
   $("#cajon-x").onclick = closeDrawer;
 }
@@ -213,7 +213,7 @@ const TOUR = [
   { v: "quipu", k: "KH0494", t: "Cada cuerda, como fue registrada", p: "Largo, nudos y torsión salen de los datos. Pasa el cursor: las cuerdas se mueven. Toca una para leerla." },
   { v: "quipu", k: "KH0008", compare: true, t: "Con Huánuco debajo", p: "KH0008 se parece por el color de sus grupos, no por sus sumas." },
   { v: "cosmos", t: "Todo el corpus", p: "Cada punto es un quipu, unido a su procedencia; los enlaces rojos llegan a Huánuco, más cortos cuanto más se parece. El patrón aparece en muchos." },
-  { v: "cosmos", t: "Lo que no afirmamos", p: "Ninguno resiste todas las pruebas. Parecido no es traducción.", link: ["/p/validacion.html", "Ver las pruebas"] },
+  { v: "cosmos", t: "Lo que no afirmamos", p: "Ninguno resiste todas las pruebas. Parecido no es traducción.", link: ["/validacion", "Ver las pruebas"] },
 ];
 function showTour(i) {
   const box = $("#tour");

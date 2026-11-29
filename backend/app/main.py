@@ -7,6 +7,7 @@ Rutas:
   /api/registros/{clave}     un registro completo con sus cuerdas (clave = K, KH o QU)
   /api/sala                  las piezas de la sala, en orden
   /api/matriz                matriz de ataques de los candidatos
+  /api/datos/{archivo}       resultados de la validación (validacion_*.json, ranking_*.csv, consenso…)
   /p/...                     las páginas estáticas de la plataforma que aún no se portaron a React
   /...                       el frontend compilado (SPA: cualquier ruta sin archivo cae en index.html)
 """
@@ -60,6 +61,17 @@ def crear_app(cargar_corpus=corpus) -> FastAPI:
     @app.get("/api/sala")
     def sala():
         return cargar_corpus().sala()
+
+    @app.get("/api/datos/{archivo}")
+    def archivo_datos(archivo: str):
+        # Solo los resultados publicados junto a la plataforma; el corpus completo va por /api/registros.
+        if archivo not in datos.ARCHIVOS_PUBLICOS:
+            raise HTTPException(404, f"No hay un archivo {archivo!r}.")
+        f = datos.DIR_DATOS / archivo
+        if not f.is_file():
+            raise HTTPException(404, f"Falta {archivo!r}: corre el análisis.")
+        tipo = "text/csv; charset=utf-8" if archivo.endswith(".csv") else "application/json"
+        return FileResponse(f, media_type=tipo, headers={"Cache-Control": "public, max-age=3600"})
 
     @app.get("/api/matriz")
     def matriz():

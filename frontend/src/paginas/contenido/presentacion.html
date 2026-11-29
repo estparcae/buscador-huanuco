@@ -1,0 +1,138 @@
+<!-- Portado de plataforma/presentacion.html -->
+<a id="salir" href="/">← Salir</a>
+<div id="stage">
+
+<!-- 1 · emblema -->
+<section class="s portada m-cochinilla" aria-label="Buscador de Huánuco">
+  <svg class="tejido" role="img" aria-label="Emblema: la K de khipu, un cordón anudado a una cuerda colgante"><title>Buscador de Huánuco</title></svg>
+  <p class="marca-txt">Buscador de Huánuco</p>
+  <p class="pie">Binary Warmis · Hackatón Global del Quipu 2026</p>
+  <aside class="notes">Somos Binary Warmis. <span class="cue">(El emblema: la K de khipu. El palo es una cuerda colgante y el cordón se anuda a ella, como los nudos que guardan los números.)</span></aside>
+</section>
+
+<!-- 2 · pregunta -->
+<section class="s m-indigo" aria-label="La pregunta">
+  <p class="frase">¿Hay quipus del género de Huánuco?</p>
+  <p class="dato">En las 600 fichas del corpus oficial Open Quipu. Y si los hay: ¿es casualidad?</p>
+  <aside class="notes">Nuestra pregunta: ¿hay en el corpus oficial Open Quipu khipus del género del modelo de Huánuco de 1549, y podemos mostrar que no es casualidad? La respuesta corta: hay estructura que no es azar, pero no es propia de Huánuco.</aside>
+</section>
+
+<!-- 3 · el modelo -->
+<section class="s m-algodon" aria-label="El modelo QU1001">
+  <div id="modelo" class="svgm" role="img" aria-label="Dibujo de QU1001: 26 colgantes y 2 subsidiarias en 7 grupos, con sus nudos y valores."></div>
+  <div class="modelo-pie">
+    <p class="t">QU1001 · Huánuco, 1549</p>
+    <p class="sumas"><span class="est">Estatal (800 + 700) + 500 = 2.000</span><br>Local (800 + 580) + 500 = 1.880</p>
+  </div>
+  <p class="dato" style="margin-top:22px">Reconstrucción moderna de Alejo Rojas: espaciado ilustrativo; los colores son de la reconstrucción, el testimonio no los registra.</p>
+  <aside class="notes">En 1549, en la visita de Juan de Mori y Hernando Alonso Malpartida, se anotaron los servicios que los chupaychu de Huánuco daban al Inca. Alejo Rojas lo reconstruyó como la ficha QU1001: veintiséis colgantes y dos subsidiarias en siete grupos; servicios estatales, ochocientos más setecientos, más quinientos, dos mil; locales, ochocientos más quinientos ochenta, más quinientos, mil ochocientos ochenta. No es simétrica, y las bases piden no forzar los datos. Es una reconstrucción moderna: plata, oro y sal son elecciones del autor, el espaciado es ilustrativo y los colores también son elecciones de la reconstrucción, porque el testimonio no registra colores.</aside>
+</section>
+
+<!-- 4 · pruebas -->
+<section class="s m-negro" aria-label="Cómo lo pusimos a prueba">
+  <p class="frase media">Cada parecido, contra lo que podía tumbarlo.</p>
+  <div class="cifras">
+    <div><b>2.000</b><span>mezclas por candidato</span></div>
+    <div><b>179</b><span>modelos falsos</span></div>
+    <div><b>300</b><span>Huánucos plantados</span></div>
+    <div><b>288</b><span>universos de parámetros</span></div>
+    <div><b>5</b><span>criterios escritos antes de correr</span></div>
+  </div>
+  <aside class="notes">Fijamos antes de mirar qué contaría como parecido: dos bloques, la proporción de sus sumas, sus pares y cierres, y las relaciones de color, sin suponer que un color es un servicio. Un vacío no es un cero: un bloque incompleto no se evalúa o se trata como desconocido. Y solo usamos el corpus oficial y la ficha QU1001.<br><br>Cada coincidencia pasó por controles que podían tumbarla: mezclas de las cuerdas dentro de cada ficha; ciento setenta y nueve modelos falsos con las mismas sumas en otro orden; trescientos Huánucos dañados plantados en quipus reales; doscientos ochenta y ocho universos de parámetros; y cinco criterios de éxito escritos antes de correr la versión 3.</aside>
+</section>
+
+<!-- 5 · lo que sí hay -->
+<section class="s m-cochinilla" aria-label="Lo que sí hay">
+  <p class="grande">9 frente a 3,8</p>
+  <p class="bajo">Hay estructura que no es azar.</p>
+  <p class="dato">Coincidencias en el corpus frente a la media de sus mezclas · p 0,004. Con la v3.1, el 29,6 % de los registros supera a 200 quipus sintéticos, donde se esperaría un 5 %.</p>
+  <aside class="notes">Hay estructura más allá del azar. Con el umbral del quinto puesto, el corpus da nueve coincidencias; sus mezclas, 3,8 de media, p 0,004; con un umbral fijo de 0,60, cuarenta frente a 25,8. Con la versión 3.1, el 29,6 % de los registros queda por encima del percentil 95 de doscientos quipus sintéticos, cuando se esperaría un cinco por ciento.</aside>
+</section>
+
+<!-- 6 · lo que no hay -->
+<section class="s m-indigo" aria-label="Lo que no hay">
+  <p class="grande xl">12.º de 21</p>
+  <p class="bajo">Huánuco, frente a 20 modelos falsos.</p>
+  <p class="dato">Las mismas sumas en otro orden dan un exceso parecido. Y los quipus administrativos conocidos no puntúan más que el resto (p 0,60).</p>
+  <aside class="notes">Pero no es propio de Huánuco. Veinte modelos falsos dan un exceso parecido: Huánuco queda duodécimo de veintiuno. Y el control positivo falla: los quipus administrativos conocidos, de Puruchuco, Incahuasi y Santa, no puntúan ni validan más que el resto, p 0,60.</aside>
+</section>
+
+<!-- 7 · el mensaje -->
+<section class="s m-negro" aria-label="Estructura sí, Huánuco no">
+  <p class="frase media">Estructura, sí.<br>Propia de Huánuco, no.</p>
+  <aside class="notes">Esa es la conclusión en una frase: en el corpus hay estructura numérica que no se explica por azar, pero no es propia de Huánuco. Por eso no damos un ganador: damos candidatos condicionales.</aside>
+</section>
+
+<!-- 8 · candidatos -->
+<section class="s cand m-algodon" aria-label="Candidatos condicionales">
+  <p class="frase">Candidatos, con su punto débil.</p>
+  <div class="piezas-deck">
+    <figure><img src="/img/piezas/kh0494.jpg" alt="Reconstrucción 3D de KH0494"><figcaption>KH0494<i>Incahuasi</i></figcaption></figure>
+    <figure><img src="/img/piezas/kh0008.jpg" alt="Reconstrucción 3D de KH0008"><figcaption>KH0008<i>sin procedencia</i></figcaption></figure>
+    <figure><img src="/img/piezas/kh0480.jpg" alt="Reconstrucción 3D de KH0480"><figcaption>KH0480<i>Pachacamac</i></figcaption></figure>
+    <figure><img src="/img/piezas/kh0131.jpg" alt="Reconstrucción 3D de KH0131"><figcaption>KH0131<i>Ica</i></figcaption></figure>
+  </div>
+  <p class="nombres"><span class="v31">v3.1: KH0246 · KH0104</span></p>
+  <aside class="notes"><span class="cue">Plataforma (opcional, 20 s): explorador.html#KH0494, botón «Comparar con Huánuco».</span> Por eso damos candidatos, cada uno con su punto débil. KH0494, excavado en Incahuasi y el único de su lote que valida: supera dos mil mezclas y casi todos los modelos falsos, pero sin color deja de ser específico. KH0008: específico, pero sin color ya no supera a sus mezclas. KH0480, de Pachacamac, y KH0131, de un lote rotulado «Ica»: resisten el color grueso, pero su especificidad queda en el límite, 0,050. En la versión 3.1 suben KH0246, de Leymebamba, y KH0104: superan a sus mezclas, pero muchos modelos falsos puntúan igual.</aside>
+</section>
+
+<!-- 9 · consenso -->
+<section class="s m-cochinilla" aria-label="Cuatro métodos, cero consenso">
+  <p class="grande xl">0</p>
+  <p class="bajo">consensos entre 4 métodos.</p>
+  <p class="dato">Firma v2, firma v3 y los métodos global y de atributos de Loren, de nuestro equipo. Ningún khipu queda en el top 10 de 3 de los 4.</p>
+  <aside class="notes">Comparamos cuatro familias: nuestra firma v2, la v3 y los métodos global y de atributos de Loren, de nuestro equipo. Regla: top diez en tres de las cuatro. Ningún khipu la cumple; con la v3.1 solo KH0250 queda en dos.</aside>
+</section>
+
+<!-- 10 · preregistro -->
+<section class="s m-indigo" aria-label="v3 preregistrada y v3.1">
+  <p class="grande xl">0 de 5</p>
+  <p class="bajo">criterios cumplidos por la v3 preregistrada.</p>
+  <p class="dato">La v3.1, una corrección declarada, cumple 2 de 5: cobertura y color. Falla estabilidad (30,6 %), sensibilidad (53,4 %) y especificidad. El resultado oficial sigue siendo el preregistrado.</p>
+  <aside class="notes"><span class="cue">Plataforma (si hay tiempo): validacion.html#v3.</span> La versión 3 se preregistró con cinco criterios y no cumplió ninguno. Encontramos un error en el término de color y lo corregimos después, declarado: la 3.1 cumple cobertura, trescientos veintiocho registros, y color, pero falla estabilidad, 30,6 %; sensibilidad, 53,4 %; y especificidad. El resultado oficial sigue siendo el preregistrado.</aside>
+</section>
+
+<!-- 11 · lo que no afirmamos -->
+<section class="s m-negro" aria-label="Lo que no afirmamos">
+  <p class="kicker">Lo que no afirmamos</p>
+  <p class="frase media">Una coincidencia es una estructura compatible, no una lectura.</p>
+  <p class="dato">Ningún khipu es «el quipu de Huánuco». Con una sensibilidad del 53 %, no encontrarlo no muestra que no exista. 256 registros siguen sin evaluarse y faltan en el corpus KH0608–KH0630, de Incahuasi.</p>
+  <aside class="notes">No afirmamos que algún khipu sea el quipu de Huánuco ni que diga lo que dice el testimonio: una coincidencia es una estructura compatible, no una lectura. Con una sensibilidad del 53 %, no encontrar un Huánuco no es mostrar que no existe. Doscientos diecisiete registros siguen sin evaluarse porque tienen menos de seis grupos, y faltan en el corpus los quipus de Incahuasi KH0608 a KH0630.</aside>
+</section>
+
+<!-- 12 · cierre -->
+<section class="s portada cierre m-cochinilla" aria-label="La plataforma">
+  <svg class="tejido" role="img" aria-label="Emblema: la K de khipu, un cordón anudado a una cuerda colgante"><title>Buscador de Huánuco</title></svg>
+  <p class="frase media" style="max-width:none">Todo se puede revisar.</p>
+  <nav class="paginas" aria-label="Páginas de la plataforma">
+    <a href="/sala#KH0494">Explorador 3D</a>
+    <a href="/validacion">¿Es casualidad?</a>
+    <a href="/metodo">Método y datos</a>
+    <a href="/procedencia">Procedencia y ética</a>
+    <a href="/glosario">Glosario</a>
+  </nav>
+  <p class="pie">Datos: solo Open Quipu (OKR 2.1.0, MIT) y la ficha QU1001 · github.com/estparcae/visor-quipus-emms</p>
+  <aside class="notes">Todo está en la plataforma: el explorador, la validación con lo que salió y lo que no, y el código. Lo decidirían una fuente para los colores, posiciones medidas y esos quipus que faltan. La regla ya es reproducible: con esos datos diría si queda algo propio de Huánuco.</aside>
+</section>
+
+<!-- Anexo A · por si preguntan por la matriz -->
+<section class="s anexo m-algodon" aria-label="Anexo: matriz de ataques">
+  <h2>Anexo · Ninguno resiste los 8 ataques.</h2>
+  <img class="ancha" src="/img/validacion-matriz.jpg" alt="Matriz de ataques de la plataforma: 8 candidatos de la firma v2, 8 pruebas y el punto débil de cada uno." width="1800" height="1145" style="width:1240px">
+  <aside class="notes"><span class="cue">Pregunta «¿por qué no un top 5?» · plataforma: validacion.html#matriz.</span> Damos cinco en orden por robustez, KH0494, KH0008, KH0480, KH0131 y KH0408, pero como candidatos condicionales: ninguno resiste los ocho ataques; los mejores pasan seis.</aside>
+</section>
+
+<!-- Anexo B · azar y modelos falsos -->
+<section class="s anexo m-algodon" aria-label="Anexo: histograma y modelos falsos">
+  <h2>Anexo · Azar y modelos falsos.</h2>
+  <div class="par">
+    <img src="/img/validacion-histograma.jpg" alt="Histograma: las mezclas dan 3,8 coincidencias de media; el corpus real, 9." width="1132" height="880">
+    <img src="/img/validacion-modelos-falsos.jpg" alt="Exceso de coincidencias de 20 modelos falsos y de Huánuco, que queda 12.º de 21." width="1132" height="1144">
+  </div>
+  <p class="nota">Capturas de «¿Es casualidad?» (validacion.html, sección 2).</p>
+  <aside class="notes">Si preguntan por el azar: 500 mezclas dentro de cada ficha; en 1 de 500 se llegó a 9 o más, p 0,004. Pero 20 modelos falsos dan un exceso parecido y Huánuco queda 12.º de 21.</aside>
+</section>
+
+</div>
+<div id="prog"></div>
+<section id="notas" hidden aria-label="Notas del orador"><div class="in"><h3 id="notas-h">Notas · lámina 1</h3><div id="notas-t"></div></div></section>

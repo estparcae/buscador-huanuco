@@ -468,7 +468,7 @@ export function iniciar() {
   return start(S.gen).catch((e) => {
     console.error(e);
     const msg = $("#loader-msg");
-    if (msg) msg.innerHTML = `No se pudieron cargar los datos (${esc(e.message)}). Prueba la <a href="/p/explorador-clasico.html">vista clásica</a>.`;
+    if (msg) msg.innerHTML = `No se pudieron cargar los datos (${esc(e.message)}). Prueba la <a href="/clasico">vista clásica</a>.`;
   });
 }
 export function destruir() {

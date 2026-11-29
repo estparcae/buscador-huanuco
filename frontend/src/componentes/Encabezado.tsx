@@ -32,10 +32,9 @@ export default function Encabezado({ aqui }: { aqui: string }) {
       <nav id="menu" className="menu" hidden={!abierto} aria-label="Secciones">
         <button type="button" className="round menu-x" aria-label="Cerrar menú" onClick={() => setAbierto(false)}>✕</button>
         <ol>
-          {PAGINAS.map(([href, clave, titulo, spa], i) => (
+          {PAGINAS.map(([href, clave, titulo], i) => (
             <li key={clave}>
-              {spa ? <Link to={href} aria-current={clave === aqui ? "page" : undefined} onClick={() => setAbierto(false)}><i>0{i + 1}</i>{titulo}</Link>
-                : <a href={href}><i>0{i + 1}</i>{titulo}</a>}
+              <Link to={href} aria-current={clave === aqui ? "page" : undefined} onClick={() => setAbierto(false)}><i>0{i + 1}</i>{titulo}</Link>
             </li>
           ))}
         </ol>

@@ -11,12 +11,12 @@ const NOTA: Record<string, string> = {
   QU1001: "Pieza de referencia — reconstrucción moderna", KH0494: "el candidato más firme", KH0008: "se parece por el color",
   KH0480: "resiste el color grueso", KH0131: "pequeño, 11 colgantes",
 };
-const RUTAS: [string, string, string, boolean][] = [
-  ["/sala", "Sala de quipus", "Las piezas en 3D, cuerda por cuerda", true],
-  ["/p/validacion.html", "¿Es casualidad?", "Mezclas, modelos falsos y ataques", false],
-  ["/p/metodo.html", "Método y datos", "El modelo, las firmas y sus límites", false],
-  ["/p/procedencia.html", "Procedencia y ética", "De dónde viene cada pieza y quién la guarda", false],
-  ["/p/glosario.html", "Glosario", "Cuerdas, nudos, p, q, en palabras simples", false],
+const RUTAS: [string, string, string][] = [
+  ["/sala", "Sala de quipus", "Las piezas en 3D, cuerda por cuerda"],
+  ["/validacion", "¿Es casualidad?", "Mezclas, modelos falsos y ataques"],
+  ["/metodo", "Método y datos", "El modelo, las firmas y sus límites"],
+  ["/procedencia", "Procedencia y ética", "De dónde viene cada pieza y quién la guarda"],
+  ["/glosario", "Glosario", "Cuerdas, nudos, p, q, en palabras simples"],
 ];
 
 export default function Inicio() {
@@ -50,7 +50,7 @@ export default function Inicio() {
 
         <section className="blk"><div className="wrap">
           <div className="blk-head"><div><h2>La respuesta</h2><p>Hay estructuras compatibles, pero ninguna resiste todas las pruebas.</p></div>
-            <a className="pill" href="/p/validacion.html">Ver las pruebas <span aria-hidden="true">↗</span></a></div>
+            <Link className="pill" to="/validacion">Ver las pruebas <span aria-hidden="true">↗</span></Link></div>
           <ol className="frases">
             <li><i>01</i><span>Hay estructura en el corpus, pero no es propia de Huánuco.</span></li>
             <li><i>02</i><span>Cuatro métodos independientes no coinciden en ningún quipu.</span></li>
@@ -87,9 +87,9 @@ export default function Inicio() {
         <section className="blk"><div className="wrap">
           <div className="blk-head"><div><h2>Recorrer el trabajo</h2></div></div>
           <ol className="rutas">
-            {RUTAS.map(([href, t, s, spa], i) => {
+            {RUTAS.map(([href, t, s], i) => {
               const inner = <><i>0{i + 1}</i><div><strong>{t}</strong><span>{s}</span></div><em>↗</em></>;
-              return <li key={href}>{spa ? <Link to={href}>{inner}</Link> : <a href={href}>{inner}</a>}</li>;
+              return <li key={href}><Link to={href}>{inner}</Link></li>;
             })}
           </ol>
         </div></section>

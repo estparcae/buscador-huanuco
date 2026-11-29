@@ -24,3 +24,4 @@ plataforma/datos/quipus_visor.json
 backend/.venv/
 backend/.pytest_cache/
 frontend/dist/
+frontend/tsconfig.tsbuildinfo
