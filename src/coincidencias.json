@@ -4,6 +4,39 @@
     "quipu_id": "QU0479",
     "provenance": "Incahuasi",
     "puntaje": 0.618,
+    "tramo": {
+      "inicio": 1,
+      "fin": 41,
+      "evaluados": 2
+    },
+    "pesos": {
+      "estructura": 0.5,
+      "patrones": 0.25,
+      "color": 0.25
+    },
+    "aportes": {
+      "estructura": 0.3104125232719302,
+      "patrones": 0.11765446134812518,
+      "color": 0.19013888888888889
+    },
+    "estructura": {
+      "proporcion": {
+        "peso": 0.55,
+        "similitud": 0.8654931435281217
+      },
+      "tamanos": {
+        "peso": 0.15,
+        "similitud": 0.6320254506892895
+      },
+      "cierres": {
+        "peso": 0.2,
+        "similitud": 0.25
+      },
+      "exactos": {
+        "peso": 0.1,
+        "similitud": 0.0
+      }
+    },
     "grupos": [
       {
         "grupo_modelo": 1,
@@ -107,6 +140,39 @@
     "quipu_id": "QU0007",
     "provenance": null,
     "puntaje": 0.696,
+    "tramo": {
+      "inicio": 1,
+      "fin": 29,
+      "evaluados": 10
+    },
+    "pesos": {
+      "estructura": 0.5,
+      "patrones": 0.25,
+      "color": 0.25
+    },
+    "aportes": {
+      "estructura": 0.29626625150323366,
+      "patrones": 0.1503776477146042,
+      "color": 0.24930555555555556
+    },
+    "estructura": {
+      "proporcion": {
+        "peso": 0.55,
+        "similitud": 0.788034164785246
+      },
+      "tamanos": {
+        "peso": 0.15,
+        "similitud": 0.7274247491638796
+      },
+      "cierres": {
+        "peso": 0.2,
+        "similitud": 0.25
+      },
+      "exactos": {
+        "peso": 0.1,
+        "similitud": 0.0
+      }
+    },
     "grupos": [
       {
         "grupo_modelo": 1,
@@ -195,6 +261,39 @@
     "quipu_id": "QU0465",
     "provenance": "Pachacamac",
     "puntaje": 0.667,
+    "tramo": {
+      "inicio": 1,
+      "fin": 32,
+      "evaluados": 5
+    },
+    "pesos": {
+      "estructura": 0.5,
+      "patrones": 0.25,
+      "color": 0.25
+    },
+    "aportes": {
+      "estructura": 0.2816935946880479,
+      "patrones": 0.1535989861879588,
+      "color": 0.23138888888888887
+    },
+    "estructura": {
+      "proporcion": {
+        "peso": 0.55,
+        "similitud": 0.874636787007921
+      },
+      "tamanos": {
+        "peso": 0.15,
+        "similitud": 0.5489130434782609
+      },
+      "cierres": {
+        "peso": 0.2,
+        "similitud": 0.0
+      },
+      "exactos": {
+        "peso": 0.1,
+        "similitud": 0.0
+      }
+    },
     "grupos": [
       {
         "grupo_modelo": 1,
@@ -289,6 +388,39 @@
     "quipu_id": "QU0128",
     "provenance": "Ica",
     "puntaje": 0.611,
+    "tramo": {
+      "inicio": 4,
+      "fin": 11,
+      "evaluados": 5
+    },
+    "pesos": {
+      "estructura": 0.5,
+      "patrones": 0.25,
+      "color": 0.25
+    },
+    "aportes": {
+      "estructura": 0.37085060884506205,
+      "patrones": 0.09576913123108774,
+      "color": 0.14430555555555555
+    },
+    "estructura": {
+      "proporcion": {
+        "peso": 0.55,
+        "similitud": 0.8011168384879725
+      },
+      "tamanos": {
+        "peso": 0.15,
+        "similitud": 0.6739130434782609
+      },
+      "cierres": {
+        "peso": 0.2,
+        "similitud": 1.0
+      },
+      "exactos": {
+        "peso": 0.1,
+        "similitud": 0.0
+      }
+    },
     "grupos": [
       {
         "grupo_modelo": 1,
@@ -359,6 +491,123 @@
     "quipu_id": "QU0392",
     "provenance": "Ica Valley, near Callango",
     "puntaje": 0.638,
+    "tramo": {
+      "inicio": 12,
+      "fin": 41,
+      "evaluados": 9,
+      "pruebas": [
+        {
+          "inicio": 1,
+          "fin": 31,
+          "disposicion": "modelo",
+          "intermedios": [],
+          "puntaje": 0.46292249865121365
+        },
+        {
+          "inicio": 1,
+          "fin": 31,
+          "disposicion": "contigua",
+          "intermedios": [],
+          "puntaje": 0.46292249865121365
+        },
+        {
+          "inicio": 1,
+          "fin": 36,
+          "disposicion": "modelo",
+          "intermedios": [
+            {
+              "inicio": 22,
+              "fin": 26
+            }
+          ],
+          "puntaje": 0.4627762405216281
+        },
+        {
+          "inicio": 1,
+          "fin": 41,
+          "disposicion": "modelo",
+          "intermedios": [
+            {
+              "inicio": 22,
+              "fin": 26
+            },
+            {
+              "inicio": 27,
+              "fin": 31
+            }
+          ],
+          "puntaje": 0.5163927024544841
+        },
+        {
+          "inicio": 7,
+          "fin": 36,
+          "disposicion": "modelo",
+          "intermedios": [],
+          "puntaje": 0.5763993248786274
+        },
+        {
+          "inicio": 7,
+          "fin": 36,
+          "disposicion": "contigua",
+          "intermedios": [],
+          "puntaje": 0.5588254210157532
+        },
+        {
+          "inicio": 7,
+          "fin": 41,
+          "disposicion": "modelo",
+          "intermedios": [
+            {
+              "inicio": 27,
+              "fin": 31
+            }
+          ],
+          "puntaje": 0.6293655221767857
+        },
+        {
+          "inicio": 12,
+          "fin": 41,
+          "disposicion": "modelo",
+          "intermedios": [],
+          "puntaje": 0.6384507458429638
+        },
+        {
+          "inicio": 12,
+          "fin": 41,
+          "disposicion": "contigua",
+          "intermedios": [],
+          "puntaje": 0.59027327897993
+        }
+      ]
+    },
+    "pesos": {
+      "estructura": 0.5,
+      "patrones": 0.25,
+      "color": 0.25
+    },
+    "aportes": {
+      "estructura": 0.3501148016355803,
+      "patrones": 0.15653038865182795,
+      "color": 0.13180555555555554
+    },
+    "estructura": {
+      "proporcion": {
+        "peso": 0.55,
+        "similitud": 0.907532084998948
+      },
+      "tamanos": {
+        "peso": 0.15,
+        "similitud": 0.6739130434782609
+      },
+      "cierres": {
+        "peso": 0.2,
+        "similitud": 0.5
+      },
+      "exactos": {
+        "peso": 0.1,
+        "similitud": 0.0
+      }
+    },
     "grupos": [
       {
         "grupo_modelo": 1,
@@ -451,6 +700,39 @@
     "quipu_id": "QU0308",
     "provenance": null,
     "puntaje": 0.641,
+    "tramo": {
+      "inicio": 20,
+      "fin": 140,
+      "evaluados": 5
+    },
+    "pesos": {
+      "estructura": 0.5,
+      "patrones": 0.25,
+      "color": 0.25
+    },
+    "aportes": {
+      "estructura": 0.27601198319194314,
+      "patrones": 0.1817508179670848,
+      "color": 0.18319444444444444
+    },
+    "estructura": {
+      "proporcion": {
+        "peso": 0.55,
+        "similitud": 0.8331113770068834
+      },
+      "tamanos": {
+        "peso": 0.15,
+        "similitud": 0.6254180602006689
+      },
+      "cierres": {
+        "peso": 0.2,
+        "similitud": 0.0
+      },
+      "exactos": {
+        "peso": 0.1,
+        "similitud": 0.0
+      }
+    },
     "grupos": [
       {
         "grupo_modelo": 1,

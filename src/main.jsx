@@ -5,6 +5,10 @@ import QuipuReconstruction from "./QuipuReconstruction.jsx";
 import "./styles.css";
 import HuanucoReference from "./HuanucoReference.jsx";
 import Coincidencias from "./Coincidencias.jsx";
+import ComoFunciona from "./ComoFunciona.jsx";
+
+const presentationPath = `${import.meta.env.BASE_URL}comofunciona`;
+const isPresentation = window.location.pathname.replace(/\/$/, "") === presentationPath;
 
 function CordOverview({ count, viewport, onNavigate }) {
   const { width, scrollWidth, left } = viewport;
@@ -84,7 +88,7 @@ function CordDiagram({ cords }) {
 }
 
 function Viewer({ quipus, reconstructions, reference, profiles }) {
-  const [view, setView] = useState("model");
+  const [view, setView] = useState(() => window.location.hash === "#coincidencias" ? "matches" : "model");
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState(Object.keys(quipus)[0]);
   const [showReconstruction, setShowReconstruction] = useState(false);
@@ -117,6 +121,7 @@ function Viewer({ quipus, reconstructions, reference, profiles }) {
     <>
       <header className="masthead">
         <h1>Visor de quipus</h1>
+        <a className="walkthrough-entry" href={presentationPath}>Cómo funciona</a>
       </header>
       <nav className="viewer-tabs" aria-label="Vistas del visor">
         <button type="button" aria-pressed={view === "model"} onClick={() => setView("model")}>
@@ -238,6 +243,10 @@ function App() {
 
     async function load() {
       try {
+        if (isPresentation) {
+          setData({ reference: await loadJson("huanuco_reference.json") });
+          return;
+        }
         const embedded = document.getElementById("embedded-quipus");
 
         const [quipusData, reference, profiles] = await Promise.all([
@@ -269,14 +278,19 @@ function App() {
   if (failed) {
     return (
       <p className="status" role="alert">
-        No se pudieron cargar los datos del corpus o del modelo de Huánuco.
-        Revisa que los tres archivos JSON estén dentro de public/.
+        {isPresentation
+          ? "No se pudo cargar el modelo de Huánuco."
+          : "No se pudieron cargar los datos del corpus o del modelo de Huánuco. Revisa que los tres archivos JSON estén dentro de public/."}
       </p>
     );
   }
 
   if (!data) {
     return <p className="status" role="status">Cargando quipus…</p>;
+  }
+
+  if (isPresentation) {
+    return <ComoFunciona reference={data.reference} />;
   }
 
   const legacyRecord = data.quipus.reconstruction;

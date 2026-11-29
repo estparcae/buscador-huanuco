@@ -371,7 +371,7 @@ def sheet(kh, rec, full_rec):
             "componente válida; no cambian las sumas): " + "; ".join(odd) + "."), ""]
     md += ["### Grupos fuera de la ventana", "", outside_groups(best), "",
            "## Lectura", "", lectura(kh, best), ""]
-    return "\n".join(md), best, {"empties": len(empties), "excl": n_excl, "rep": n_rep}
+    return "\n".join(md), best, {"empties": len(empties), "excl": n_excl, "rep": n_rep, "evaluadas": ok}
 
 
 def model_sheet():
@@ -473,6 +473,27 @@ def comparison(bests, recs):
     return "\n".join(md)
 
 
+def window_trace(cords, groups):
+    rows = []
+    for layout, assign, others in signature.windows(groups):
+        result = signature.score_window(cords, groups, layout, assign, others)
+        if result is None:
+            continue
+        start, end = result["span"]
+        rows.append({
+            "inicio": cords[start]["order"],
+            "fin": cords[end]["order"],
+            "disposicion": layout,
+            "intermedios": [
+                {"inicio": groups[index]["cords"][0]["order"],
+                 "fin": groups[index]["cords"][-1]["order"]}
+                for index in others
+            ],
+            "puntaje": result["score"],
+        })
+    return sorted(rows, key=lambda row: (row["inicio"], row["fin"], row["disposicion"] != "modelo"))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
@@ -487,13 +508,39 @@ def main():
     bests = {}
     coincidencias = []
     for kh in CANDIDATES:
-        md, best, info = sheet(kh, by_kh[kh], full_kh[kh])
+        record = by_kh[kh]
+        md, best, info = sheet(kh, record, full_kh[kh])
         bests[kh] = best
+        start, end = best["span"]
         coincidencias.append({
             "kh": kh,
-            "quipu_id": by_kh[kh]["quipu_id"],
-            "provenance": by_kh[kh]["provenance"],
+            "quipu_id": record["quipu_id"],
+            "provenance": record["provenance"],
             "puntaje": round(best["score"], 3),
+            "tramo": {
+                "inicio": record["cords"][start]["order"],
+                "fin": record["cords"][end]["order"],
+                "evaluados": info["evaluadas"],
+            },
+            "pesos": {
+                "estructura": signature.W_STRUCT,
+                "patrones": signature.W_PATTERN,
+                "color": signature.W_COLOR,
+            },
+            "aportes": {
+                "estructura": best["estructura"] * signature.W_STRUCT,
+                "patrones": best["patrones"] * signature.W_PATTERN,
+                "color": best["color"] * signature.W_COLOR,
+            },
+            "estructura": {
+                key: {"peso": weight, "similitud": best[key]}
+                for key, weight in (
+                    ("proporcion", signature.W_PROPORTION),
+                    ("tamanos", signature.W_SIZE),
+                    ("cierres", signature.W_CLOSERS),
+                    ("exactos", signature.W_EXACT),
+                )
+            },
             "grupos": [
                 {key: row[key] for key in (
                     "grupo_modelo", "cuerdas", "suma", "proporcion",
@@ -510,6 +557,8 @@ def main():
         f.write(model_sheet())
     with open(os.path.join(OUT, "comparacion_5_6.md"), "w", encoding="utf-8") as f:
         f.write(comparison(bests, by_kh))
+    example = next(row for row in coincidencias if row["kh"] == "KH0408")
+    example["tramo"]["pruebas"] = window_trace(by_kh["KH0408"]["cords"], bests["KH0408"]["groups"])
     with open(os.path.join(os.path.dirname(ROOT), "src", "coincidencias.json"), "w", encoding="utf-8") as f:
         json.dump(coincidencias, f, ensure_ascii=False, indent=2)
         f.write("\n")

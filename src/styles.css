@@ -637,6 +637,14 @@ h2 { font-size: 1.0625rem; }
   white-space: nowrap;
 }
 
+.match-details tfoot {
+  border-top: 1px solid var(--border);
+}
+
+.match-details tfoot tr:last-child > * {
+  border-bottom: 0;
+}
+
 .match-yes {
   color: #b8d7af;
   font-weight: 600;

@@ -7,7 +7,14 @@ const formatShare = new Intl.NumberFormat("es", {
   maximumFractionDigits: 1,
 });
 const formatScore = new Intl.NumberFormat("es", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+const formatPoints = new Intl.NumberFormat("es", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const seriesColors = ["#78c7a8", "#81b5ee", "#e79d86", "#c4a3ed", "#e3cb78", "#82c8d4"];
+const series = coincidencias.map((match, index) => ({
+  ...match,
+  robustnessRank: index + 1,
+  color: seriesColors[index],
+  matchedGroups: match.grupos.filter(({ coincide }) => coincide).length,
+})).sort((a, b) => b.matchedGroups - a.matchedGroups || a.robustnessRank - b.robustnessRank);
 const referenceGroups = coincidencias[0].grupos;
 const gridStep = 0.1;
 const maxShare = Math.ceil(
@@ -27,13 +34,12 @@ function radarPolygon(proportions) {
   return proportions.map((share, index) => radarPoint(index, radius * share / maxShare).join(",")).join(" ");
 }
 
-function MatchRadar({ selectedId, onSelect }) {
-  const series = coincidencias.map((match, index) => ({ ...match, index, color: seriesColors[index] }));
+export function MatchRadarChart({ selectedId, onlySelected = false }) {
   const selectedSeries = series.find(({ kh }) => kh === selectedId);
-  const drawOrder = selectedSeries ? [...series.filter(({ kh }) => kh !== selectedId), selectedSeries] : series;
+  const otherSeries = onlySelected ? [] : series.filter(({ kh }) => kh !== selectedId);
+  const drawOrder = selectedSeries ? [...otherSeries, selectedSeries] : series;
 
   return (
-    <div className="match-radar">
       <svg className="match-radar-chart" viewBox="0 0 520 380" role="img" aria-labelledby="radar-title radar-desc">
         <title id="radar-title">Proporciones de los seis grupos frente a Huánuco</title>
         <desc id="radar-desc">
@@ -72,19 +78,26 @@ function MatchRadar({ selectedId, onSelect }) {
           })}
         </g>
       </svg>
+  );
+}
+
+function MatchRadar({ selectedId, onSelect }) {
+  return (
+    <div className="match-radar">
+      <MatchRadarChart selectedId={selectedId} />
       <div className="match-radar-legend" aria-label="Series del gráfico">
         <p className="match-radar-key"><span className="match-radar-swatch reference" aria-hidden="true" /> Huánuco · referencia</p>
         <ul>
-          {series.map(({ kh, provenance, color, grupos, index }) => (
+          {series.map(({ kh, provenance, color, grupos, robustnessRank, matchedGroups }) => (
             <li key={kh}>
               <button type="button" className="match-select" aria-pressed={selectedId === kh}
                       onClick={() => onSelect(selectedId === kh ? null : kh)}>
                 <span className="match-radar-key">
                   <span className="match-radar-swatch" style={{ "--series-color": color }} aria-hidden="true" />
                   <strong>{kh}</strong>
-                  <span className="match-radar-count">{grupos.filter(({ coincide }) => coincide).length} de {grupos.length}</span>
+                  <span className="match-radar-count">{matchedGroups} de {grupos.length}</span>
                 </span>
-                <small>{index + 1}.º · {provenance || "Procedencia sin registrar"}{index === 5 && " · Comparación"}</small>
+                <small>{robustnessRank}.º en robustez · {provenance || "Procedencia sin registrar"}</small>
               </button>
             </li>
           ))}
@@ -94,7 +107,7 @@ function MatchRadar({ selectedId, onSelect }) {
   );
 }
 
-function cordOrders(orders) {
+export function cordOrders(orders) {
   if (orders.length > 1 && orders.every((order, index) => order === orders[0] + index)) {
     return `${orders[0]}–${orders.at(-1)}`;
   }
@@ -102,6 +115,13 @@ function cordOrders(orders) {
 }
 
 function MatchDetails({ match, onExplore }) {
+  const groups = match.grupos.map((group) => ({
+    ...group,
+    difference: Math.abs(group.proporcion - group.proporcion_modelo) * 100,
+  }));
+  const totalDifference = groups.reduce((total, group) => total + group.difference, 0);
+  const distributionDifference = totalDifference / 2;
+
   return (
     <section className="match-details" aria-labelledby="match-detail-title">
       <h3 id="match-detail-title">Detalle de {match.kh}</h3>
@@ -120,23 +140,43 @@ function MatchDetails({ match, onExplore }) {
               <th scope="col">Suma</th>
               <th scope="col">Huánuco</th>
               <th scope="col">{match.kh}</th>
+              <th scope="col">Diferencia (pp)</th>
               <th scope="col">Proporción cercana</th>
             </tr>
           </thead>
           <tbody>
-            {match.grupos.map((group) => (
+            {groups.map((group) => (
               <tr key={group.grupo_modelo}>
                 <th scope="row">{group.grupo_modelo}</th>
                 <td>{cordOrders(group.cuerdas)}</td>
                 <td>{group.suma}</td>
                 <td>{formatShare.format(group.proporcion_modelo)}</td>
                 <td>{formatShare.format(group.proporcion)}</td>
+                <td>{formatPoints.format(group.difference)}</td>
                 <td className={group.coincide ? "match-yes" : "note"}>{group.coincide ? "Sí" : "No"}</td>
               </tr>
             ))}
           </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colSpan={5}>Suma de las diferencias</th>
+              <td colSpan={2}>{formatPoints.format(totalDifference)} pp</td>
+            </tr>
+            <tr>
+              <th scope="row" colSpan={5}>Diferencia del reparto</th>
+              <td colSpan={2}>{formatPoints.format(totalDifference)} ÷ 2 ≈ {formatPoints.format(distributionDifference)} pp</td>
+            </tr>
+            <tr>
+              <th scope="row" colSpan={5}>Parecido del reparto</th>
+              <td colSpan={2}>100 % − {formatPoints.format(distributionDifference)} pp ≈ {formatPoints.format(100 - distributionDifference)} %</td>
+            </tr>
+          </tfoot>
         </table>
       </div>
+      <p className="note">
+        pp significa puntos porcentuales. Dividimos entre dos porque lo que sobra en unos grupos
+        equivale a lo que falta en otros. Los cálculos usan las proporciones completas.
+      </p>
     </section>
   );
 }
@@ -150,7 +190,7 @@ export default function Coincidencias({ onExplore }) {
       <header className="diagram-header">
         <div>
           <h2 id="matches-title">Coincidencias encontradas</h2>
-          <p className="note">Cinco primeros candidatos del ranking por robustez · corpus Medium</p>
+          <p className="note">Seis quipus del corpus Medium · ordenados por grupos cercanos a Huánuco</p>
         </div>
       </header>
       <p className="huanuco-intro huanuco-wide-intro">
