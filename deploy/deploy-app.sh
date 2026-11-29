@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Despliega el sistema nuevo (API FastAPI + frontend React) en Cloud Run, privado con IAP.
 # Mismo servicio y mismos permisos que deploy.sh; cambia solo la imagen (deploy/app.Dockerfile).
-# Uso (desde Cloud Shell, en la raíz del repo, rama feat/plataforma):
+# Uso (desde Cloud Shell, en la raíz del repo, rama feat/rediseno-inmersivo o main cuando esté fusionada):
 #   PROJECT_ID=mi-proyecto REGION=us-central1 ALLOWED="user:ana@gmail.com,user:otra@gmail.com" bash deploy/deploy-app.sh
 # Para abrirla al público después del 30-nov:  PUBLICO=1 bash deploy/deploy-app.sh
 # ⚠️  NO uses PUBLICO=1 mientras /api/medium/{clave} y /api/registros/{clave} sirvan las cuerdas del corpus:
@@ -12,6 +12,7 @@ set -euo pipefail
 REGION="${REGION:-us-central1}"
 SERVICE="${SERVICE:-buscador-huanuco}"
 ALLOWED="${ALLOWED:-}"
+MEMORY="${MEMORY:-1Gi}"   # la API carga ~23 MB de JSON en memoria; 512Mi queda justo
 
 gcloud config set project "$PROJECT_ID" >/dev/null
 gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com iap.googleapis.com
@@ -37,11 +38,11 @@ trap 'rm -f Dockerfile' EXIT
 if [ "${PUBLICO:-0}" = "1" ]; then
   echo "⚠️  PUBLICO=1: /api/medium y /api/registros quedan sin IAP y sirven el corpus crudo (bases §8). Ctrl-C en 10 s para cancelar." >&2; sleep 10
   gcloud run deploy "$SERVICE" --source . --region "$REGION" --port 8080 \
-    --allow-unauthenticated --no-iap --memory 512Mi --max-instances 3
+    --allow-unauthenticated --no-iap --memory "$MEMORY" --max-instances 3
   echo "Publicado sin restricción."
 else
   gcloud run deploy "$SERVICE" --source . --region "$REGION" --port 8080 \
-    --no-allow-unauthenticated --iap --memory 512Mi --max-instances 3
+    --no-allow-unauthenticated --iap --memory "$MEMORY" --max-instances 3
   # 3. Quién puede entrar (cuentas de Google).
   PN=$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')
   gcloud run services add-iam-policy-binding "$SERVICE" --region "$REGION" \
