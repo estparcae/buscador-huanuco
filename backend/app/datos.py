@@ -1,0 +1,99 @@
+"""Corpus en memoria: lee el JSON que genera analysis/run.py y lo sirve por partes.
+
+El análisis no cambia: sigue escribiendo plataforma/datos/quipus_visor.json. Esta capa solo lo indexa
+(por clave de registro, KH y QU) y arma resúmenes livianos para listas, la sala y el grafo.
+"""
+from __future__ import annotations
+
+import json
+import os
+from collections import Counter
+from dataclasses import dataclass, field
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[2]
+DATOS_POR_DEFECTO = RAIZ / "plataforma" / "datos" / "quipus_visor.json"
+
+# Veredicto del loop de investigación (loop/FINDINGS.md F14, F18): el mismo que muestra la plataforma.
+FINALISTAS = {
+    "KH0494": "candidato condicional",
+    "KH0008": "candidato condicional (color)",
+    "KH0480": "candidato condicional",
+    "KH0131": "candidato condicional (pequeño)",
+}
+ORDEN_FINALISTAS = ["KH0494", "KH0008", "KH0480", "KH0131"]
+FILTROS = ("validados", "evaluados", "todos")
+
+
+def es_valido(r: dict) -> bool:
+    m = r.get("m")
+    return bool(m) and m.get("p") is not None and m["p"] < 0.05 and r["k"] != "QU1001"
+
+
+def _dominante(valores) -> str | None:
+    c = Counter(v for v in valores if v)
+    return c.most_common(1)[0][0] if c else None
+
+
+def resumen(r: dict) -> dict:
+    """Lo que necesita una lista, la cartela de la sala o un nodo del grafo (sin cuerdas)."""
+    m = r.get("m")
+    return {
+        "k": r["k"], "kh": r.get("kh"), "qu": r.get("qu"), "prov": r.get("prov"), "mus": r.get("mus"),
+        "alias": r.get("alias"), "rank": r.get("rank"), "st": r.get("st"),
+        "n": len(r.get("cords", [])),
+        "fb": _dominante(c.get("fb") for c in r.get("cords", [])),
+        "color": _dominante((c.get("c") or [None])[0] for c in r.get("cords", [])),
+        "m": {"score": m["score"], "p": m.get("p"), "q": m.get("q")} if m else None,
+        "final": FINALISTAS.get(r.get("kh") or ""),
+        "valido": es_valido(r),
+    }
+
+
+@dataclass
+class Corpus:
+    registros: list[dict]
+    catalogo: dict
+    matriz: dict | None
+    por_clave: dict[str, dict] = field(default_factory=dict)
+    resumenes: list[dict] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        for r in self.registros:
+            for k in (r["k"], r.get("kh"), r.get("qu")):
+                if k and k not in self.por_clave:
+                    self.por_clave[k] = r
+        self.resumenes = [resumen(r) for r in self.registros]
+
+    def buscar(self, clave: str) -> dict | None:
+        return self.por_clave.get(clave)
+
+    def lista(self, filtro: str = "todos", q: str = "") -> list[dict]:
+        q = q.strip().lower()
+        out = []
+        for s in self.resumenes:
+            if s["k"] != "QU1001":
+                if filtro == "validados" and not s["valido"]:
+                    continue
+                if filtro == "evaluados" and not s["m"]:
+                    continue
+            if q and not any(v and q in str(v).lower() for v in (s["k"], s["kh"], s["qu"], s["prov"], s["alias"])):
+                continue
+            out.append(s)
+        return out
+
+    def sala(self) -> list[dict]:
+        """Orden de la sala: la pieza de referencia, los candidatos condicionales y los demás con p < 0,05."""
+        por_kh = {s["kh"]: s for s in self.resumenes if s["kh"]}
+        ref = next(s for s in self.resumenes if s["k"] == "QU1001")
+        fin = [por_kh[k] for k in ORDEN_FINALISTAS if k in por_kh]
+        resto = sorted((s for s in self.resumenes if s["valido"] and not s["final"]), key=lambda s: -s["m"]["score"])
+        return [ref, *fin, *resto]
+
+
+def cargar(ruta: str | os.PathLike | None = None) -> Corpus:
+    ruta = Path(ruta or os.environ.get("QUIPU_DATOS") or DATOS_POR_DEFECTO)
+    with open(ruta, encoding="utf-8") as f:
+        d = json.load(f)
+    catalogo = {k: d[k] for k in ("colors", "families", "groups", "validation") if k in d}
+    return Corpus(registros=d["records"], catalogo=catalogo, matriz=d.get("matriz"))

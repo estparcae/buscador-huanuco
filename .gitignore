@@ -19,3 +19,8 @@ analysis/data/open-quipu/
 analysis/viewer/data.json
 __pycache__/
 plataforma/datos/quipus_visor.json
+
+# backend / frontend
+backend/.venv/
+backend/.pytest_cache/
+frontend/dist/

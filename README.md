@@ -91,3 +91,28 @@ MIT (ver `LICENSE`).
 Son datos (Open Quipu, edición Large): largo de cada cuerda (`ln`), posición de cada grupo de nudos en cm (5.º elemento de `kn`), torsión (`tw`), fibra (`fb`), punta (`te`), amarre (`at`), posición de las subsidiarias (`ap`), cuerda principal (`pc`) y color Ascher. Son convenciones: el grosor, la curva de la principal, el abanico, las ondulaciones, el movimiento, la pelusa y la luz.
 
 `analysis/run.py` exporta esos campos a `plataforma/datos/quipus_visor.json` (solo para el visor; el análisis no cambia). La vista anterior, con esquema y franja enlazada, queda en `explorador-clasico.html`.
+
+## Sistema backend + frontend (etapa 1)
+
+La plataforma pasa de páginas estáticas a una API con un frontend aparte. En esta etapa hace lo mismo que la versión estática.
+
+- `backend/` (FastAPI, Python): lee el JSON que genera `analysis/run.py` y lo sirve por partes, en lugar de mandar al navegador 8,5 MB de una vez. Rutas: `/api/salud`, `/api/catalogo`, `/api/registros?filtro=&q=` (resúmenes), `/api/registros/{K|KH|QU}` (registro completo), `/api/sala`, `/api/matriz`; documentación en `/api/docs`. Sirve también el frontend compilado y, en `/p/`, las páginas de `plataforma/` que todavía no se portaron.
+- `frontend/` (React + TypeScript + Vite, three.js por npm): inicio, sala, quipu (`/sala/KH0494`) y grafo del corpus. El motor 3D (`src/museo/`) se trajo de `plataforma/assets/museo/` y ahora lee de la API; sigue en JavaScript y se tipa en la etapa 1b.
+- Etapa 1b: portar validación, método, procedencia, glosario, presentación y la vista clásica a React, y retirar `plataforma/`.
+
+Desarrollo:
+
+```sh
+cd backend && uv sync && uv run uvicorn app.main:app --reload --port 8000   # API en :8000
+cd frontend && npm ci && npm run dev                                       # http://localhost:5173 (pasa /api y /p a :8000)
+cd backend && uv run pytest                                               # pruebas de la API
+cd frontend && npm run typecheck && npm run build                         # tipos y build
+```
+
+Despliegue (mismo servicio de Cloud Run con IAP; el análisis se corre antes si faltan los datos):
+
+```sh
+PROJECT_ID=quipu-hack REGION=us-central1 ALLOWED="user:…" bash deploy/deploy-app.sh
+```
+
+`deploy/deploy.sh` sigue desplegando la versión estática por si hay que volver atrás.
