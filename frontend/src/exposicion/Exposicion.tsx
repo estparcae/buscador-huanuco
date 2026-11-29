@@ -1,0 +1,354 @@
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import Deck, { Cuenta, type Lamina } from "./Deck";
+import ModeloQU1001 from "./ModeloQU1001";
+import { HuanucoShareChart } from "../melissa/HuanucoReference";
+import { MatchRadarChart } from "../melissa/Coincidencias";
+import { bestHuanucoTrial, HuanucoDistribution, HuanucoLayoutCards, HuanucoPairingsTable, HuanucoTrialsTable } from "../melissa/ComoFunciona";
+import { coincidencias, cuerdasCrudas, referencia } from "../melissa/datos";
+import { compareQuipus } from "../loren/patternMatcher";
+import type { Coincidencia } from "../melissa/tipos";
+
+// La exposición del proyecto: el deck de la presentación (narrativa y resultados de la validación) unido a
+// las láminas de Melissa (el método contado con KH0408) y enriquecido con datos vivos: el reparto de Huánuco,
+// el radar de las seis coincidencias, la auditoría del corpus y el comparador de Loren sobre KH0494.
+
+const ejemplo: Coincidencia = coincidencias.find(({ kh }) => kh === "KH0408")!;
+const pct = new Intl.NumberFormat("es", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const miles = new Intl.NumberFormat("es-ES", { useGrouping: "always" } as unknown as Intl.NumberFormatOptions);
+const serie = ["#78c7a8", "#81b5ee", "#e79d86", "#c4a3ed", "#e3cb78", "#82c8d4"];
+
+// Pruebas superadas por robustez (docs/loop/robustez_iter3.md) y punto débil (loop/FINDINGS.md).
+const CANDIDATOS: [kh: string, lugar: string, pruebas: number, debil: string][] = [
+  ["KH0494", "Incahuasi", 6, "Sin color deja de ser específico."],
+  ["KH0008", "sin procedencia", 5, "Sin color ya no supera a sus mezclas."],
+  ["KH0480", "Pachacamac", 4, "Especificidad en el límite (0,050)."],
+  ["KH0131", "Ica", 4, "Especificidad en el límite; grupos finales de una cuerda."],
+  ["KH0408", "cerca de Callango", 4, "51 de 179 modelos falsos lo igualan."],
+];
+
+/** Escala los componentes de Melissa (pensados para ~1000 px) al escenario de 1920. */
+const Fig = ({ z = 1.6, children, ancho }: { z?: number; children: ReactNode; ancho?: number }) =>
+  <div className="fig" style={{ zoom: z, width: ancho } as CSSProperties}>{children}</div>;
+
+interface Auditoria { totalCords: number; colorsMissing: number; valuesMissing: number; valueStatus: Record<string, number>; recordsAudited: number }
+function useAuditoria() {
+  const [a, setA] = useState<Auditoria | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    fetch("/api/datos/attributes_audit.json").then((r) => r.ok ? r.json() : null).then((d) => { if (vivo && d) setA(d.totals); }).catch(() => {});
+    return () => { vivo = false; };
+  }, []);
+  return a;
+}
+
+type Comparacion = ReturnType<typeof compareQuipus>;
+function useLoren(kh: string) {
+  const [r, setR] = useState<Comparacion | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    cuerdasCrudas(kh).then(({ cords }) => { if (vivo) setR(compareQuipus(referencia.cords, cords, { referenceBlocks: referencia.blocks })); }).catch(() => {});
+    return () => { vivo = false; };
+  }, [kh]);
+  return r;
+}
+
+interface Secuencia { referenceCount: number; coverage: { alignedPairs: number; colorMatchRate: number | null; meanValueDifference: number | null } }
+function Metodo({ nombre, s, que }: { nombre: string; que: string; s: Secuencia }) {
+  return (
+    <div className="metodo">
+      <h3>{nombre}</h3>
+      <p className="que">{que}</p>
+      <dl>
+        <div><dt>Parejas de cuerdas</dt><dd>{s.coverage.alignedPairs} <small>de {s.referenceCount}</small></dd></div>
+        <div><dt>Color igual</dt><dd>{s.coverage.colorMatchRate == null ? "—" : pct.format(s.coverage.colorMatchRate)}</dd></div>
+        <div><dt>Diferencia media de valor</dt><dd>{s.coverage.meanValueDifference == null ? "—" : pct.format(s.coverage.meanValueDifference)}</dd></div>
+      </dl>
+    </div>
+  );
+}
+
+export default function Exposicion() {
+  const ref = referencia;
+  const totalModelo = ref.service_totals.State! + ref.service_totals.Local!;
+  const g1 = ejemplo.grupos.find(({ grupo_modelo }) => grupo_modelo === 1)!;
+  const totalEjemplo = ejemplo.grupos.reduce((s, g) => s + g.suma, 0);
+  const g1Modelo = ref.blocks.find(({ start_order }) => start_order === 1)!.calculated_total;
+  const cercanos = ejemplo.grupos.filter(({ coincide }) => coincide).length;
+  const aud = useAuditoria();
+  const loren = useLoren("KH0494");
+  const radar = coincidencias.map((c, k) => ({ ...c, color: serie[k]!, n: c.grupos.filter(({ coincide }) => coincide).length }))
+    .sort((a, b) => b.n - a.n);
+
+  const laminas: Lamina[] = [
+    {
+      id: "portada", clase: "portada",
+      cuerpo: <>
+        <svg className="tejido" role="img" aria-label="Emblema: la K de khipu, un cordón anudado a una cuerda colgante"><title>Buscador de Huánuco</title></svg>
+        <p className="marca-txt">Buscador de Huánuco</p>
+        <p className="pie">Binary Warmis · Hackatón Global del Quipu 2026</p>
+      </>,
+      notas: <>Somos Binary Warmis. <span className="cue">(El emblema: la K de khipu. El palo es una cuerda colgante y el cordón se anuda a ella, como los nudos que guardan los números.)</span> N abre y cierra estas notas; F, pantalla completa.</>,
+    },
+    {
+      id: "pregunta", capitulo: "La pregunta",
+      cuerpo: <>
+        <p className="frase">¿Hay quipus del género de Huánuco?</p>
+        <p className="dato">En las 600 fichas del corpus oficial Open Quipu. Y si los hay: ¿es casualidad?</p>
+      </>,
+      notas: <>Nuestra pregunta: ¿hay en el corpus oficial Open Quipu khipus del género del modelo de Huánuco de 1549, y podemos mostrar que no es casualidad? La respuesta corta: hay estructura que no es azar, pero no es propia de Huánuco.</>,
+    },
+    {
+      id: "modelo", capitulo: "El modelo",
+      cuerpo: <>
+        <div className="modelo-svg"><ModeloQU1001 /></div>
+        <div className="modelo-pie">
+          <p className="t">QU1001 · Huánuco, 1549</p>
+          <p className="sumas"><span className="est">Estatal (800 + 700) + 500 = 2.000</span><br />Local (800 + 580) + 500 = 1.880</p>
+        </div>
+        <p className="dato chico">Reconstrucción moderna de Alejo Rojas: espaciado ilustrativo; los colores son de la reconstrucción, el testimonio no los registra.</p>
+      </>,
+      notas: <>En 1549, en la visita de Juan de Mori y Hernando Alonso Malpartida, se anotaron los servicios que los chupaychu de Huánuco daban al Inca. Alejo Rojas lo reconstruyó como la ficha QU1001: veintiséis colgantes y dos subsidiarias en siete grupos; servicios estatales, dos mil; locales, mil ochocientos ochenta. No es simétrica, y las bases piden no forzar los datos. Plata, oro y sal son elecciones del autor, el espaciado es ilustrativo y los colores también, porque el testimonio no registra colores.</>,
+    },
+    {
+      id: "reparto-modelo", capitulo: "El modelo",
+      cuerpo: <>
+        <p className="titulo">Dos bloques, seis grupos que se pueden comparar.</p>
+        <Fig z={1.75} ancho={900}><HuanucoShareChart reference={ref} labelledBy="l-reparto-modelo" /></Fig>
+        <p className="dato chico">Total de los seis grupos: <b><Cuenta v={totalModelo} /></b>. El grupo 5 registra otros servicios y queda fuera de la suma.</p>
+      </>,
+      notas: <>Lo que buscamos no son las cantidades, que cambian de un pueblo a otro, sino el reparto: cuánto aporta cada grupo al total. Grupos 1, 2 y 6 son servicios estatales; 3, 4 y 7, locales. El grupo 5, «otros servicios», queda fuera. Esa huella de seis porcentajes es la que comparamos con cada quipu. (Lámina de Melissa.)</>,
+    },
+    {
+      id: "vacios", capitulo: "Los datos",
+      cuerpo: <>
+        <p className="titulo">Un vacío no es un cero.</p>
+        <div className="cifras">
+          <div><b>{aud ? <Cuenta v={aud.totalCords} /> : "52.706"}</b><span>cuerdas auditadas en {aud ? miles.format(aud.recordsAudited) : "588"} registros</span></div>
+          <div><b>{aud ? <Cuenta v={aud.valuesMissing} delay={350} /> : "16.945"}</b><span>sin valor: casi todas sin nudos</span></div>
+          <div><b>{aud ? <Cuenta v={aud.valuesMissing / aud.totalCords} pct dec={1} delay={500} /> : "32,1 %"}</b><span>de las cuerdas no suman</span></div>
+          <div><b>{aud ? <Cuenta v={aud.colorsMissing} delay={650} /> : "1.305"}</b><span>sin color registrado</span></div>
+        </div>
+        <p className="dato chico">Una cuerda sin nudos no vale cero: no sabemos cuánto vale. Un grupo incompleto no se evalúa o se trata como desconocido.</p>
+      </>,
+      notas: <>Auditoría del corpus Medium hecha por Loren: de casi cincuenta y tres mil cuerdas, un tercio no tiene valor que sumar, casi siempre porque no tiene nudos, y mil trescientas no tienen color. Si contáramos esos vacíos como ceros, inventaríamos repartos. Por eso un bloque incompleto no se evalúa o se trata como desconocido. <span className="cue">Cifras leídas en vivo de attributes_audit.json.</span></>,
+    },
+    {
+      id: "disposiciones", capitulo: "El método",
+      cuerpo: <>
+        <p className="titulo">Dos formas de colocar el modelo sobre un quipu.</p>
+        <Fig z={1.7} ancho={940}><HuanucoLayoutCards /></Fig>
+      </>,
+      notas: <>No sabemos en qué orden aparecerían los grupos en otro quipu, así que probamos dos disposiciones: el orden del dibujo de Huánuco, que permite dejar hasta tres grupos fuera en el lugar de «otros servicios», y los bloques seguidos, primero los tres estatales y luego los tres locales. Siempre respetando el orden registrado de las cuerdas.</>,
+    },
+    {
+      id: "tramos", capitulo: "El método",
+      cuerpo: <>
+        <p className="titulo">Buscamos el mejor tramo: {ejemplo.kh}.</p>
+        <Fig z={1.45} ancho={1080}><HuanucoTrialsTable /></Fig>
+        <p className="dato chico">{ejemplo.tramo.evaluados} pruebas. Gana el tramo {bestHuanucoTrial.inicio}–{bestHuanucoTrial.fin} con {bestHuanucoTrial.puntaje.toLocaleString("es", { minimumFractionDigits: 3, maximumFractionDigits: 3 })}.</p>
+      </>,
+      notas: <>Con KH0408 como ejemplo: recorremos tramos de cuerdas y, para cada uno, las dos disposiciones. El puntaje de cada prueba es la firma v2. Nos quedamos con el tramo de mayor puntaje; los demás quedan registrados para quien quiera revisarlos.</>,
+    },
+    {
+      id: "emparejamientos", capitulo: "El método",
+      cuerpo: <>
+        <p className="titulo">Qué cuerdas se comparan en cada grupo.</p>
+        <Fig z={1.4} ancho={1100}><HuanucoPairingsTable reference={ref} highlightGroup={1} /></Fig>
+      </>,
+      notas: <>En el tramo ganador, cada grupo de Huánuco queda emparejado con un grupo registrado de KH0408. La tabla muestra qué cuerdas caen en cada uno y cuánto suman.</>,
+    },
+    {
+      id: "porcentaje", capitulo: "El método",
+      cuerpo: <>
+        <p className="titulo">Un porcentaje: el grupo 1.</p>
+        <div className="par-num">
+          <div><span className="et">Huánuco · cuerdas 1–2</span><b><Cuenta v={g1.proporcion_modelo} pct dec={1} /></b><span>{miles.format(g1Modelo)} ÷ {miles.format(totalModelo)}</span></div>
+          <div className="local"><span className="et">{ejemplo.kh} · su grupo 1</span><b><Cuenta v={g1.proporcion} pct dec={1} delay={400} /></b><span>{g1.suma} ÷ {totalEjemplo}</span></div>
+        </div>
+        <p className="bajo">Diferencia: <Cuenta v={Math.abs(g1.proporcion - g1.proporcion_modelo) * 100} dec={1} delay={700} /> puntos.</p>
+      </>,
+      notas: <>Así se calcula cada porcentaje: la suma del grupo entre el total de los seis. En Huánuco el grupo 1 aporta el veinte por ciento; en KH0408, lo que muestra la lámina. Si la diferencia es de cinco puntos o menos, el grupo cuenta como cercano.</>,
+    },
+    {
+      id: "reparto-ejemplo", capitulo: "El método",
+      cuerpo: <>
+        <p className="titulo">{cercanos} de {ejemplo.grupos.length} grupos cercanos a Huánuco.</p>
+        <Fig z={1.5} ancho={1060}><HuanucoDistribution /></Fig>
+      </>,
+      notas: <>El radar pone los seis porcentajes juntos: la línea discontinua es Huánuco, la de color es KH0408. Sumamos las seis diferencias y las dividimos entre dos, porque lo que sobra en un grupo falta en otro. Eso da el parecido del reparto.</>,
+    },
+    {
+      id: "puntaje", capitulo: "El método",
+      cuerpo: <>
+        <p className="titulo">La firma v2 reparte 100 puntos.</p>
+        <div className="puntos">
+          {([["estructura", "Estructura", "Reparto, cuerdas por grupo, cierres y sumas exactas"], ["patrones", "Patrones", "Repeticiones y alternancias"], ["color", "Color", "Relaciones entre colores dominantes"]] as const).map(([k, et, d], n) => {
+            const v = ejemplo.aportes[k] * 100, max = ejemplo.pesos[k] * 100;
+            return (
+              <div key={k}>
+                <span className="et">{et}</span>
+                <b><Cuenta v={v} dec={1} delay={200 + n * 150} /><small> / {max}</small></b>
+                <div className="barra"><i style={{ width: `${(v / max) * 100}%` }} /></div>
+                <span>{d}</span>
+              </div>
+            );
+          })}
+        </div>
+        <p className="bajo">{ejemplo.kh}: <Cuenta v={bestHuanucoTrial.puntaje * 100} dec={1} delay={700} /> de 100.</p>
+      </>,
+      notas: <>La firma v2 da hasta cien puntos: la mayor parte por estructura (el reparto de cantidades, cuántas cuerdas tiene cada grupo, los cierres y las sumas exactas), y el resto por patrones y color. El color nunca se lee como un servicio: solo se mira si los colores se relacionan como en Huánuco.</>,
+    },
+    {
+      id: "pruebas", capitulo: "La evidencia",
+      cuerpo: <>
+        <p className="frase media">Cada parecido, contra lo que podía tumbarlo.</p>
+        <div className="cifras cinco">
+          <div><b><Cuenta v={2000} /></b><span>mezclas por candidato</span></div>
+          <div><b><Cuenta v={179} delay={300} /></b><span>modelos falsos</span></div>
+          <div><b><Cuenta v={300} delay={400} /></b><span>Huánucos plantados</span></div>
+          <div><b><Cuenta v={288} delay={500} /></b><span>universos de parámetros</span></div>
+          <div><b><Cuenta v={5} delay={600} /></b><span>criterios escritos antes de correr</span></div>
+        </div>
+      </>,
+      notas: <>Fijamos antes de mirar qué contaría como parecido. Cada coincidencia pasó por controles que podían tumbarla: mezclas de las cuerdas dentro de cada ficha; ciento setenta y nueve modelos falsos con las mismas sumas en otro orden; trescientos Huánucos dañados plantados en quipus reales; doscientos ochenta y ocho universos de parámetros; y cinco criterios de éxito escritos antes de correr la versión 3.</>,
+    },
+    {
+      id: "si-hay", capitulo: "La evidencia", clase: "acento",
+      cuerpo: <>
+        <p className="grande"><Cuenta v={9} /> frente a <Cuenta v={3.8} dec={1} delay={300} /></p>
+        <p className="bajo">Hay estructura que no es azar.</p>
+        <p className="dato">Coincidencias en el corpus frente a la media de sus mezclas · p 0,004. Con la v3.1, el 29,6 % de los registros supera a 200 quipus sintéticos, donde se esperaría un 5 %.</p>
+      </>,
+      notas: <>Con el umbral del quinto puesto, el corpus da nueve coincidencias; sus mezclas, 3,8 de media, p 0,004; con un umbral fijo de 0,60, cuarenta frente a 25,8. Con la versión 3.1, el 29,6 % de los registros queda por encima del percentil 95 de doscientos quipus sintéticos. <span className="cue">Anexo B si preguntan por el histograma.</span></>,
+    },
+    {
+      id: "no-hay", capitulo: "La evidencia",
+      cuerpo: <>
+        <p className="grande xl"><Cuenta v={12} />.º de 21</p>
+        <p className="bajo">Huánuco, frente a 20 modelos falsos.</p>
+        <p className="dato">Las mismas sumas en otro orden dan un exceso parecido. Y los quipus administrativos conocidos no puntúan más que el resto (p 0,60).</p>
+      </>,
+      notas: <>Pero no es propio de Huánuco. Veinte modelos falsos dan un exceso parecido: Huánuco queda duodécimo de veintiuno. Y el control positivo falla: los quipus administrativos conocidos, de Puruchuco, Incahuasi y Santa, no puntúan más que el resto, p 0,60.</>,
+    },
+    {
+      id: "mensaje", capitulo: "La evidencia",
+      cuerpo: <p className="frase media">Estructura, sí.<br /><span className="acento">Propia de Huánuco, no.</span></p>,
+      notas: <>La conclusión en una frase: en el corpus hay estructura numérica que no se explica por azar, pero no es propia de Huánuco. Por eso no damos un ganador: damos candidatos condicionales.</>,
+    },
+    {
+      id: "radar", capitulo: "Los candidatos",
+      cuerpo: <>
+        <p className="titulo">Seis repartos frente al de Huánuco.</p>
+        <div className="radar">
+          <Fig z={1.55}><MatchRadarChart selectedId={null} /></Fig>
+          <ul>
+            {radar.map((c) => (
+              <li key={c.kh} style={{ "--c": c.color } as CSSProperties}>
+                <b>{c.kh}</b><span>{c.provenance || "sin procedencia"}</span><em>{c.n} de 6</em>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </>,
+      notas: <>Las seis coincidencias altas del corpus Medium, cada una con su color; la línea discontinua es Huánuco. A la derecha, cuántos de los seis grupos quedan a cinco puntos o menos del modelo. Ninguna calca a Huánuco: se parecen en algunos grupos y se apartan en otros. <span className="cue">Página /coincidencias para verlas una a una.</span></>,
+    },
+    {
+      id: "candidatos", capitulo: "Los candidatos",
+      cuerpo: <>
+        <p className="titulo">Candidatos, con su punto débil.</p>
+        <div className="piezas-deck">
+          {CANDIDATOS.map(([kh, lugar, pruebas, debil]) => (
+            <figure key={kh}>
+              <img src={`/img/piezas/${kh.toLowerCase()}.jpg`} alt={`Reconstrucción 3D de ${kh}`} />
+              <figcaption>{kh}<i>{lugar}</i><span className="pr">{pruebas} de 6 pruebas</span><span className="db">{debil}</span></figcaption>
+            </figure>
+          ))}
+        </div>
+        <p className="nombres"><span className="v31">v3.1: KH0246 · KH0104</span></p>
+      </>,
+      notas: <><span className="cue">Plataforma (opcional, 20 s): /sala/KH0494, «Saber más» y «Comparar con Huánuco».</span> KH0494, excavado en Incahuasi y el único de su lote que valida: supera dos mil mezclas y casi todos los modelos falsos, pero sin color deja de ser específico. KH0008: específico, pero sin color ya no supera a sus mezclas. KH0480 y KH0131 resisten el color grueso, pero su especificidad queda en el límite. KH0408 es quinto: en el desempate con KH0321, 51 de 179 modelos falsos lo igualan, frente a 123. En la versión 3.1 suben KH0246 y KH0104.</>,
+    },
+    {
+      id: "loren", capitulo: "Los candidatos",
+      cuerpo: <>
+        <p className="titulo">Otra mirada: KH0494 cuerda a cuerda.</p>
+        {loren ? (
+          <>
+            <div className="metodos">
+              <Metodo nombre="Alineamiento global" que="Empareja en orden, con huecos" s={loren.sequenceGlobal} />
+              <Metodo nombre="Por posición" que="Compara la misma posición relativa" s={loren.sequencePositional} />
+              <Metodo nombre="Por atributos" que="Busca la pareja más parecida" s={loren.sequenceAttributes} />
+            </div>
+            <p className="dato chico">Topología: {loren.topology.candidate.mainCords} colgantes y {loren.topology.candidate.totalDescendants} subsidiarias, frente a {loren.topology.reference.mainCords} y {loren.topology.reference.totalDescendants} de Huánuco.</p>
+          </>
+        ) : <p className="dato">Cargando el comparador…</p>}
+      </>,
+      notas: <>Loren, de nuestro equipo, compara cuerda a cuerda en lugar de grupo a grupo, con tres métodos: alineamiento global, por posición y por atributos. Con KH0494, el mejor de la firma v2, los colores casi nunca coinciden y los valores se apartan bastante: su parecido con Huánuco está en el reparto, no en las cuerdas. Por eso los métodos no se ponen de acuerdo, que es la lámina siguiente. <span className="cue">Calculado en vivo con patternMatcher.</span></>,
+    },
+    {
+      id: "consenso", capitulo: "Los límites", clase: "acento",
+      cuerpo: <>
+        <p className="grande xl"><Cuenta v={0} /></p>
+        <p className="bajo">consensos entre 4 métodos.</p>
+        <p className="dato">Firma v2, firma v3 y los métodos global y de atributos de Loren. Ningún khipu queda en el top 10 de 3 de los 4.</p>
+      </>,
+      notas: <>Comparamos cuatro familias: nuestra firma v2, la v3 y los métodos global y de atributos de Loren. Regla: top diez en tres de las cuatro. Ningún khipu la cumple; con la v3.1 solo KH0250 queda en dos.</>,
+    },
+    {
+      id: "preregistro", capitulo: "Los límites",
+      cuerpo: <>
+        <p className="grande xl"><Cuenta v={0} /> de 5</p>
+        <p className="bajo">criterios cumplidos por la v3 preregistrada.</p>
+        <p className="dato">La v3.1, una corrección declarada, cumple 2 de 5: cobertura y color. Falla estabilidad (30,6 %), sensibilidad (53,4 %) y especificidad. El resultado oficial sigue siendo el preregistrado.</p>
+      </>,
+      notas: <><span className="cue">Plataforma (si hay tiempo): /validacion#v3.</span> La versión 3 se preregistró con cinco criterios y no cumplió ninguno. Encontramos un error en el término de color y lo corregimos después, declarado: la 3.1 cumple cobertura y color, pero falla estabilidad, sensibilidad y especificidad. El resultado oficial sigue siendo el preregistrado.</>,
+    },
+    {
+      id: "no-afirmamos", capitulo: "Los límites",
+      cuerpo: <>
+        <p className="kicker">Lo que no afirmamos</p>
+        <p className="frase media">Una coincidencia es una estructura compatible, no una lectura.</p>
+        <p className="dato">Ningún khipu es «el quipu de Huánuco». Con una sensibilidad del 53 %, no encontrarlo no muestra que no exista. 256 registros siguen sin evaluarse y faltan en el corpus KH0608–KH0630, de Incahuasi.</p>
+      </>,
+      notas: <>No afirmamos que algún khipu sea el quipu de Huánuco ni que diga lo que dice el testimonio. Con una sensibilidad del 53 %, no encontrar un Huánuco no es mostrar que no existe. Hay registros sin evaluar porque tienen menos de seis grupos, y faltan en el corpus los quipus de Incahuasi KH0608 a KH0630.</>,
+    },
+    {
+      id: "cierre", clase: "portada cierre",
+      cuerpo: <>
+        <svg className="tejido" role="img" aria-label="Emblema: la K de khipu, un cordón anudado a una cuerda colgante"><title>Buscador de Huánuco</title></svg>
+        <p className="frase media" style={{ maxWidth: "none" }}>Todo se puede revisar.</p>
+        <nav className="paginas" aria-label="Páginas de la plataforma">
+          <a href="/sala/KH0494">Sala 3D</a>
+          <a href="/coincidencias">Coincidencias</a>
+          <a href="/como-funciona">Cómo funciona</a>
+          <a href="/validacion">¿Es casualidad?</a>
+          <a href="/metodo">Método y datos</a>
+          <a href="/procedencia">Procedencia y ética</a>
+        </nav>
+        <p className="pie">Datos: solo Open Quipu (OKR 2.1.0, MIT) y la ficha QU1001 · github.com/estparcae/visor-quipus-emms</p>
+      </>,
+      notas: <>Todo está en la plataforma: la sala, las coincidencias, cómo funciona, la validación con lo que salió y lo que no, y el código. Lo decidirían una fuente para los colores, posiciones medidas y esos quipus que faltan. La regla ya es reproducible: con esos datos diría si queda algo propio de Huánuco.</>,
+    },
+    {
+      id: "anexo-matriz", capitulo: "Anexo", clase: "anexo",
+      cuerpo: <>
+        <h2>Ninguno resiste los 8 ataques.</h2>
+        <img className="ancha" src="/img/validacion-matriz.jpg" alt="Matriz de ataques: 8 candidatos de la firma v2, 8 pruebas y el punto débil de cada uno." />
+      </>,
+      notas: <><span className="cue">Pregunta «¿por qué no un top 5?» · /validacion#matriz.</span> Damos cinco en orden por robustez, pero como candidatos condicionales: ninguno resiste los ocho ataques; los mejores pasan seis.</>,
+    },
+    {
+      id: "anexo-azar", capitulo: "Anexo", clase: "anexo",
+      cuerpo: <>
+        <h2>Azar y modelos falsos.</h2>
+        <div className="par">
+          <img src="/img/validacion-histograma.jpg" alt="Histograma: las mezclas dan 3,8 coincidencias de media; el corpus real, 9." />
+          <img src="/img/validacion-modelos-falsos.jpg" alt="Exceso de coincidencias de 20 modelos falsos y de Huánuco, que queda 12.º de 21." />
+        </div>
+      </>,
+      notas: <>Si preguntan por el azar: 500 mezclas dentro de cada ficha; en 1 de 500 se llegó a 9 o más, p 0,004. Pero 20 modelos falsos dan un exceso parecido y Huánuco queda 12.º de 21.</>,
+    },
+  ];
+
+  return <Deck laminas={laminas} />;
+}

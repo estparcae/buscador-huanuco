@@ -8,6 +8,5 @@ export const PAGINAS: [href: string, clave: string, titulo: string][] = [
   ["/metodo", "metodo", "Método y datos"],
   ["/procedencia", "procedencia", "Procedencia y ética"],
   ["/glosario", "glosario", "Glosario"],
-  ["/presentacion", "presentacion", "Presentación"],
   ["/exposicion", "exposicion", "Exposición"],
 ];
