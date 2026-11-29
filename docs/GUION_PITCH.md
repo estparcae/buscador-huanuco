@@ -75,7 +75,7 @@ Es una **reconstrucción moderna**: los colores y los espacios los eligió el au
 **Para ti:** «preregistrar» = dejar escrito qué contaría como éxito antes de ver los datos, para no acomodar la regla al resultado.
 
 ### 8 · Cierre (2:40 – 3:00)
-*«Una coincidencia es una estructura compatible, no una lectura del quipu. Todo está en la plataforma: la sala 3D, cada cuerda, cada prueba y el código abierto. Con más datos y una regla preregistrada nueva, este método podría decir si queda algo propio de Huánuco. Gracias.»*
+*«Una coincidencia es una estructura compatible, no una lectura del quipu. Construimos los tres productos que proponen las bases: un buscador visual, el ranking de cinco y la validación contra el azar. Todo está en la plataforma: la sala 3D, cada cuerda, cada prueba y el código abierto. Con más datos y una regla preregistrada nueva, este método podría decir si queda algo propio de Huánuco. Gracias.»*
 
 ---
 
@@ -104,6 +104,10 @@ Es una **reconstrucción moderna**: los colores y los espacios los eligió el au
 - **¿Ética y comunidades?** — Usamos solo el corpus autorizado, no redistribuimos los datos crudos, y la procedencia la tratamos como atribuida. Antes de publicar sobre piezas concretas habría que consultar a las instituciones custodias y a las comunidades.
 
 **Sobre la herramienta**
+
+- **¿Dónde está el buscador visual?** — En la sala: `/sala/KH0494` y «Saber más» muestran cada grupo del modelo con ✔ o ✘, sus cuerdas y los datos faltantes (marcados con «?»). La vista esquemática (`/clasico`) dibuja las cuerdas en el orden registrado, y `/corpus` busca cualquiera de los 584 registros.
+- **¿Qué evidencia cambió el orden entre el quinto y el sexto?** — Dos cosas. El desempate original (KH0408 frente a KH0321: 51 contra 123 de 179 modelos falsos los igualan) y la revisión arqueológica, que sacó a KH0008 (sin procedencia, grupos que no vienen del espaciado, solo color) y subió a KH0321.
+- **¿Dónde está el gráfico de la validación?** — En `/validacion`: el corpus real frente a sus mezclas. El histograma dibuja la media con el conteo anterior (3,8); la corregida es 4,3, y está en la nota de la página.
 
 - **¿Qué es dato y qué es diseño en la sala 3D?** — Largos, nudos, torsión y colores salen de los datos; la curva, el abanico, el grosor y la luz son decisiones visuales.
 - **¿Usaron IA?** — Sí, Claude Code, declarado en el README y en Método. El equipo revisó la regla, los resultados y los textos.
