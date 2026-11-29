@@ -42,7 +42,7 @@ Hackatón Global del Quipu 2026. Repositorio: https://github.com/estparcae/busca
 
 ## Dónde verlo
 
-- **Demo:** https://buscador-huanuco-345224281492.us-central1.run.app (acceso con cuenta autorizada).
+- **Demo:** https://buscador-huanuco-345224281492.us-central1.run.app (acceso con el usuario y la contraseña indicados en el formulario).
 - **Pitch de 3 minutos:** `/exposicion?ruta=pitch`. Versión completa con notas del orador: `/exposicion` (tecla N).
 - **Método y límites:** página Método de la demo y `docs/ANALISIS.md`. Reproducción: `README.md`.
 - **Uso de IA:** Claude Code (Anthropic), declarado en el README y en Método.
