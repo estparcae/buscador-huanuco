@@ -12,7 +12,7 @@ import { S, U, $, esc, fmt, RM, SRGB, ROLE_COLORS, ROLE_ORDER, FINAL, req, motio
 import { buildQuipu, STEP, DOWN } from "./quipu3d.js";
 import { createRope, startSim, stopSim, stepRope, pushRope } from "./fisica.js";
 import { buildFluff, buildShells } from "./pelusa.js";
-import { cosmos, buildCosmos, applyFilter, COSMOS_HOME } from "./cosmos.js";
+import { grafo, buildGrafo, showGrafo, frame as grafoFrame, focusNode } from "./grafo.js";
 import { sala, buildSala, salaGo, salaCamera, salaPick, ensureBuilt, NICHE } from "./sala.js";
 import * as UI from "./ui.js";
 
@@ -61,7 +61,6 @@ function initEngine() {
     const w = host.clientWidth, h = host.clientHeight;
     r.setSize(w, h, false); S.composer.setSize(w, h);
     S.camera.aspect = w / Math.max(1, h); S.camera.updateProjectionMatrix();
-    if (cosmos.points) cosmos.points.material.uniforms.uScale.value = h * 0.5 * r.getPixelRatio();
     req();
   };
   new ResizeObserver(resize).observe(host); resize();
@@ -76,7 +75,7 @@ function initEngine() {
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (S.tween) stepTween(now);
-    if (motion()) { U.uTime.value += dt; if (S.view !== "quipu") S.needsRender = true; if (cosmos.points) cosmos.points.material.uniforms.uTime.value = U.uTime.value; }
+    if (motion()) { U.uTime.value += dt; if (S.view === "sala") S.needsRender = true; }
     if (S.view === "sala") salaCamera(dt);
     if (S.view === "quipu") {
       if (quipu.grow < quipu.growTo) { quipu.grow = RM.matches ? quipu.growTo : Math.min(quipu.growTo, quipu.grow + dt * Math.max(30, quipu.growTo * 0.8)); quipu.rope.clip.constant = quipu.grow; S.needsRender = true; }
@@ -85,6 +84,7 @@ function initEngine() {
       if (quipu.fps.length < 120) quipu.fps.push(dt);
       else if (quipu.fps.length === 120) { quipu.fps.push(0); UI.checkQuality(quipu.fps.slice(0, 120)); }
     }
+    if (S.view === "cosmos") { grafoFrame(); return; }
     const moved = S.view !== "sala" && S.controls.enabled ? S.controls.update() : false;
     if (moved || S.needsRender) { S.needsRender = false; S.composer.render(); placeLabels(); }
   })(last);
@@ -205,15 +205,13 @@ export function setView(v) {
   S.view = v;
   document.body.dataset.vista = v;
   const c = S.controls;
-  S.renderPass.scene = v === "sala" ? sala.scene : v === "cosmos" ? cosmos.scene : quipu.scene;
+  S.renderPass.scene = v === "sala" ? sala.scene : quipu.scene;
+  showGrafo(v === "cosmos");
+  S.renderer.domElement.style.visibility = v === "cosmos" ? "hidden" : "";
   $("#tip").hidden = true;
   c.enabled = v !== "sala";
-  if (v === "cosmos") {
-    S.bloomPass.strength = 0.85; S.bloomPass.threshold = 0.12;
-    c.minDistance = 6; c.maxDistance = 520; c.enablePan = true;
-    c.minPolarAngle = 0.05; c.maxPolarAngle = Math.PI * 0.62; c.minAzimuthAngle = -Infinity; c.maxAzimuthAngle = Infinity;
-    c.autoRotate = motion(); c.autoRotateSpeed = 0.3;
-  } else if (v === "quipu") {
+  if (v === "cosmos") { c.enabled = false; }
+  else if (v === "quipu") {
     c.autoRotate = false; c.minDistance = 3; c.maxDistance = 900; c.enablePan = true; c.screenSpacePanning = true;
     c.minPolarAngle = Math.PI * 0.2; c.maxPolarAngle = Math.PI * 0.8; c.minAzimuthAngle = -Math.PI * 0.4; c.maxAzimuthAngle = Math.PI * 0.4;
   } else {
@@ -249,11 +247,7 @@ export function openRecord(rec, opts = {}) {
     if (i >= 0) { salaGo(i); setTimeout(go, RM.matches ? 0 : 450); return; }
   }
   if (S.view === "cosmos" && !opts.direct) {
-    const d = cosmos.data.find((x) => x.rec === rec);
-    cosmos.points.material.uniforms.uSel.value = cosmos.data.indexOf(d);
-    S.controls.autoRotate = false;
-    const dir = S.camera.position.clone().sub(d.pos).normalize();
-    flyCamera(d.pos.clone().add(dir.multiplyScalar(d.kind === 4 ? 9 : 5)), d.pos, 1000, go);
+    focusNode(rec); setTimeout(go, RM.matches ? 0 : 350);
     return;
   }
   go();
@@ -274,10 +268,7 @@ export function toCosmos(opts = {}) {
   $("#fade").classList.add("on");
   setTimeout(() => {
     clearQuipu(); setView("cosmos");
-    S.camera.position.set(0, 220, 380); S.controls.target.copy(COSMOS_HOME.target); S.controls.update();
     $("#fade").classList.remove("on");
-    flyCamera(opts.pos || COSMOS_HOME.pos, opts.target || COSMOS_HOME.target, 2000, () => { S.controls.autoRotate = motion() && !opts.pos; });
-    cosmos.points.material.uniforms.uSel.value = -1;
     S.current = null;
     announce("Todo el corpus.");
   }, RM.matches ? 0 : 300);
@@ -300,14 +291,6 @@ function castAt(e) {
   const r = S.renderer.domElement.getBoundingClientRect();
   ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, S.camera);
-}
-function cosmosHit(e) {
-  castAt(e);
-  const vis = cosmos.points.geometry.attributes.vis.array;
-  const hits = ray.intersectObject(cosmos.points).filter((h) => vis[h.index] > 0.5);
-  if (!hits.length) return null;
-  hits.sort((a, b) => a.distanceToRay - b.distanceToRay);
-  return hits[0].index;
 }
 function quipuHit(e) {
   castAt(e);
@@ -334,8 +317,7 @@ function onUp(e) {
     if (!h) return;
     if (h.door) { Math.round(sala.pos) === sala.pieces.length ? toCosmos() : salaGo(h.i); return; }
     if (h.i === Math.round(sala.pos)) openRecord(h.rec); else salaGo(h.i);
-  } else if (S.view === "cosmos") { const i = cosmosHit(e); if (i != null) openRecord(cosmos.data[i].rec); }
-  else { const hit = quipuHit(e); if (hit) selectCord(hit.Q, hit.e, false); }
+  } else if (S.view === "quipu") { const hit = quipuHit(e); if (hit) selectCord(hit.Q, hit.e, false); }
 }
 function onPointer(e) {
   if (S.view === "sala") {
@@ -351,15 +333,6 @@ function onPointer(e) {
     return;
   }
   if (drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) drag.moved = true;
-  if (S.view === "cosmos") {
-    const i = cosmosHit(e);
-    cosmos.points.material.uniforms.uHover.value = i ?? -1;
-    S.renderer.domElement.style.cursor = i != null ? "pointer" : "";
-    if (i == null) { showTip(e, null); req(); return; }
-    const r = cosmos.data[i].rec;
-    showTip(e, `<b>${esc(r.k === "QU1001" ? "Huánuco 1549" : nameOf(r))}</b><i>${esc(r.prov || (r.k === "QU1001" ? "pieza de referencia" : "sin procedencia"))}</i>`);
-    req(); return;
-  }
   // quipu: el puntero aparta las cuerdas (C3) y muestra la cuerda bajo el cursor
   castAt(e);
   const p = ray.ray.intersectPlane(zPlane, new THREE.Vector3());
@@ -440,9 +413,12 @@ function placeLabels() {
     l.el.hidden = !show;
     if (show) l.el.style.transform = `translate(${(_v.x * 0.5 + 0.5) * W}px, ${(-_v.y * 0.5 + 0.5) * H}px) translate(-50%, -100%)`;
   };
-  cosmos.labels.forEach((l) => place(l, S.view === "cosmos", 260));
   sala.labels.forEach((l, i) => place(l, S.view === "sala" && i !== Math.round(sala.target), 200));
   quipu.labels.forEach((l) => place(l, S.view === "quipu"));
+  // rótulos de grupo: si dos chocan en pantalla, se oculta el segundo
+  let lastX = -1e9;
+  quipu.labels.filter((l) => !l.el.hidden).map((l) => ({ l, x: l.el.getBoundingClientRect().left })).sort((a, b) => a.x - b.x)
+    .forEach(({ l, x }) => { const w = l.el.getBoundingClientRect().width; if (x < lastX + 4) l.el.hidden = true; else lastX = x + w; });
 }
 
 // ---------------------------------------------------------------- arranque
@@ -469,9 +445,8 @@ async function start() {
   await new Promise((r) => setTimeout(r, 30));
   initEngine();
   buildSala((rec) => openRecord(rec), () => toCosmos());
-  buildCosmos((rec) => openRecord(rec));
-  applyFilter();
-  UI.init({ openRecord, toSala, toCosmos, back, rerender, selectCord, clearCord, salaGo, applyFilter, getQuipu: () => quipu });
+  buildGrafo((rec) => openRecord(rec));
+  UI.init({ openRecord, toSala, toCosmos, back, rerender, selectCord, clearCord, salaGo, getQuipu: () => quipu });
   const foto = new URLSearchParams(location.search).get("foto");
   const h = decodeURIComponent((location.hash || "").slice(1)), fromHash = (foto && byKey(foto)) || (h && byKey(h));
   if (foto) document.body.classList.add("foto");

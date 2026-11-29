@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { S, $, esc, fmt, cm, RM, ROLE_COLORS, FINAL, FIBER, TERM, BEGIN, LONG, isValid, nameOf, byKey, colorText, cssOf, store, announce, motion, req } from "./estado.js";
 import { sala } from "./sala.js";
-import { cosmos } from "./cosmos.js";
+import { grafo, reheat } from "./grafo.js";
 
 let API = null, roomTimer = null;
 const pressed = (id) => $(id).getAttribute("aria-pressed") === "true";
@@ -31,7 +31,7 @@ function renderQualityPicker() {
 const HINTS = {
   sala: "Arrastra o usa ← → para recorrer la sala. Toca una pieza para acercarte.",
   quipu: matchMedia("(pointer: coarse)").matches ? "Desliza el dedo sobre las cuerdas: se mueven. Toca una para leerla." : "Pasa el cursor sobre las cuerdas: se mueven. Toca una para leerla.",
-  corpus: "Cada luz es un quipu. Cuanto más cerca del centro, más se parece a Huánuco.",
+  corpus: "Cada punto es un quipu. Pasa el cursor para ver sus vínculos; acércate con la rueda.",
 };
 let hintTimer = null;
 export function hint(name) {
@@ -193,7 +193,8 @@ export function showCord(Q, e) {
 
 // ---------------------------------------------------------------- buscador del corpus
 function renderList() {
-  const q = $("#q").value.trim().toLowerCase(), f = cosmos.filter;
+  const q = $("#q").value.trim().toLowerCase(), f = grafo.filter;
+  grafo.query = q; grafo.dirty = true;
   const items = S.DATA.records.filter((r) => {
     if (r.k !== "QU1001") { if (f === "validados" && !isValid(r)) return false; if (f === "evaluados" && !r.m) return false; }
     return !q || [r.k, r.kh, r.qu, r.prov, r.alias].some((v) => v && String(v).toLowerCase().includes(q));
@@ -210,8 +211,8 @@ const TOUR = [
   { v: "sala", i: 1, t: "KH0494 · Incahuasi", p: "El candidato más firme: supera 2.000 mezclas al azar y se parece más a Huánuco que a sus variantes." },
   { v: "quipu", k: "KH0494", t: "Cada cuerda, como fue registrada", p: "Largo, nudos y torsión salen de los datos. Pasa el cursor: las cuerdas se mueven. Toca una para leerla." },
   { v: "quipu", k: "KH0008", compare: true, t: "Con Huánuco debajo", p: "KH0008 se parece por el color de sus grupos, no por sus sumas." },
-  { v: "cosmos", t: "Todo el corpus", p: "Cada luz es un quipu; los hilos llegan a los que superan sus mezclas. El patrón aparece en muchos: no es solo de Huánuco." },
-  { v: "cosmos", cam: [0, 120, 30], t: "Lo que no afirmamos", p: "Ninguno resiste todas las pruebas. Parecido no es traducción.", link: ["validacion.html", "Ver las pruebas"] },
+  { v: "cosmos", t: "Todo el corpus", p: "Cada punto es un quipu, unido a su procedencia; los enlaces rojos llegan a Huánuco, más cortos cuanto más se parece. El patrón aparece en muchos." },
+  { v: "cosmos", t: "Lo que no afirmamos", p: "Ninguno resiste todas las pruebas. Parecido no es traducción.", link: ["validacion.html", "Ver las pruebas"] },
 ];
 function showTour(i) {
   const box = $("#tour");
@@ -219,7 +220,7 @@ function showTour(i) {
   const st = TOUR[i];
   if (st.v === "sala") { if (S.view !== "sala") API.toSala(st.i); else API.salaGo(st.i); }
   else if (st.v === "quipu") { setPressed("#tg-compare", !!st.compare); S.busy = false; const r = byKey(st.k); r && API.openRecord(r, { keepFocus: true, direct: S.view === "quipu" }); }
-  else API.toCosmos(st.cam ? { pos: new THREE.Vector3(...st.cam) } : {});
+  else if (S.view !== "cosmos") API.toCosmos();
   box.innerHTML = `<div class="prog"><i style="width:${((i + 1) / TOUR.length) * 100}%"></i></div><h2 id="tour-h">${esc(st.t)}</h2><p>${esc(st.p)}${st.link ? ` <a href="${st.link[0]}">${esc(st.link[1])} ↗</a>` : ""}</p>
     <div class="row"><span class="n">${i + 1} / ${TOUR.length}</span>
     <button type="button" class="pill" id="tour-prev" ${i === 0 ? "disabled" : ""}>Anterior</button>
@@ -234,9 +235,7 @@ function showTour(i) {
 
 // ---------------------------------------------------------------- leyenda (ⓘ)
 function legendHtml() {
-  if (S.view === "cosmos") return `<p><i class="dot" style="background:#ff6f8f"></i>Huánuco 1549</p><p><i class="dot" style="background:var(--gold)"></i>Candidato condicional</p>
-    <p><i class="dot" style="background:#fff"></i>Supera sus mezclas</p><p><i class="dot" style="background:#8a837a"></i>Evaluado</p><p><i class="dot" style="background:#3b3631"></i>Sin evaluar</p>
-    <p class="note">Distancia al centro = parecido. Color = color dominante de sus cuerdas. Altura = tamaño.</p>`;
+  if (S.view === "cosmos") return `<p><i class="dot" style="background:#e0577a"></i>Huánuco 1549</p><p><i class="dot" style="background:#d9b36c"></i>Candidato condicional</p><p><i class="dot" style="background:#d8d3cb"></i>Supera sus mezclas</p><p><i class="dot" style="background:#7d7870"></i>Evaluado · <i class="dot" style="background:#4a4641"></i>Sin evaluar</p><p><i class="dot" style="border:1px solid #8f8a83"></i>Procedencia</p><p class="note">Enlaces rojos: a Huánuco, más cortos cuanto más se parece. Rueda para acercar, arrastra para mover; toca un nodo para abrirlo.</p>`;
   if (S.view === "quipu") return `<p><b>?</b> Cuerda sin valor (no es cero)</p><p><i class="dot" style="background:#e9e2d3"></i>Algodón · <i class="dot" style="background:#7a5a3c"></i>Camélido</p>
     <p class="note">Largo, nudos, torsión, fibra y puntas son datos; el abanico, la curva y el movimiento son convenciones.</p>`;
   return `<p class="note">Las piezas de esta sala son la de referencia, los cuatro candidatos condicionales y los demás registros que superan a sus mezclas.</p>`;
@@ -282,7 +281,7 @@ export function init(api) {
   const toggle = (id, fn) => $(id).addEventListener("click", () => { setPressed(id, !pressed(id)); fn(); });
   toggle("#tg-compare", api.rerender);
   toggle("#tg-groups", api.rerender);
-  toggle("#tg-motion", () => { req(); if (S.view === "cosmos") S.controls.autoRotate = motion(); });
+  toggle("#tg-motion", () => req());
   $("#tg-corpus").addEventListener("click", () => (S.view === "cosmos" ? api.toSala() : api.toCosmos()));
   $("#tour-btn").addEventListener("click", () => showTour(0));
   $("#info").addEventListener("click", () => {
@@ -298,9 +297,9 @@ export function init(api) {
   renderList();
   $("#q").addEventListener("input", renderList);
   document.querySelectorAll("#finder .chips .pill").forEach((b) => b.addEventListener("click", () => {
-    cosmos.filter = b.dataset.f;
+    grafo.filter = b.dataset.f; grafo.dirty = true;
     document.querySelectorAll("#finder .chips .pill").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    api.applyFilter(); renderList(); req();
+    renderList();
   }));
   $("#records").addEventListener("click", (e) => { const b = e.target.closest("button[data-k]"); if (!b) return; const r = S.DATA.records.find((x) => x.k === b.dataset.k); r && api.openRecord(r); });
   if (RM.matches) setPressed("#tg-motion", false);
