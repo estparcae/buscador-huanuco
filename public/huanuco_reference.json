@@ -6,6 +6,15 @@
   "provenance": null,
   "description": "Modelo moderno de referencia de Huánuco",
   "cord_count": 28,
+  "model_group_spacing": [
+    { "model_group": 1, "first_order": 1, "last_order": 2, "group_spacing_cm": 2 },
+    { "model_group": 2, "first_order": 3, "last_order": 6, "group_spacing_cm": 4 },
+    { "model_group": 3, "first_order": 7, "last_order": 12, "group_spacing_cm": 2 },
+    { "model_group": 4, "first_order": 13, "last_order": 21, "group_spacing_cm": 3 },
+    { "model_group": 5, "first_order": 22, "last_order": 24, "group_spacing_cm": 6 },
+    { "model_group": 6, "first_order": 25, "last_order": 25, "group_spacing_cm": 2 },
+    { "model_group": 7, "first_order": 26, "last_order": 26, "group_spacing_cm": null }
+  ],
   "blocks": [
     {
       "id": "E1",

@@ -8,7 +8,7 @@ function isRoot(cord) {
   return Math.abs(cord.okr_level) === 1;
 }
 
-function layoutCords(cords) {
+function layoutCords(cords, modelGroups) {
   const children = new Map();
   const roots = [];
   for (const cord of cords) {
@@ -44,28 +44,34 @@ function layoutCords(cords) {
     branches.forEach((branch, index) => place(branch, node, direction, index, branches.length));
   }
 
-  let lastGroup = null;
+  let previousGroup;
+  let lastSpacing;
   roots.forEach((cord) => {
-    if (lastGroup && lastGroup.okr_group_id !== cord.okr_group_id && lastGroup.group_spacing_cm != null) {
-      const spacing = lastGroup.group_spacing_cm;
-      const extra = spacing > 0 ? 36 : 0;
-      gaps.push({ x: x + (extra - columnWidth) / 2, spacing });
+    const modelGroup = modelGroups?.find(({ first_order, last_order }) =>
+      cord.recorded_order >= first_order && cord.recorded_order <= last_order,
+    );
+    const group = modelGroup?.model_group ?? cord.okr_group_id;
+    if (previousGroup !== group && lastSpacing != null) {
+      const extra = lastSpacing > 0 ? 36 : 0;
+      gaps.push({ x: x + (extra - columnWidth) / 2, spacing: lastSpacing });
       x += extra;
     }
     place(cord, null, cord.okr_level < 0 || cord.okr_classification === "T" ? -1 : 1);
-    lastGroup = cord;
+    previousGroup = group;
+    lastSpacing = modelGroup ? modelGroup.group_spacing_cm : cord.group_spacing_cm;
   });
 
   const minY = Math.min(0, ...nodes.map((node) => node.endY - 34));
   const maxY = Math.max(baseline + 32, ...nodes.map((node) => node.endY + 44));
   const mainEnd = x - 18;
-  const lastSpacing = lastGroup?.group_spacing_cm;
   const width = mainEnd + (lastSpacing == null ? 10 : 104);
   return { nodes, gaps, minY, height: maxY - minY, width, mainEnd, lastSpacing };
 }
 
-export default function QuipuReconstruction({ khId, cords }) {
-  const { nodes, gaps, minY, height, width, mainEnd, lastSpacing } = useMemo(() => layoutCords(cords), [cords]);
+export default function QuipuReconstruction({ khId, cords, modelGroups, draw = false }) {
+  const { nodes, gaps, minY, height, width, mainEnd, lastSpacing } = useMemo(
+    () => layoutCords(cords, modelGroups), [cords, modelGroups],
+  );
   const unplaced = cords.length - nodes.length;
 
   return (
@@ -77,7 +83,7 @@ export default function QuipuReconstruction({ khId, cords }) {
           <desc id="reconstruction-desc">
             Cuerda principal horizontal, cuerdas de nivel 1 y ramas subsidiarias. Cada etiqueta indica el orden local, el valor y el código de color.
           </desc>
-          <path className="reconstruction-main" d={`M10 ${baseline} H${mainEnd}`} />
+          <path className="reconstruction-main" d={`M10 ${baseline} H${mainEnd}`} pathLength={draw ? 1 : undefined} />
           {gaps.map(({ x, spacing }) => (
             <g key={x}>
               <text className="reconstruction-gap" x={x} y={baseline - 14}>{formatSpacing.format(spacing)} cm</text>
@@ -90,10 +96,10 @@ export default function QuipuReconstruction({ khId, cords }) {
               <text x={mainEnd + 12} y={baseline - 5}>{formatSpacing.format(lastSpacing)} cm · fin</text>
             </g>
           )}
-          {nodes.map(({ cord, endY, x, direction, path, orderPath }) => (
-            <g key={cord.cord_id}>
+          {nodes.map(({ cord, endY, x, direction, path, orderPath }, index) => (
+            <g key={cord.cord_id} style={draw ? { "--cord-delay": `${250 + index * 22}ms` } : undefined}>
               <title>{`${orderPath} · nivel ${cord.okr_level} · valor ${cord.total_value ?? "sin dato"} · color ${cord.color_pattern ?? "sin dato"}`}</title>
-              <path className={isRoot(cord) ? "reconstruction-root" : "reconstruction-branch"} d={path} />
+              <path className={isRoot(cord) ? "reconstruction-root" : "reconstruction-branch"} d={path} pathLength={draw ? 1 : undefined} />
               <text x={x} y={endY + (direction < 0 ? -20 : 16)}>
                 <tspan className="reconstruction-order">#{cord.recorded_order ?? "?"}</tspan>
                 <tspan className="reconstruction-value"> {cord.total_value ?? "—"}</tspan>

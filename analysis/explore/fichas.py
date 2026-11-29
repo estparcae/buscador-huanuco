@@ -13,14 +13,16 @@ results/fichas/<KH>.md con:
   - una «Lectura» de 3 líneas que no sobreafirma, con el punto débil de loop/FINDINGS.md.
 Además results/fichas/QU1001.md (el modelo, misma forma) y results/fichas/comparacion_5_6.md
 (5.º KH0408 frente a 6.º KH0321 del ranking por robustez, loop/robustez_iter3.md).
+Exporta las mismas coincidencias a src/coincidencias.json para el visor.
 
 Las cifras de los ataques (p, p_esp, z) se citan de loop/robustez_iter3.md y FINDINGS F14, F18,
 F20 y F21; las ventanas, sumas y proporciones se calculan aquí con el corpus.
 
-Uso (desde la raíz del repo): python3 explore/fichas.py --data <corpus open-quipu/quipus>
+Uso (desde la raíz del repo): python3 analysis/explore/fichas.py --data <corpus open-quipu/quipus>
 Solo librería estándar.
 """
 import argparse
+import json
 import os
 import re
 import sys
@@ -32,7 +34,7 @@ sys.path.insert(0, ROOT)
 
 from quipu import colors, huanuco, load, signature  # noqa: E402
 
-OUT = os.path.join(ROOT, "results", "fichas")
+OUT = os.path.join(os.path.dirname(ROOT), "results", "fichas")
 CANDIDATES = ["KH0494", "KH0008", "KH0480", "KH0131", "KH0408", "KH0321"]
 ROW_ORDER = [1, 2, 3, 4, "otros", 6, 7]
 STATUS_ES = {"no_knots": "sin nudos", "omitted_knots": "nudos omitidos",
@@ -148,8 +150,10 @@ def group_row(g, model_group, best, total):
 def window_table(best, title_model=False):
     groups = best["groups"]
     total = sum(best["sums"].values())
-    lines = ["| Grupo del modelo | Categoría de servicio | Cuerdas (recorded_order) | Valores | Colores | Suma | Proporción / modelo | Coincide (±5 pts) |",
-             "|---|---|---|---|---|---|---|---|"]
+    corpus_column = "" if title_model else " `okr_group_id` en Medium |"
+    corpus_divider = "" if title_model else "---|"
+    lines = [f"| Grupo del modelo |{corpus_column} Categoría de servicio | Cuerdas (recorded_order) | Valores | Colores | Suma | Proporción / modelo | Coincide (±5 pts) |",
+             f"|---|{corpus_divider}---|---|---|---|---|---|---|"]
     order = ROW_ORDER if best["layout"] == "modelo" else [1, 2, 6, 3, 4, 7, "otros"]
     for r in order:
         if r == "otros":
@@ -157,16 +161,19 @@ def window_table(best, title_model=False):
                 for gi in best["others"]:
                     g = groups[gi]
                     cords, vals, cols, suma, prop, coin = group_row(g, 5, best, total)
-                    lines.append(f"| (otros) | {huanuco.GROUPS[5][1]} | {cords} | {vals} | {cols} | {suma} | fuera de las sumas | — |")
+                    corpus_id = "" if title_model else f" {g['gid'] if g['gid'] is not None else 'sin dato'} |"
+                    lines.append(f"| (otros) |{corpus_id} {huanuco.GROUPS[5][1]} | {cords} | {vals} | {cols} | {suma} | fuera de las sumas | — |")
             else:
                 why = "disposición contigua [1 2 6][3 4 7]: no hay hueco" if best["layout"] == "contigua" \
                     else "ningún grupo entre el 4 y el 6 en esta ventana"
-                lines.append(f"| (otros) | {huanuco.GROUPS[5][1]} | — | — | — | — | {why} | — |")
+                corpus_id = "" if title_model else " — |"
+                lines.append(f"| (otros) |{corpus_id} {huanuco.GROUPS[5][1]} | — | — | — | — | {why} | — |")
             continue
         g = groups[best["assign"][r]]
         cords, vals, cols, suma, prop, coin = group_row(g, r, best, total)
         bloque = huanuco.GROUPS[r][0]
-        lines.append(f"| {r} ({bloque}) | {huanuco.GROUPS[r][1]} | {cords} | {vals} | {cols} | {suma} | {prop} | {coin} |")
+        corpus_id = "" if title_model else f" {g['gid'] if g['gid'] is not None else 'sin dato'} |"
+        lines.append(f"| {r} ({bloque}) |{corpus_id} {huanuco.GROUPS[r][1]} | {cords} | {vals} | {cols} | {suma} | {prop} | {coin} |")
     return "\n".join(lines)
 
 
@@ -330,6 +337,10 @@ def sheet(kh, rec, full_rec):
           f"{inc} con vacíos (no se puntúan). Bloque estatal (1+2+6) = {fmt_num(int(best['estatal']))}, "
           f"local (3+4+7) = {fmt_num(int(best['local']))} (modelo 2.000 y 1.880). "
           f"Coinciden {n_matches(best)} de 6 categorías.", "",
+          "**Criterio de agrupación.** En Huánuco (QU1001), los grupos se toman de los rangos de cuerdas "
+          "de la tabla `model_group_spacing` de la ficha de referencia. En esta ficha arqueológica, "
+          "las cuerdas consecutivas con el mismo `okr_group_id` de Medium forman un grupo. La firma v2 "
+          "compara los grupos asignados en cada ventana y conserva la ventana con mayor puntaje.", "",
           window_table(best), "",
           "Las proporciones son la suma del grupo sobre la suma de los seis grupos de la ventana; "
           "en el modelo, sobre 3.880. Los colores son códigos Ascher tal como los registró el autor.", "",
@@ -360,7 +371,7 @@ def sheet(kh, rec, full_rec):
             "componente válida; no cambian las sumas): " + "; ".join(odd) + "."), ""]
     md += ["### Grupos fuera de la ventana", "", outside_groups(best), "",
            "## Lectura", "", lectura(kh, best), ""]
-    return "\n".join(md), best, {"empties": len(empties), "excl": n_excl, "rep": n_rep}
+    return "\n".join(md), best, {"empties": len(empties), "excl": n_excl, "rep": n_rep, "evaluadas": ok}
 
 
 def model_sheet():
@@ -377,11 +388,15 @@ def model_sheet():
           "_El modelo: ficha de referencia de Alejo Rojas (hackatonquipu.com/bases#modelo)._", "",
           header(rec, len(rec["cords"]), "— (modelo)"), "",
           "## Ventana del modelo (sus 7 grupos)", "",
+          "**Criterio de agrupación.** Los grupos de QU1001 siguen los rangos de cuerdas de la "
+          "tabla `model_group_spacing` de la [ficha de referencia](https://hackatonquipu.com/bases#modelo). "
+          "Por ejemplo, el grupo 1 abarca las cuerdas 1 y 2. El campo `okr_group_id` se usa "
+          "para identificar los grupos del corpus Medium.", "",
           f"Puntaje del modelo contra sí mismo {dec(best['score'])} (estructura {dec(best['estructura'])}, "
           f"patrones {dec(best['patrones'])}, color {dec(best['color'])}). Estatal (400 + 400) + (150 + 150 + 200 + 200) "
           f"+ 500 = {fmt_num(best['estatal'])}; local (120 + 60 + 120 + 60 + 400 + 40) + (240 + 40 + 40 + 40 + 60 + 40 + 40 "
           f"+ 40 + 40) + 500 = {fmt_num(best['local'])}.", "",
-          window_table(best), "",
+          window_table(best, title_model=True), "",
           "## Subsidiarias", "", subs_section(best), "",
           "## Lo que falta", "",
           "- Ninguna cuerda vacía y ninguna excluida: es una reconstrucción, no un objeto.",
@@ -458,6 +473,27 @@ def comparison(bests, recs):
     return "\n".join(md)
 
 
+def window_trace(cords, groups):
+    rows = []
+    for layout, assign, others in signature.windows(groups):
+        result = signature.score_window(cords, groups, layout, assign, others)
+        if result is None:
+            continue
+        start, end = result["span"]
+        rows.append({
+            "inicio": cords[start]["order"],
+            "fin": cords[end]["order"],
+            "disposicion": layout,
+            "intermedios": [
+                {"inicio": groups[index]["cords"][0]["order"],
+                 "fin": groups[index]["cords"][-1]["order"]}
+                for index in others
+            ],
+            "puntaje": result["score"],
+        })
+    return sorted(rows, key=lambda row: (row["inicio"], row["fin"], row["disposicion"] != "modelo"))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
@@ -470,9 +506,49 @@ def main():
     full_kh = {r["kh"]: r for r in full.values()}
     os.makedirs(OUT, exist_ok=True)
     bests = {}
+    coincidencias = []
     for kh in CANDIDATES:
-        md, best, info = sheet(kh, by_kh[kh], full_kh[kh])
+        record = by_kh[kh]
+        md, best, info = sheet(kh, record, full_kh[kh])
         bests[kh] = best
+        start, end = best["span"]
+        coincidencias.append({
+            "kh": kh,
+            "quipu_id": record["quipu_id"],
+            "provenance": record["provenance"],
+            "puntaje": round(best["score"], 3),
+            "tramo": {
+                "inicio": record["cords"][start]["order"],
+                "fin": record["cords"][end]["order"],
+                "evaluados": info["evaluadas"],
+            },
+            "pesos": {
+                "estructura": signature.W_STRUCT,
+                "patrones": signature.W_PATTERN,
+                "color": signature.W_COLOR,
+            },
+            "aportes": {
+                "estructura": best["estructura"] * signature.W_STRUCT,
+                "patrones": best["patrones"] * signature.W_PATTERN,
+                "color": best["color"] * signature.W_COLOR,
+            },
+            "estructura": {
+                key: {"peso": weight, "similitud": best[key]}
+                for key, weight in (
+                    ("proporcion", signature.W_PROPORTION),
+                    ("tamanos", signature.W_SIZE),
+                    ("cierres", signature.W_CLOSERS),
+                    ("exactos", signature.W_EXACT),
+                )
+            },
+            "grupos": [
+                {key: row[key] for key in (
+                    "grupo_modelo", "cuerdas", "suma", "proporcion",
+                    "proporcion_modelo", "coincide",
+                )}
+                for row in signature.categories(best)
+            ],
+        })
         with open(os.path.join(OUT, f"{kh}.md"), "w", encoding="utf-8") as f:
             f.write(md)
         print(f"{kh}: puntaje {best['score']:.3f} {best['layout']}, coinciden {n_matches(best)}/6, "
@@ -481,6 +557,11 @@ def main():
         f.write(model_sheet())
     with open(os.path.join(OUT, "comparacion_5_6.md"), "w", encoding="utf-8") as f:
         f.write(comparison(bests, by_kh))
+    example = next(row for row in coincidencias if row["kh"] == "KH0408")
+    example["tramo"]["pruebas"] = window_trace(by_kh["KH0408"]["cords"], bests["KH0408"]["groups"])
+    with open(os.path.join(os.path.dirname(ROOT), "src", "coincidencias.json"), "w", encoding="utf-8") as f:
+        json.dump(coincidencias, f, ensure_ascii=False, indent=2)
+        f.write("\n")
     print(f"escrito en {os.path.relpath(OUT, ROOT)} en {time.time() - t0:.1f} s")
 
 

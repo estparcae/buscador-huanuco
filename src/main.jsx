@@ -4,6 +4,14 @@ import { createRoot } from "react-dom/client";
 import QuipuReconstruction from "./QuipuReconstruction.jsx";
 import "./styles.css";
 import HuanucoReference from "./HuanucoReference.jsx";
+import Coincidencias from "./Coincidencias.jsx";
+import ComoFunciona from "./ComoFunciona.jsx";
+import Exposicion from "./Exposicion.jsx";
+
+const guidePath = `${import.meta.env.BASE_URL}comofunciona`;
+const talkPath = `${import.meta.env.BASE_URL}exposicion`;
+const currentPath = window.location.pathname.replace(/\/$/, "");
+const ReferencePage = { [guidePath]: ComoFunciona, [talkPath]: Exposicion }[currentPath];
 
 function CordOverview({ count, viewport, onNavigate }) {
   const { width, scrollWidth, left } = viewport;
@@ -83,6 +91,7 @@ function CordDiagram({ cords }) {
 }
 
 function Viewer({ quipus, reconstructions, reference, profiles }) {
+  const [view, setView] = useState(() => window.location.hash === "#coincidencias" ? "matches" : "model");
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState(Object.keys(quipus)[0]);
   const [showReconstruction, setShowReconstruction] = useState(false);
@@ -100,81 +109,115 @@ function Viewer({ quipus, reconstructions, reference, profiles }) {
   );
   const cordCount = reconstructing ? reconstructedCords.length : cords?.length;
 
+  function exploreMatch(quipuId, khId) {
+    const recordIndex = reconstructions[quipuId]?.findIndex((item) => item.khId === khId) ?? -1;
+    setQuery("");
+    setSelectedId(quipuId);
+    setShowReconstruction(recordIndex >= 0);
+    if (recordIndex >= 0) {
+      setSelectedRecords((current) => ({ ...current, [quipuId]: recordIndex }));
+    }
+    setView("corpus");
+  }
+
   return (
     <>
       <header className="masthead">
-  <h1>Visor de quipus</h1>
-</header>
+        <h1>Visor de quipus</h1>
+        <nav className="walkthrough-entry-links" aria-label="Guía y presentación">
+          <a className="walkthrough-entry" href={guidePath}>Cómo funciona</a>
+          <a className="walkthrough-entry" href={talkPath}>Exposición</a>
+        </nav>
+      </header>
+      <nav className="viewer-tabs" aria-label="Vistas del visor">
+        <button type="button" aria-pressed={view === "model"} onClick={() => setView("model")}>
+          Modelo de Huánuco
+        </button>
+        <button type="button" aria-pressed={view === "matches"} onClick={() => setView("matches")}>
+          Coincidencias encontradas
+        </button>
+        <button type="button" aria-pressed={view === "corpus"} onClick={() => setView("corpus")}>
+          Explorar quipus
+        </button>
+      </nav>
+      {view === "model" ? (
+        <main className="viewer-model">
+          <HuanucoReference reference={reference} />
+        </main>
+      ) : view === "matches" ? (
+        <main className="viewer-model">
+          <Coincidencias onExplore={exploreMatch} />
+        </main>
+      ) : (
+        <main className="layout" aria-label="Explorar quipus">
+          <aside className="card sidebar" aria-label="Buscar y seleccionar quipus">
+            <form onSubmit={(event) => {
+              event.preventDefault();
+              if (visibleIds.length) setSelectedId(visibleIds.includes(filter) ? filter : visibleIds[0]);
+            }}>
+              <label htmlFor="quipu-search">Buscar por ID</label>
+              <div className="search-field">
+                <input id="quipu-search" type="search" placeholder="Ej. QU0001" value={query}
+                       onChange={(event) => setQuery(event.target.value)} />
+              </div>
+            </form>
+            <ul className="quipu-list">
+              {visibleIds.map((id) => (
+                <li key={id}>
+                  <button type="button" aria-pressed={id === selectedId} onClick={() => setSelectedId(id)}>
+                    {id}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {!visibleIds.length && <p className="note">No se encontró ese quipu.</p>}
+          </aside>
 
-<HuanucoReference reference={reference} />
-      <main className="layout">
-        <aside className="card sidebar" aria-label="Buscar y seleccionar quipus">
-          <form onSubmit={(event) => {
-            event.preventDefault();
-            if (visibleIds.length) setSelectedId(visibleIds.includes(filter) ? filter : visibleIds[0]);
-          }}>
-            <label htmlFor="quipu-search">Buscar por ID</label>
-            <div className="search-field">
-              <input id="quipu-search" type="search" placeholder="Ej. QU0001" value={query}
-                     onChange={(event) => setQuery(event.target.value)} />
-            </div>
-          </form>
-          <ul className="quipu-list">
-            {visibleIds.map((id) => (
-              <li key={id}>
-                <button type="button" aria-pressed={id === selectedId} onClick={() => setSelectedId(id)}>
-                  {id}
-                </button>
-              </li>
-            ))}
-          </ul>
-          {!visibleIds.length && <p className="note">No se encontró ese quipu.</p>}
-        </aside>
+          <section className="card diagram" aria-labelledby="quipu-title">
+            <header className="diagram-header">
+              <div>
+                <h2 id="quipu-title">{selectedId ?? "Visor de quipus"}</h2>
+                {cordCount > 0 && <p className="note">{reconstructing ? record.khId : "Posición · valor · código de color"}</p>}
+              </div>
+              <div className="diagram-actions">
+                {cordCount > 0 && (
+                  <span className="cord-count">{cordCount} {cordCount === 1 ? "cuerda" : "cuerdas"}</span>
+                )}
+                {canReconstruct && (
+                  <button type="button" className="reconstruction-toggle" aria-pressed={reconstructing}
+                          onClick={() => setShowReconstruction(!showReconstruction)}>
+                    Reconstrucción
+                  </button>
+                )}
+                {reconstructing && records.length > 1 && (
+                  <select className="reconstruction-toggle" aria-label="Ficha KH"
+                          value={selectedRecords[selectedId] ?? 0}
+                          onChange={(event) => setSelectedRecords({
+                            ...selectedRecords, [selectedId]: Number(event.target.value),
+                          })}>
+                    {records.map(({ khId }, index) => <option key={khId} value={index}>{khId}</option>)}
+                  </select>
+                )}
+              </div>
+            </header>
+            {reconstructing ? (
+              <QuipuReconstruction key={`${selectedId}/${record.khId}`} khId={record.khId} cords={reconstructedCords} />
+            ) : cords?.length ? (
+              <CordDiagram key={selectedId} cords={cords} />
+            ) : <p className="note">{selectedId
+              ? "El quipu figura en el catálogo del SQLite, pero la tabla de cuerdas no tiene registros para este ID."
+              : "El corpus está vacío."}</p>}
+          </section>
 
-        <section className="card diagram" aria-labelledby="quipu-title">
-          <header className="diagram-header">
-            <div>
-              <h2 id="quipu-title">{selectedId ?? "Visor de quipus"}</h2>
-              {cordCount > 0 && <p className="note">{reconstructing ? record.khId : "Posición · valor · código de color"}</p>}
-            </div>
-            <div className="diagram-actions">
-              {cordCount > 0 && (
-                <span className="cord-count">{cordCount} {cordCount === 1 ? "cuerda" : "cuerdas"}</span>
-              )}
-              {canReconstruct && (
-                <button type="button" className="reconstruction-toggle" aria-pressed={reconstructing}
-                        onClick={() => setShowReconstruction(!showReconstruction)}>
-                  Reconstrucción
-                </button>
-              )}
-              {reconstructing && records.length > 1 && (
-                <select className="reconstruction-toggle" aria-label="Ficha KH"
-                        value={selectedRecords[selectedId] ?? 0}
-                        onChange={(event) => setSelectedRecords({
-                          ...selectedRecords, [selectedId]: Number(event.target.value),
-                        })}>
-                  {records.map(({ khId }, index) => <option key={khId} value={index}>{khId}</option>)}
-                </select>
-              )}
-            </div>
-          </header>
-          {reconstructing ? (
-            <QuipuReconstruction key={`${selectedId}/${record.khId}`} khId={record.khId} cords={reconstructedCords} />
-          ) : cords?.length ? (
-            <CordDiagram key={selectedId} cords={cords} />
-          ) : <p className="note">{selectedId
-            ? "El quipu figura en el catálogo del SQLite, pero la tabla de cuerdas no tiene registros para este ID."
-            : "El corpus está vacío."}</p>}
-        </section>
-
-              {record && reconstructedCords?.length > 0 && (
-        <ComparatorPanel
-          reference={reference}
-          candidateCords={reconstructedCords}
-          khId={record.khId}
-        />
+          {record && reconstructedCords?.length > 0 && (
+            <ComparatorPanel
+              reference={reference}
+              candidateCords={reconstructedCords}
+              khId={record.khId}
+            />
+          )}
+        </main>
       )}
-      </main>
       <footer className="credits">
         Made by <strong>Binary Warmis</strong> para la Hackatón Global del Quipu
       </footer>
@@ -206,6 +249,10 @@ function App() {
 
     async function load() {
       try {
+        if (ReferencePage) {
+          setData({ reference: await loadJson("huanuco_reference.json") });
+          return;
+        }
         const embedded = document.getElementById("embedded-quipus");
 
         const [quipusData, reference, profiles] = await Promise.all([
@@ -237,14 +284,19 @@ function App() {
   if (failed) {
     return (
       <p className="status" role="alert">
-        No se pudieron cargar los datos del corpus o del modelo de Huánuco.
-        Revisa que los tres archivos JSON estén dentro de public/.
+        {ReferencePage
+          ? "No se pudo cargar el modelo de Huánuco."
+          : "No se pudieron cargar los datos del corpus o del modelo de Huánuco. Revisa que los tres archivos JSON estén dentro de public/."}
       </p>
     );
   }
 
   if (!data) {
     return <p className="status" role="status">Cargando quipus…</p>;
+  }
+
+  if (ReferencePage) {
+    return <ReferencePage reference={data.reference} />;
   }
 
   const legacyRecord = data.quipus.reconstruction;
