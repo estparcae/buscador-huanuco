@@ -20,6 +20,7 @@ from collections import defaultdict
 from quipu import align, colors, huanuco, load, null, signature
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "results")  # --out lo cambia (variantes de sensibilidad)
 MIN_EVAL_REPS = 20
 
 
@@ -31,9 +32,15 @@ def main():
     ap.add_argument("--top", type=int, default=5)
     ap.add_argument("--controls", type=int, default=20, help="modelos de control (sumas permutadas)")
     ap.add_argument("--reps-control", type=int, default=50)
+    ap.add_argument("--sin-nudos-cero", action="store_true",
+                    help="sensibilidad declarada: una cuerda sin nudos vale 0 (por defecto es un vacío)")
+    ap.add_argument("--out", help="carpeta de salida; con ella no se escribe viewer/data.json")
     args = ap.parse_args()
+    global OUT
+    if args.out:
+        OUT = os.path.abspath(args.out)
 
-    records, n_quipus = load.load(os.path.join(args.data, "medium/quipus.sqlite"))
+    records, n_quipus = load.load(os.path.join(args.data, "medium/quipus.sqlite"), sin_nudos_cero=args.sin_nudos_cero)
     load_extras(args.data)
     print(f"{n_quipus} fichas de inventario, {len(records)} registros con cuerdas de nivel 1")
 
@@ -132,11 +139,14 @@ def main():
     for k in ranked[:20]:
         by_prov[records[k]["provenance"] or "sin procedencia"]["top20"] += 1
 
-    os.makedirs(os.path.join(HERE, "results"), exist_ok=True)
+    os.makedirs(OUT, exist_ok=True)
     write_ranking(records, real, p, qv, seq, p_seq, status, ranked)
     write_top(records, real, p, qv, seq, p_seq, ranked, args.top, validation, by_prov)
-    with open(os.path.join(HERE, "results/validacion.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(OUT, "validacion.json"), "w", encoding="utf-8") as f:
         json.dump(validation, f, ensure_ascii=False, indent=1)
+    if args.out:
+        print(f"listo: {OUT} (sin tocar viewer/data.json)")
+        return
     write_viewer(records, real, p, qv, seq, ranked, validation, status)
     print("listo: results/ y viewer/data.json")
 
@@ -186,7 +196,7 @@ def controls(records, evaluable, n_rep, real, reps):
 
 def write_ranking(records, real, p, qv, seq, p_seq, status, ranked):
     pos = {k: i + 1 for i, k in enumerate(ranked)}
-    path = os.path.join(HERE, "results/ranking.csv")
+    path = os.path.join(OUT, "ranking.csv")
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["puesto", "registro", "quipu_id", "kh", "procedencia", "cuerdas_nivel1", "estado",
@@ -281,7 +291,7 @@ def write_top(records, real, p, qv, seq, p_seq, ranked, top, validation, by_prov
         if d["evaluados"] == 0:
             continue
         L.append(f"| {pv} | {d['registros']} | {d['evaluados']} | {statistics.mean(d['puntajes']):.3f} | {d['top20']} |")
-    with open(os.path.join(HERE, "results/top.md"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(OUT, "top.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(L) + "\n")
 
 

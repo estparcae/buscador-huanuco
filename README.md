@@ -67,6 +67,7 @@ cd analysis && python3 run.py --data data/open-quipu --reps 500   # firma v2, ~2
 - **Unidad:** cada ficha KH. Se toman las colgantes de nivel 1 con sus subsidiarias.
 - **Exclusiones:** cuerdas no colgantes (T, TPA, M, K, PA, X, A–F) y grupo 0.
 - **Valores:** un valor vacío nunca cuenta como cero.
+- **Sensibilidad «sin nudos = 0»:** la organización respondió que una cuerda sin nudos vale 0, mientras las bases piden no contarla como cero. Corrimos la misma regla con las dos lecturas (`python3 analysis/run.py … --sin-nudos-cero --out …`): como vacío se evalúan 103 registros (9 frente a 3,8, p 0,004); como cero, 294 (15 frente a 10,6, p 0,086). Los cinco candidatos superan sus mezclas en las dos. Detalle en `results/sensibilidad_sin_nudos_cero.md`.
 - **Cobertura** (584 registros KH en 600 quipus): la firma v2 evalúa 103 (277 quedan fuera por tener menos de 6 grupos y 204 por vacíos); la v3 preregistrada, 242 (fuera: 277 + 65); la v3.1, 328 (fuera: 217 + 39, es decir, 256). Cifras de `results/top.md` y `plataforma/datos/validacion_v3*.json`.
 - **Redistribución:** el corpus crudo no se sube al repo (bases §8): `public/quipus.json`, `plataforma/datos/quipus_medium.json`, `quipus_visor.json` y `analysis/viewer/data.json` se generan con los scripts y están en `.gitignore`. La demo desplegada está detrás de IAP.
 

@@ -15,6 +15,7 @@
         <li><a href="#v3">Firma v3</a></li>
         <li><a href="#v31">v3.1</a></li>
         <li><a href="#cuerda-a-cuerda">Cuerda a cuerda</a></li>
+        <li><a href="#sin-nudos">Sin nudos = 0</a></li>
         <li><a href="#sin-clustering">Por qué no clustering</a></li>
         <li><a href="#pruebas">Pruebas</a></li>
         <li><a href="#limites">Límites</a></li>
@@ -40,7 +41,7 @@
             <li>la plata, «60 y 60», queda en una cuerda de 60;</li>
             <li>el oro, «3 de cada 100», queda en 120;</li>
             <li>la sal, «60, 40 o 50», queda en 40;</li>
-            <li>las subsidiarias 10 y 20 y el grupo 5 no están entre las 23 cuerdas del testimonio;</li>
+            <li>las subsidiarias 10 y 20 y el grupo 5 no están entre las 23 cuerdas del testimonio. El grupo 5 (68, 40, 40) son otros servicios: 68 guardas de tambo y 80 cargadores en dos cuerdas de 40; las vírgenes del Inca no tienen registro;</li>
             <li>el total de 4.000 (cuatro waranqas) no aparece en el testimonio.</li>
           </ul>
           <p>Según las bases, el espaciado de la ficha es ilustrativo. Los colores son elecciones de la reconstrucción: el testimonio de 1549 no registra colores. Esto pesa en los resultados, porque la poca especificidad que encontramos depende del color.</p>
@@ -160,6 +161,18 @@
         </div>
       </section>
 
+      <section id="sin-nudos">
+        <h2>Sensibilidad: una cuerda sin nudos vale 0</h2>
+        <div class="prose">
+          <p>Las bases piden no contar una cuerda vacía como cero, y así está el resultado oficial: una cuerda sin nudos es un dato que falta. La organización respondió en el evento que «sin nudos = 0». Corrimos la misma regla (firma v2, 500 mezclas, 20 modelos falsos) con las dos lecturas, como variante declarada:</p>
+          <ul>
+            <li><b>Sin nudos = vacío (oficial):</b> 103 registros evaluados; 9 coincidencias frente a 3,8 de las mezclas (p 0,004); Huánuco queda 12.º entre 21 modelos.</li>
+            <li><b>Sin nudos = 0:</b> 294 registros evaluados; 15 frente a 10,6 (p 0,086); con umbral fijo ya no hay exceso; Huánuco queda 1.º entre 21 modelos.</li>
+          </ul>
+          <p>Los cinco candidatos (KH0008, KH0480, KH0408, KH0494 y KH0131) superan a sus propias mezclas con las dos lecturas. Con la segunda, el primero pasa a ser KH0246, de Leymebamba. Detalle y cómo correrlo en <code>results/sensibilidad_sin_nudos_cero.md</code>.</p>
+        </div>
+      </section>
+
       <section id="sin-clustering">
         <h2>Por qué una plantilla y no clustering</h2>
         <div class="prose">
@@ -181,6 +194,7 @@
             <li><b>Huánucos plantados.</b> 300 copias dañadas del modelo (escala ×0,05 a ×1, ruido ±10 %, 0 a 20 % de vacíos, 0 a 2 fusiones o divisiones) dentro de registros reales. Mide cuánto daño tolera el método antes de perder un Huánuco real: se recupera el 45,6 % en v3 y el 53,4 % en v3.1.</li>
             <li><b>Nulo sintético.</b> 200 quipus generados por el fondo. En v3.1, el 29,6 % de los registros reales supera el percentil 95 sintético: el corpus tiene más estructura que el fondo, pero no necesariamente de Huánuco.</li>
             <li><b>Multiverso.</b> κ ∈ {50, 150, 400} × color sí o no × 24 variantes × dos niveles de cierres: 288 universos. Cada candidato recibe el porcentaje de universos en que queda en el top 10.</li>
+            <li><b>Mezcla por grupos enteros.</b> Además de mezclar cuerdas, se reordenan los grupos completos dentro de la ficha, con todas sus cuerdas. La organización respondió que el orden de los grupos es el más determinante. Con 2.000 mezclas, los cuatro finalistas la superan: KH0008 p 0,0045, KH0480 0,011, KH0131 0,013 y KH0494 0,046, al límite (0,042 a 0,051 según la semilla).</li>
             <li><b>Ataques en v2.</b> Orden invertido, grilla de pesos, mezcla por grupos enteros, ajuste por tamaño, tres semillas, familias de color gruesas, sin color y especificidad. La matriz junta 8.</li>
             <li><b>Comparaciones múltiples.</b> Benjamini-Hochberg sobre todos los registros con p; usamos q &lt; 0,1.</li>
           </ul>
@@ -199,6 +213,7 @@
             <li>No hay fechas directas para ningún candidato. «Ica» o «Paracas» son lugares de hallazgo, no culturas.</li>
             <li>Los pesos de v2 y los priors de v3 son decisiones del equipo. Por eso publicamos el multiverso completo.</li>
             <li>Las cuatro fichas del objeto de Berlín VA 42607 (KH0479 a KH0482) son un solo objeto y cuentan como un candidato.</li>
+            <li><b>Plan frente a ejecución.</b> El modelo es un plan: bloques casi iguales y pares como 400 + 400, que según la organización son típicos de un plan inca de la sierra. La organización espera que el corpus sea sobre todo de quipus de ejecución de la costa, salvo los de Leymebamba y Arica. Como comparamos contra un plan, es esperable que ningún quipu costeño lo calque. KH0246, de Leymebamba, es uno de los que suben con la corrección v3.1.</li>
           </ul>
         </div>
       </section>

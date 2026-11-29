@@ -121,16 +121,16 @@ export default function Exposicion() {
     {
       id: "vacios", capitulo: "Los datos",
       cuerpo: <>
-        <p className="titulo">Un vacío no es un cero.</p>
+        <p className="titulo">Un dato vacío no se inventa.</p>
         <div className="cifras">
           <div><b>{aud ? <Cuenta v={aud.totalCords} /> : "52.706"}</b><span>cuerdas auditadas en {aud ? miles.format(aud.recordsAudited) : "588"} registros</span></div>
           <div><b>{aud ? <Cuenta v={aud.valuesMissing} delay={350} /> : "16.945"}</b><span>sin valor: casi todas sin nudos</span></div>
           <div><b>{aud ? <Cuenta v={aud.valuesMissing / aud.totalCords} pct dec={1} delay={500} /> : "32,1 %"}</b><span>de las cuerdas no suman</span></div>
           <div><b>{aud ? <Cuenta v={aud.colorsMissing} delay={650} /> : "1.305"}</b><span>sin color registrado</span></div>
         </div>
-        <p className="dato chico">Una cuerda sin nudos no vale cero: no sabemos cuánto vale. Un grupo incompleto no se evalúa o se trata como desconocido.</p>
+        <p className="dato chico">Las bases piden no contar una cuerda sin nudos como cero; la organización respondió que vale cero. Probamos las dos lecturas: como vacío se evalúan 103 registros; como cero, 294. Los cinco candidatos superan sus mezclas en las dos.</p>
       </>,
-      notas: <>La auditoría del corpus Medium: de casi cincuenta y tres mil cuerdas, un tercio no tiene valor que sumar, casi siempre porque no tiene nudos, y mil trescientas no tienen color. Si contáramos esos vacíos como ceros, inventaríamos repartos. Por eso un bloque incompleto no se evalúa o se trata como desconocido. <span className="cue">Cifras leídas en vivo de attributes_audit.json.</span></>,
+      notas: <>La auditoría del corpus Medium: de casi cincuenta y tres mil cuerdas, un tercio no tiene valor que sumar, casi siempre porque no tiene nudos, y mil trescientas no tienen color. Las bases piden no contar esas cuerdas como cero, y así está el resultado oficial: un grupo con una cuerda sin valor no se evalúa. La organización respondió después que sin nudos es cero. Corrimos las dos lecturas con la misma regla. Como vacío: 103 registros evaluados, nueve coincidencias frente a 3,8 de las mezclas, p 0,004, y Huánuco duodécimo entre veintiún modelos. Como cero: 294 registros, quince frente a 10,6, p 0,086, y Huánuco primero entre los veintiuno. Los cinco candidatos superan sus propias mezclas en las dos lecturas, y en la segunda sube al primer puesto KH0246, de Leymebamba. <span className="cue">Detalle: results/sensibilidad_sin_nudos_cero.md.</span></>,
     },
     {
       id: "disposiciones", capitulo: "El método",
@@ -209,8 +209,9 @@ export default function Exposicion() {
           <div><b><Cuenta v={288} delay={500} /></b><span>universos de parámetros</span></div>
           <div><b><Cuenta v={5} delay={600} /></b><span>criterios escritos antes de correr</span></div>
         </div>
+        <p className="dato chico">Y el orden de los grupos completos: los cuatro finalistas superan también la mezcla de grupos enteros.</p>
       </>,
-      notas: <>Fijamos antes de mirar qué contaría como parecido. Cada coincidencia pasó por controles que podían tumbarla: mezclas de las cuerdas dentro de cada ficha; ciento setenta y nueve modelos falsos con las mismas sumas en otro orden; trescientos Huánucos dañados plantados en quipus reales; doscientos ochenta y ocho universos de parámetros; y cinco criterios de éxito escritos antes de correr la versión 3. <span className="cue">Si preguntan por clustering:</span> no agrupamos porque la literatura reciente muestra que el agrupamiento junta los quipus por tamaño (un reanálisis de 650 quipus: el tamaño explica entre el 42 y el 70 % de la variación). Comparamos contra el modelo con una regla fija y la probamos contra mezclas del mismo tamaño.</>,
+      notas: <>Fijamos antes de mirar qué contaría como parecido. La organización respondió que el orden de los grupos es el más determinante, y eso también lo probamos: reordenamos los grupos completos de cada ficha; con dos mil mezclas los cuatro finalistas la superan (KH0008 p 0,0045, KH0480 0,011, KH0131 0,013 y KH0494 0,046, al límite). Cada coincidencia pasó por controles que podían tumbarla: mezclas de las cuerdas dentro de cada ficha; ciento setenta y nueve modelos falsos con las mismas sumas en otro orden; trescientos Huánucos dañados plantados en quipus reales; doscientos ochenta y ocho universos de parámetros; y cinco criterios de éxito escritos antes de correr la versión 3. <span className="cue">Si preguntan por clustering:</span> no agrupamos porque la literatura reciente muestra que el agrupamiento junta los quipus por tamaño (un reanálisis de 650 quipus: el tamaño explica entre el 42 y el 70 % de la variación). Comparamos contra el modelo con una regla fija y la probamos contra mezclas del mismo tamaño.</>,
     },
     {
       id: "si-hay", capitulo: "La evidencia", clase: "acento",
