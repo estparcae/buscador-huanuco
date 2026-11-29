@@ -59,6 +59,8 @@ cd analysis && python3 run.py --data data/open-quipu --reps 500   # firma v2, ~2
 - **Loop de investigación** (`docs/loop/`): 30 hallazgos con su script en `analysis/explore/`. Resumen en `docs/loop/RESUMEN.md`.
 - **Documentos:** glosario (`docs/GLOSARIO.md`), estado del arte (`docs/estado-del-arte.md`), plan de la firma v3 y formato común para los métodos de comparación (`docs/CONTRATO_METODOS.md`).
 
+**Por qué una plantilla y no clustering.** No usamos K-Means ni otro agrupamiento: comparamos cada ficha con el modelo fijo (QU1001) con una regla escrita antes de mirar. Un reanálisis de 650 quipus (arXiv 2610.38580, preprint) encuentra que el tamaño explica entre el 42 y el 70 % de la variación estructural y que el agrupamiento genérico no supera a un modelo nulo; por eso las pruebas comparan cada ficha con mezclas de sus propias cuerdas, del mismo tamaño. «Grupo» en este repo es siempre `okr_group_id`, nunca un grupo calculado.
+
 ### Uso del corpus
 
 - **Fuente:** Open Quipu (github.com/open-quipu/quipus), edición Medium, basada en OKR 2.1.0 (MIT). La tabla de colores Ascher sale de la edición Large. No se usaron datos fuera del corpus oficial.

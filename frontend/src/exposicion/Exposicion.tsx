@@ -210,7 +210,7 @@ export default function Exposicion() {
           <div><b><Cuenta v={5} delay={600} /></b><span>criterios escritos antes de correr</span></div>
         </div>
       </>,
-      notas: <>Fijamos antes de mirar qué contaría como parecido. Cada coincidencia pasó por controles que podían tumbarla: mezclas de las cuerdas dentro de cada ficha; ciento setenta y nueve modelos falsos con las mismas sumas en otro orden; trescientos Huánucos dañados plantados en quipus reales; doscientos ochenta y ocho universos de parámetros; y cinco criterios de éxito escritos antes de correr la versión 3.</>,
+      notas: <>Fijamos antes de mirar qué contaría como parecido. Cada coincidencia pasó por controles que podían tumbarla: mezclas de las cuerdas dentro de cada ficha; ciento setenta y nueve modelos falsos con las mismas sumas en otro orden; trescientos Huánucos dañados plantados en quipus reales; doscientos ochenta y ocho universos de parámetros; y cinco criterios de éxito escritos antes de correr la versión 3. <span className="cue">Si preguntan por clustering:</span> no agrupamos porque la literatura reciente muestra que el agrupamiento junta los quipus por tamaño (un reanálisis de 650 quipus: el tamaño explica entre el 42 y el 70 % de la variación). Comparamos contra el modelo con una regla fija y la probamos contra mezclas del mismo tamaño.</>,
     },
     {
       id: "si-hay", capitulo: "La evidencia", clase: "acento",

@@ -15,6 +15,7 @@
         <li><a href="#v3">Firma v3</a></li>
         <li><a href="#v31">v3.1</a></li>
         <li><a href="#cuerda-a-cuerda">Cuerda a cuerda</a></li>
+        <li><a href="#sin-clustering">Por qué no clustering</a></li>
         <li><a href="#pruebas">Pruebas</a></li>
         <li><a href="#limites">Límites</a></li>
         <li><a href="#ia">Uso de IA</a></li>
@@ -43,6 +44,12 @@
             <li>el total de 4.000 (cuatro waranqas) no aparece en el testimonio.</li>
           </ul>
           <p>Según las bases, el espaciado de la ficha es ilustrativo. Los colores son elecciones de la reconstrucción: el testimonio de 1549 no registra colores. Esto pesa en los resultados, porque la poca especificidad que encontramos depende del color.</p>
+          <h4>Lo que confirma el material del evento</h4>
+          <ul>
+            <li><b>El bootcamp «Algoritmo Alejo Rojas»</b> arma el quipu desde el testimonio, cuerda por cuerda, con los mismos valores y colores de la ficha. Allí aparece también una lectura simétrica, 2.000 + 2.000 = 4.000 (las cuatro waranqas). Seguimos la ficha (2.000 y 1.880) porque las bases aclaran que el 4.000 es una referencia administrativa y no la división entre lo estatal y lo local.</li>
+            <li><b>La visita de Canta, también de 1549</b> (Pärssinen y Kiviharju, <i>Textos Andinos</i>, doc. 36; AGI, Patronato 95B), registra un censo y un tributo cuyas cifras exactas, según los editores, «deriva[n] de los khipus locales». Es contexto: muestra que las visitas de ese año copiaban registros de quipus administrativos, el género que buscamos. No usamos sus cifras como datos.</li>
+            <li><b>Las biparticiones</b> que Alejo Rojas señala en los quipus (presentadas en el evento) son la base de nuestra regla: dos bloques contiguos con una subdivisión comparable.</li>
+          </ul>
         </div>
       </section>
 
@@ -150,6 +157,16 @@
           <p><b>Correlación.</b> Los métodos cuerda a cuerda casi no se correlacionan con v2 y v3 (Spearman entre −0,23 y 0,14); v2 y v3 entre sí, 0,38.</p>
           <h4>Consenso de cuatro familias</h4>
           <p>Regla: top 10 en al menos 3 de 4 familias (alineamiento global, por atributos, v2 y v3). Ningún registro cumple. Tres quedan en dos familias: KH0250 (los dos métodos cuerda a cuerda, sin pasar sus mezclas ni los permutados), KH0480 y KH0168 (v2 y v3, fuera de los primeros 150 cuerda a cuerda).</p>
+        </div>
+      </section>
+
+      <section id="sin-clustering">
+        <h2>Por qué una plantilla y no clustering</h2>
+        <div class="prose">
+          <p>No usamos K-Means ni otro agrupamiento automático. El análisis corre solo con la biblioteca estándar de Python (y numpy en la firma v3). En vez de dejar que un algoritmo forme grupos, comparamos cada ficha con una plantilla fija, el modelo de Huánuco, con una regla escrita antes de mirar los datos.</p>
+          <p>Cuando decimos «grupo» hablamos de los grupos de cuerdas que ya vienen marcados en el corpus (<code>okr_group_id</code>), no de grupos calculados.</p>
+          <p><b>Por qué.</b> Un agrupamiento como K-Means reparte los quipus en K grupos parecidos sin saber qué se busca. La literatura reciente muestra que en quipus ese camino agrupa sobre todo por tamaño: un reanálisis de 650 quipus (arXiv 2610.38580, preprint sin revisión por pares) encuentra que el tamaño explica entre el 42 y el 70 % de la variación de las métricas estructurales y que el agrupamiento genérico no se distingue de un modelo nulo. Por eso nuestras pruebas comparan cada ficha con mezclas de sus propias cuerdas, que conservan su tamaño.</p>
+          <p>En una frase: no agrupamos porque el agrupamiento separa quipus grandes de chicos; comparamos contra el modelo con una regla fija y la ponemos a prueba contra el azar.</p>
         </div>
       </section>
 
