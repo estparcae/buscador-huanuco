@@ -40,6 +40,16 @@ Hackatón Global del Quipu 2026. Repositorio: https://github.com/estparcae/busca
 - **Duplicados y procedencia:** no hay fichas con secuencias de valores idénticas que afecten el ranking. La procedencia es la atribuida por el museo; el contexto de excavación no está documentado en el corpus; 225 fichas no tienen procedencia y 19 son de Huaquerones, con saqueo documentado.
 - **Nada externo como dato:** el material del evento (bootcamp del autor del modelo, guía de reconstrucción, visita de Canta) y la literatura (`docs/estado-del-arte.md`) se usaron como contexto, no como datos. El corpus crudo no está en el repositorio (bases §8): se genera con `scripts/export_cords.py`.
 
+## Lo que construimos (según las bases)
+
+Las bases proponen tres productos, uno por nivel. Construimos los tres:
+
+| Producto de las bases | Qué piden mostrar en la demo | Dónde está |
+|---|---|---|
+| **I · Buscador visual** | Abrir un quipu y mostrar qué cuerdas coinciden y qué datos faltan | `/sala/KH0494` → «Saber más»: cada grupo del modelo con ✔/✘ y sus cuerdas, «Calidad del registro» y los vacíos marcados con «?». `/clasico`: las cuerdas en el orden registrado con valores y colores. `/corpus`: buscar cualquiera de los 584 registros |
+| **II · Ranking de cinco quipus** | Comparar el quinto y el sexto puesto y señalar qué evidencia cambió el orden | Top 5 con puntaje desglosado (estructura, patrones, color) y punto débil de cada uno; desempate entre el 5.º y el 6.º en `results/fichas/comparacion_5_6.md`; la revisión arqueológica sacó a KH0008 y entró KH0321 (motivo declarado) |
+| **III · Notebook de validación** | Graficar cuántas coincidencias aparecen con el orden original y cuántas al mezclarlo | `/validacion`: histograma del corpus real frente a sus mezclas, 20 modelos falsos y matriz de 8 ataques. El histograma dibuja la media con el conteo anterior (3,8); la cifra corregida (4,3) está en la nota de la página y en `results/umbral_condicionado.md` |
+
 ## Dónde verlo
 
 - **Demo:** https://buscador-huanuco-345224281492.us-central1.run.app (acceso con el usuario y la contraseña indicados en el formulario).
