@@ -60,9 +60,9 @@ Es una **reconstrucción moderna**: los colores y los espacios los eligió el au
 **Para ti:** «p 0,008» = si todo fuera azar, veríamos esto menos de 1 vez en 100. Antes decíamos 3,8: lo corregimos cuando una revisión técnica encontró que contábamos mal las mezclas que no se podían puntuar. Corregir y decirlo suma puntos.
 
 ### 5 · 12.º de 21 (1:20 – 1:45)
-*«Pero hicimos la prueba que podía tumbarnos: veinte modelos falsos, con las mismas sumas en otro orden. Si Huánuco fuera especial, ganaría. Queda duodécimo de veintiuno. La estructura que encontramos es una regularidad general de los quipus, no la huella de Huánuco.»*
+*«Luego hicimos la prueba que podía tumbarnos. Desordenamos los números del modelo para crear veinte recetas falsas y las buscamos igual. Si lo que encontramos fuera de Huánuco, la receta verdadera ganaría. Quedó a la mitad: duodécima de veintiuno. O sea, lo que hay en el corpus se parece a cualquier receta con esos números, no específicamente a Huánuco.»*
 
-**Para ti:** es la prueba más honesta del proyecto. Muchos equipos encuentran parecidos; pocos prueban si son específicos.
+**Para ti:** el modelo es una **receta**: 800 · 700 · 800 · 580 · 500 · 500, en ese orden. Una receta falsa usa los mismos números en otro orden (por ejemplo 500 · 800 · 580 · 700 · 500 · 800) y no significa nada. Si en el corpus hubiera quipus del género de Huánuco, la receta verdadera encontraría muchos más parecidos que las falsas y quedaría primera; quedó a la mitad. Lo que encontramos son rasgos que tienen muchos quipus (números redondos, grupos con sumas parecidas), no el orden de Huánuco. Es como una llave que abre 20 puertas, pero llaves falsas con los mismos dientes en otro orden también abren unas 20: las puertas no son de esa llave. Es la prueba más honesta del proyecto. Muchos equipos encuentran parecidos; pocos prueban si son específicos.
 
 ### 6 · Candidatos (1:45 – 2:20)
 *«Estos son los cinco, reconstruidos en 3D desde sus datos: KH0494 de Incahuasi, el más robusto; KH0480 de Pachacamac; KH0131 de Ica; KH0408, cerca de Callango; y KH0321. Cada uno muestra su punto débil: por ejemplo, KH0480 comparte inventario con otras tres fichas, y KH0131 tiene números tan pequeños que casi cualquier reparto encaja. Un sexto, KH0008, lo sacamos tras una revisión arqueológica: no tiene procedencia y lo sostiene solo el color.»*

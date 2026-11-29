@@ -265,7 +265,7 @@ export default function Exposicion() {
         <p className="dato">Las mismas sumas en otro orden dan un exceso parecido. Y los quipus administrativos conocidos no puntúan más que el resto (p 0,60).</p>
         <Franja />
       </>,
-      notas: <>Pero no es propio de Huánuco. Veinte modelos falsos dan un exceso parecido: Huánuco queda duodécimo de veintiuno. Y el control positivo falla: los quipus administrativos conocidos, de Puruchuco, Incahuasi y Santa, no puntúan más que el resto, p 0,60.</>,
+      notas: <>Luego hicimos la prueba que podía tumbarnos. Desordenamos los números del modelo para crear veinte recetas falsas y las buscamos igual. Si lo que encontramos fuera de Huánuco, la receta verdadera ganaría. Quedó a la mitad: duodécima de veintiuno. O sea, lo que hay en el corpus se parece a cualquier receta con esos números, no específicamente a Huánuco. <span className="cue">Para ti:</span> una receta falsa usa los mismos números del modelo en otro orden; si la verdadera no gana, lo que hay en el corpus son rasgos comunes a muchos quipus, no el orden de Huánuco. Y el control positivo falla: los quipus administrativos conocidos, de Puruchuco, Incahuasi y Santa, no puntúan más que el resto, p 0,60.</>,
     },
     {
       id: "mensaje", capitulo: "La evidencia",
