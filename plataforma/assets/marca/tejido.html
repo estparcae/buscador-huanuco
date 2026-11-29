@@ -36,7 +36,7 @@
    - La cuerda se dibuja a lo largo de su recorrido (stroke-dasharray).
    - En cada cruce, el tramo que pasa por debajo se borra con una máscara cuando la cuerda
      de arriba pasa por encima (la banda de la máscara avanza con la cuerda).
-   - Al terminar, un leve «ajuste» (escala y grosor) y una pausa; con loop, se desvanece y vuelve.
+   - Al terminar, una pausa; con loop, se desvanece y vuelve.
    - Con prefers-reduced-motion muestra el estado final, igual a assets/marca/emblema.svg.
    Geometría generada (la K de khipu: la cuerda colgante y un cordón anudado a ella, 3 cruces alternados) por fuente/generar_emblema.py, junto con los SVG estáticos. */
 (function (global) {
@@ -122,8 +122,8 @@
         at(G.L * ease(t / dur)); pose(1, 1, 1);
       } else if (t < dur + T_AJ) {
         at(G.L);
-        var u = (t - dur) / T_AJ, s = Math.sin(Math.PI * u);
-        pose(1 - 0.045 * s, 1 + 0.09 * s, 1);
+        // sin «ajuste» final: queda quieto
+        pose(1, 1, 1);
       } else if (!loop) {
         pose(1, 1, 1); return;
       } else if (t < dur + T_AJ + T_PAUSA) {
