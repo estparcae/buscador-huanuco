@@ -27,7 +27,20 @@ def cliente(tmp_path):
     p = tmp_path / "quipus_visor.json"
     p.write_text(json.dumps(d), encoding="utf-8")
     c = datos.cargar(p)
-    return TestClient(crear_app(lambda: c))
+    med = tmp_path / "quipus_medium.json"
+    med.write_text(json.dumps({"quipus": {"QU0479": [
+        {"cord_id": "a", "record_index": 1, "okr_level": 1, "total_value": 347},
+        {"cord_id": "b", "record_index": 2, "okr_level": 1, "total_value": 9},
+    ]}, "reconstructions": {}}), encoding="utf-8")
+    m = datos.Medium(med)
+    aud = tmp_path / "auditorias"
+    aud.mkdir()
+    fila = {"quipuId": "QU0479", "recordIndex": 1, "totalCords": 2}
+    (aud / "corpus_profiles.json").write_text(json.dumps([{**fila, "maxDepth": 1}]), encoding="utf-8")
+    (aud / "attributes_audit.json").write_text(json.dumps({"totals": {}, "profiles": [{**fila, "valuesMissing": 0}]}), encoding="utf-8")
+    (aud / "hierarchy_audit.json").write_text(json.dumps([{**fila, "cycles": 0}]), encoding="utf-8")
+    a = datos.Auditorias(aud)
+    return TestClient(crear_app(lambda: c, lambda: m, lambda: a))
 
 
 def test_salud(cliente):
@@ -81,3 +94,23 @@ def test_datos_publicos(cliente, tmp_path, monkeypatch):
     assert cliente.get("/api/datos/quipus_visor.json").status_code == 404
     assert cliente.get("/api/datos/..%2Fsecreto").status_code == 404
     assert cliente.get("/api/datos/validacion_v3.json").status_code == 404  # en la lista, pero falta el archivo
+
+
+def test_medium_por_registro(cliente):
+    r = cliente.get("/api/medium/KH0494").json()
+    assert r["qu"] == "QU0479" and r["record_index"] == 1 and [c["cord_id"] for c in r["cords"]] == ["a"]
+    assert cliente.get("/api/medium/QU1001").status_code == 404   # el modelo va por la referencia
+    assert cliente.get("/api/medium/KH0002").status_code == 404   # sin cuerdas en Medium
+    assert cliente.get("/api/medium/KH9999").status_code == 404
+
+
+def test_indice_de_registro():
+    assert datos.indice_de_registro({"k": "QU0479#2"}) == 2
+    assert datos.indice_de_registro({"k": "QU1001"}) == 1
+
+
+def test_auditoria_por_registro(cliente):
+    r = cliente.get("/api/auditoria/KH0494").json()
+    assert r["perfil"]["maxDepth"] == 1 and r["atributos"]["valuesMissing"] == 0 and r["jerarquia"]["cycles"] == 0
+    assert cliente.get("/api/auditoria/QU1001").status_code == 404
+    assert cliente.get("/api/auditoria/KH0002").status_code == 404   # no auditado

@@ -7,7 +7,10 @@ Rutas:
   /api/registros/{clave}     un registro completo con sus cuerdas (clave = K, KH o QU)
   /api/sala                  las piezas de la sala, en orden
   /api/matriz                matriz de ataques de los candidatos
-  /api/datos/{archivo}       resultados de la validación (validacion_*.json, ranking_*.csv, consenso…)
+  /api/datos/{archivo}       resultados de la validación (validacion_*.json, ranking_*.csv, consenso…),
+                             coincidencias, referencia de Huánuco y auditorías del corpus (Melissa y Loren)
+  /api/medium/{clave}        cuerdas crudas de un registro (edición Medium), para el comparador de Loren
+  /api/auditoria/{clave}     perfil, atributos y jerarquía de un registro (auditorías del corpus de Loren)
   /p/...                     las páginas estáticas de la plataforma que aún no se portaron a React
   /...                       el frontend compilado (SPA: cualquier ruta sin archivo cae en index.html)
 """
@@ -34,7 +37,17 @@ def corpus() -> datos.Corpus:
     return datos.cargar()
 
 
-def crear_app(cargar_corpus=corpus) -> FastAPI:
+@lru_cache(maxsize=1)
+def medium() -> datos.Medium:
+    return datos.Medium()
+
+
+@lru_cache(maxsize=1)
+def auditorias() -> datos.Auditorias:
+    return datos.Auditorias()
+
+
+def crear_app(cargar_corpus=corpus, cargar_medium=medium, cargar_auditorias=auditorias) -> FastAPI:
     app = FastAPI(title="Buscador de Huánuco", version="0.1.0", docs_url="/api/docs", openapi_url="/api/openapi.json")
     app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=6)
 
@@ -72,6 +85,33 @@ def crear_app(cargar_corpus=corpus) -> FastAPI:
             raise HTTPException(404, f"Falta {archivo!r}: corre el análisis.")
         tipo = "text/csv; charset=utf-8" if archivo.endswith(".csv") else "application/json"
         return FileResponse(f, media_type=tipo, headers={"Cache-Control": "public, max-age=3600"})
+
+    @app.get("/api/medium/{clave}")
+    def cuerdas_medium(clave: str):
+        r = cargar_corpus().buscar(clave)
+        if r is None or r["k"] == "QU1001":
+            raise HTTPException(404, f"No hay cuerdas crudas para {clave!r}.")
+        try:
+            cuerdas = cargar_medium().cuerdas(r["qu"], datos.indice_de_registro(r))
+        except FileNotFoundError:
+            raise HTTPException(503, "Faltan las cuerdas crudas: corre scripts/export_cords.py.")
+        if not cuerdas:
+            raise HTTPException(404, f"El corpus Medium no tiene cuerdas para {clave!r}.")
+        return JSONResponse({"k": r["k"], "kh": r.get("kh"), "qu": r["qu"], "record_index": datos.indice_de_registro(r), "cords": cuerdas},
+                            headers={"Cache-Control": "public, max-age=3600"})
+
+    @app.get("/api/auditoria/{clave}")
+    def auditoria(clave: str):
+        r = cargar_corpus().buscar(clave)
+        if r is None or r["k"] == "QU1001":
+            raise HTTPException(404, f"No hay auditoría para {clave!r}.")
+        try:
+            a = cargar_auditorias().de(r["qu"], datos.indice_de_registro(r))
+        except FileNotFoundError:
+            raise HTTPException(503, "Faltan las auditorías del corpus (corpus_profiles.json y otras).")
+        if not a:
+            raise HTTPException(404, f"Las auditorías no incluyen {clave!r}.")
+        return JSONResponse(a, headers={"Cache-Control": "public, max-age=3600"})
 
     @app.get("/api/matriz")
     def matriz():

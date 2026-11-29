@@ -20,6 +20,12 @@ if [ ! -f plataforma/datos/quipus_visor.json ] || [ analysis/run.py -nt platafor
   [ -d analysis/data/open-quipu ] || git clone --depth 1 https://github.com/open-quipu/quipus.git analysis/data/open-quipu
   (cd analysis && python3 run.py --data data/open-quipu --reps 500 --reps-align 20)
   cp analysis/viewer/data.json plataforma/datos/quipus_visor.json
+  (cd analysis && python3 explore/fichas.py --data data/open-quipu)   # coincidencias.json (pestaña de Melissa)
+fi
+# Cuerdas crudas de la edición Medium para el comparador de Loren (tampoco se guardan en el repo).
+if [ ! -f plataforma/datos/quipus_medium.json ]; then
+  [ -d analysis/data/open-quipu ] || git clone --depth 1 https://github.com/open-quipu/quipus.git analysis/data/open-quipu
+  python3 scripts/export_cords.py --db analysis/data/open-quipu/medium/quipus.sqlite --out plataforma/datos/quipus_medium.json
 fi
 
 # 2. Construir y desplegar (Cloud Build con deploy/Dockerfile).

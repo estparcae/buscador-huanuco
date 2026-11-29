@@ -127,7 +127,38 @@ function physical(rec: Registro, A: Quipu) {
   </dl>
   <p class="note">Datos de Open Quipu (edición Large, OKR 2.1.0, MIT): largo, posición y tipo de cada nudo, torsión, fibra, punta, amarre y color Ascher. Convenciones del visor: grosor, la curva de la cuerda principal, el abanico, el movimiento, la pelusa y la luz.</p>`;
 }
+/** Lo que la página monta dentro del cajón con React (el comparador de Loren; ver Sala.tsx). Devuelve cómo desmontarlo. */
+export const extras: { comparador: ((el: HTMLElement, rec: Registro) => () => void) | null } = { comparador: null };
+let desmontarExtras: (() => void) | null = null;
+
+interface Auditoria {
+  perfil?: { totalCords: number; mainCords: number; maxDepth: number; cyclesDetected: number; missingValues: number; availableValues: number };
+  atributos?: { colorsAvailable: number; colorsMissing: number; valuesAvailable: number; valuesMissing: number; invalidValues: number; valueStatus: Record<string, number> };
+  jerarquia?: { roots: number; duplicateIds: number; missingParents: number; cycles: number; unreachable: number };
+}
+const ESTADO_VALOR: Record<string, string> = { available: "con valor", no_knots: "sin nudos", omitted_knots: "nudos omitidos", invalid_contribution: "aporte inválido" };
+function auditoriaHtml(a: Auditoria) {
+  const p = a.perfil, t = a.atributos, j = a.jerarquia;
+  const fallas = j ? j.duplicateIds + j.missingParents + j.cycles + j.unreachable : 0;
+  return `<dl class="facts">
+    ${p ? `<dt>Cuerdas</dt><dd>${p.totalCords} en total · ${p.mainCords} colgantes de la principal · profundidad ${p.maxDepth}</dd>` : ""}
+    ${t ? `<dt>Color</dt><dd>${t.colorsAvailable} con color · ${t.colorsMissing} sin dato</dd>
+    <dt>Valor</dt><dd>${Object.entries(t.valueStatus).map(([k, n]) => `${n} ${esc(ESTADO_VALOR[k] || k)}`).join(" · ")}</dd>` : ""}
+    ${j ? `<dt>Jerarquía</dt><dd>${fallas === 0 ? "Sin problemas: todas las cuerdas cuelgan de una madre registrada." : `${j.missingParents} sin madre · ${j.duplicateIds} IDs repetidos · ${j.cycles} ciclos · ${j.unreachable} inalcanzables`}</dd>` : ""}
+  </dl><p class="note">Auditoría del corpus Medium (Loren). Las cuerdas «sin nudos» no tienen valor que sumar; no son un error de transcripción.</p>`;
+}
+async function cargarAuditoria(el: HTMLElement, rec: Registro) {
+  el.innerHTML = `<p class="note">Cargando…</p>`;
+  try {
+    const r = await fetch(`/api/auditoria/${encodeURIComponent(rec.k)}`);
+    el.innerHTML = r.ok ? auditoriaHtml(await r.json() as Auditoria) : `<p class="note">Este registro no tiene auditoría (${r.status}).</p>`;
+  } catch {
+    el.innerHTML = `<p class="note">No se pudo cargar la auditoría.</p>`;
+  }
+}
+
 function renderDrawer(rec: Registro, A: Quipu) {
+  desmontarExtras?.(); desmontarExtras = null;
   const pre = (rec.alias || "").match(/^[A-Z]+/);
   const who = pre ? ({ AS: "Marcia y Robert Ascher", UR: "Gary Urton y base de Harvard" }[pre[0]] || pre[0]) : "sin dato";
   let h = `<header class="d-head"><p class="c-eye">${esc(eyebrow(rec))}</p><h2>${esc(rec.k === "QU1001" ? "Huánuco 1549" : nameOf(rec))}</h2>
@@ -152,9 +183,20 @@ function renderDrawer(rec: Registro, A: Quipu) {
     <dt>Lugar</dt><dd>${esc(rec.prov || "sin dato en el corpus")}</dd><dt>Custodia</dt><dd>${esc(rec.mus || "sin dato")}</dd>
     <dt>Registro</dt><dd>${esc(rec.qu)}${rec.alias ? " · " + esc(rec.alias) : ""} · ${esc(who)}</dd>
     <dt>Comunidad</dt><dd>Sin dato. Las etiquetas de Local Contexts las asigna la comunidad; este espacio queda reservado.</dd></dl></details>`;
+  if (rec.k !== "QU1001") {
+    h += `<details class="vit" id="d-auditoria"><summary>Calidad del registro</summary><div></div></details>`;
+    if (extras.comparador) h += `<details class="vit" id="d-comparador"><summary>Comparar con Huánuco · método de Loren</summary><div></div></details>`;
+  }
   h += `<p class="note"><a href="/validacion">¿Puede ser casualidad? ↗</a> · <a href="/clasico#${esc(nameOf(rec))}">Vista clásica ↗</a></p>`;
   $("#cajon").innerHTML = h;
   $("#cajon-x").onclick = closeDrawer;
+  // Se cargan al abrirlas: la auditoría pide una fila a la API; el comparador baja las cuerdas crudas.
+  const aud = document.getElementById("d-auditoria") as HTMLDetailsElement | null;
+  aud?.addEventListener("toggle", () => { if (aud.open && !aud.dataset.ok) { aud.dataset.ok = "1"; cargarAuditoria(aud.lastElementChild as HTMLElement, rec); } });
+  const cmp = document.getElementById("d-comparador") as HTMLDetailsElement | null;
+  cmp?.addEventListener("toggle", () => {
+    if (cmp.open && !cmp.dataset.ok && extras.comparador) { cmp.dataset.ok = "1"; desmontarExtras = extras.comparador(cmp.lastElementChild as HTMLElement, rec); }
+  });
 }
 export function openDrawer() { $("#cajon").hidden = false; document.body.classList.add("cajon-on"); const b = $("#cartela [data-act=mas]"); b && b.setAttribute("aria-expanded", "true"); }
 export function closeDrawer() { $("#cajon").hidden = true; document.body.classList.remove("cajon-on"); const b = $("#cartela [data-act=mas]"); b && b.setAttribute("aria-expanded", "false"); }
